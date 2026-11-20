@@ -344,44 +344,52 @@ function ResultDetail(request: LLMRequest) {
   // English side: the source when translating EN→VI, the result when VI→EN (once it is complete).
   const english = toEnglish ? (llm.isLoading ? undefined : llm.result) : request.text;
   const pron = usePronunciation(llm.error ? undefined : english);
-  const single = english && isShortText(english) ? pron.items[0] : undefined;
+  // A word / short phrase is a dictionary lookup: listening is the main action there.
+  const isLookup = !!english && isShortText(english);
+  const first = pron.items[0];
 
   const quoted = request.text
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
   const body = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
+  const listenHint = isLookup ? "🔊 ↵ nghe · ⌘⇧L nghe chậm" : "🔊 ⌘L nghe cả câu · ⌘⇧L nghe chậm";
   const pronBlock = pron.items.length
-    ? `\n\n#### 🔤 ${single ? "Pronunciation" : "Từ khó"}\n\n` +
-      pron.items.map((p) => `- **${p.word}** \`${p.ipa}\` · _${p.source}_`).join("\n")
+    ? `\n\n#### 🔤 IPA${isLookup ? "" : " · từ khó"}\n\n_${listenHint}_\n\n` +
+      pron.items.map((p) => `- **${p.word}**${p.pos ? ` · _${p.pos}_` : ""} · \`${p.ipa}\``).join("\n")
     : pron.isLoading
-      ? "\n\n_🔤 Đang lấy phiên âm…_"
+      ? "\n\n_🔤 Đang lấy IPA…_"
       : "";
   const markdown = llm.error
     ? `## ⚠️ Error\n\n\`\`\`\n${llm.error}\n\`\`\``
     : `#### 📝 Original\n\n${quoted}\n\n#### ${llm.title}\n\n${body}${pronBlock}`;
 
-  const listen = english && (
-    <>
-      <Action
-        title="Play Pronunciation"
-        icon={Icon.SpeakerHigh}
-        shortcut={{ modifiers: ["cmd"], key: "l" }}
-        onAction={() => play(() => (single?.audioUrl ? playRecording(single.audioUrl) : speak(english)))}
-      />
-      <Action
-        title="Play Slowly"
-        icon={Icon.SpeakerLow}
-        shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
-        onAction={() => play(() => speak(english, true))}
-      />
-      {(single ?? pron.items[0]) && (
-        <Action.OpenInBrowser
-          title="Open in Cambridge"
-          url={cambridgeUrl((single ?? pron.items[0]).word)}
-          shortcut={Keyboard.Shortcut.Common.Open}
+  const playMain = english && (
+    <Action
+      title="Play Pronunciation"
+      icon={Icon.SpeakerHigh}
+      shortcut={{ modifiers: ["cmd"], key: "l" }}
+      onAction={() => play(() => (isLookup && first?.audioUrl ? playRecording(first.audioUrl) : speak(english)))}
+    />
+  );
+  // Words like "record" sound different as noun / verb: one action per recording.
+  const playEach =
+    isLookup &&
+    pron.items.length > 1 &&
+    pron.items
+      .filter((p) => p.audioUrl)
+      .map((p) => (
+        <Action
+          key={p.audioUrl}
+          title={`Play ${p.word} (${p.pos ?? "?"})`}
+          icon={Icon.SpeakerOn}
+          onAction={() => play(() => playRecording(p.audioUrl!))}
         />
-      )}
+      ));
+  const copy = llm.result && (
+    <>
+      <Action.CopyToClipboard content={llm.result} shortcut={isLookup ? Keyboard.Shortcut.Common.Copy : undefined} />
+      <Action.Paste content={llm.result} />
     </>
   );
 
@@ -392,13 +400,33 @@ function ResultDetail(request: LLMRequest) {
       markdown={markdown}
       actions={
         <ActionPanel>
-          {llm.result && (
+          {isLookup ? (
             <>
-              <Action.CopyToClipboard content={llm.result} />
-              <Action.Paste content={llm.result} />
+              {playMain}
+              {copy}
+            </>
+          ) : (
+            <>
+              {copy}
+              {playMain}
             </>
           )}
-          {listen}
+          {english && (
+            <Action
+              title="Play Slowly"
+              icon={Icon.SpeakerLow}
+              shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
+              onAction={() => play(() => speak(english, true))}
+            />
+          )}
+          {playEach}
+          {first && (
+            <Action.OpenInBrowser
+              title="Open in Cambridge"
+              url={cambridgeUrl(first.word)}
+              shortcut={Keyboard.Shortcut.Common.Open}
+            />
+          )}
           <Action
             title="Regenerate"
             icon={Icon.ArrowClockwise}

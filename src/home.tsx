@@ -1,6 +1,18 @@
-import { Action, ActionPanel, Color, getPreferenceValues, Icon, List, openExtensionPreferences } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Color,
+  environment,
+  getPreferenceValues,
+  Icon,
+  List,
+  openExtensionPreferences,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useState } from "react";
 import { LLMView, Mode } from "./llm-view";
+import { clearPronunciationCache } from "./pronounce";
 
 type Prefs = { baseUrl: string; model: string };
 
@@ -30,14 +42,15 @@ Dịch nhanh, tự nhận ngôn ngữ: tiếng Việt → tiếng Anh, còn lạ
 Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
 
 ### 🔤 Phát âm (phần tiếng Anh)
-- Từ / cụm ngắn: phiên âm IPA, nghe bản thu âm thật (Merriam-Webster)
+- Từ / cụm ngắn: IPA theo từng loại từ (danh từ, động từ…), nghe bản thu âm thật
 - Câu: phiên âm các **từ khó**, nghe cả câu bằng giọng macOS
 - Nguồn IPA: Merriam-Webster → Wiktionary → AI (có ghi nguồn)
 
 ### Trong màn hình kết quả
-- **↵** Copy kết quả
 - **⌘⇧V** Dán thẳng vào app đang mở
-- **⌘L** Nghe · **⌘⇧L** Nghe chậm · **⌘O** Mở Cambridge
+- Từ / cụm ngắn: **↵** Nghe · **⌘⇧C** Copy
+- Câu: **↵** Copy · **⌘L** Nghe
+- **⌘⇧L** Nghe chậm · **⌘O** Mở Cambridge
 - **⌘R** Dịch lại`,
   },
   {
@@ -155,6 +168,11 @@ Nhấn **↵** để mở trang cài đặt của AI Buddy trong Raycast:
 - **Model** - đổi model không cần sửa code
 - **Hotkey** - gán phím tắt cho từng lệnh ở cột bên phải
 
+### Dữ liệu lưu trên máy
+- **IPA đã tra** - lưu để lần sau hiện ngay (theo từ + key + giọng)
+- **File phát âm** - tải 1 lần, lưu trong thư mục \`audio\`
+- ⌘K → **Show Data Folder** để xem · **Clear Pronunciation Cache** để xoá
+
 Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E** Polish English`}
               metadata={
                 <List.Item.Detail.Metadata>
@@ -164,7 +182,21 @@ Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E**
               }
             />
           }
-          actions={<ActionPanel>{settingsAction}</ActionPanel>}
+          actions={
+            <ActionPanel>
+              {settingsAction}
+              <Action.ShowInFinder title="Show Data Folder" path={environment.supportPath} />
+              <Action
+                title="Clear Pronunciation Cache"
+                icon={Icon.Trash}
+                style={Action.Style.Destructive}
+                onAction={async () => {
+                  clearPronunciationCache();
+                  await showToast({ style: Toast.Style.Success, title: "Pronunciation cache cleared" });
+                }}
+              />
+            </ActionPanel>
+          }
         />
       </List.Section>
     </List>
