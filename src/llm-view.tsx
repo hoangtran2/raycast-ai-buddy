@@ -41,8 +41,16 @@ function splitLessons(output: string): { main: string; lessons: string } {
 function buildPrompt(mode: Mode, text: string): { title: string; system: string } {
   if (mode === "translate") {
     const target = isVietnamese(text) ? "English" : "Vietnamese";
+    const title = target === "English" ? "🇬🇧 EN" : "🇻🇳 VI";
+    // A word or short phrase is a dictionary lookup: give its meanings instead of keeping the term as is.
+    if (text.trim().split(/\s+/).length <= 3) {
+      return {
+        title,
+        system: `You are a bilingual Vietnamese-English dictionary. Give the meaning of the word or short phrase inside <text> tags in ${target}. ${GUARD} List up to 3 common meanings, most common first, separated by "; " (e.g. "security" -> "bảo mật; an ninh; sự an toàn"). Never answer with the input unchanged. Output only the meanings.`,
+      };
+    }
     return {
-      title: target === "English" ? "🇬🇧 EN" : "🇻🇳 VI",
+      title,
       system: `You are a translator. Translate the text inside <text> tags into ${target}. ${GUARD} The text may mix Vietnamese (with or without diacritics) and English words: translate the full meaning of the whole message into natural ${target}. Keep @mentions, links and names as is. Keep technical/work terms (ticket, PR, deploy, status, assign, block, API...) in English as is, and keep a natural chat tone. Output only the translation.`,
     };
   }

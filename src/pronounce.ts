@@ -8,7 +8,7 @@ export type Pron = {
   word: string;
   ipa: string;
   source: "Merriam-Webster" | "Wiktionary" | "AI";
-  audioUrl?: string; // real recording (Merriam-Webster only)
+  audioUrl?: string; // real recording (Merriam-Webster or Wiktionary)
 };
 
 const wordCount = (text: string) => (text.match(/[A-Za-z']+/g) ?? []).length;
@@ -44,20 +44,27 @@ function mwAudioUrl(audio: string): string {
   return `https://media.merriam-webster.com/audio/prons/en/us/mp3/${subdir}/${audio}.mp3`;
 }
 
-/** Wiktionary data via the free dictionaryapi.dev (no key). */
+/**
+ * Wiktionary data via the free dictionaryapi.dev (no key). Entries mix dialects, so prefer the
+ * one whose recording matches the chosen voice (-us / -uk), then any other with a recording.
+ */
 async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron | undefined> {
   const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { signal });
   if (!res.ok) return undefined;
-  const entries = (await res.json()) as { phonetic?: string; phonetics?: { text?: string }[] }[];
+  const entries = (await res.json()) as { phonetic?: string; phonetics?: { text?: string; audio?: string }[] }[];
   if (!Array.isArray(entries)) return undefined;
-  const ipa = entries.flatMap((e) => [e.phonetic, ...(e.phonetics ?? []).map((p) => p.text)]).find(Boolean);
-  return ipa ? { word, ipa, source: "Wiktionary" } : undefined;
+  const { voice } = getPreferenceValues<Prefs>();
+  const accent = voice === "Daniel" ? "-uk." : "-us.";
+  const phonetics = entries.flatMap((e) => e.phonetics ?? []).filter((p) => p.text);
+  const best = phonetics.find((p) => p.audio?.includes(accent)) ?? phonetics.find((p) => p.audio) ?? phonetics[0];
+  const ipa = best?.text ?? entries.map((e) => e.phonetic).find(Boolean);
+  return ipa ? { word, ipa, source: "Wiktionary", audioUrl: best?.audio || undefined } : undefined;
 }
 
 const DICT_TIMEOUT_MS = 3000;
 
 /** Dictionary IPA: Merriam-Webster and Wiktionary in parallel (MW preferred), each capped at 3s. */
-const cache = new Cache({ namespace: "pronunciations" });
+const cache = new Cache({ namespace: "pronunciations-v2" }); // bump to drop entries cached by older lookup rules;
 
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron | undefined> {
   const cached = cache.get(word);
