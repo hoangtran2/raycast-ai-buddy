@@ -2,7 +2,7 @@ import { Cache, environment, getPreferenceValues } from "@raycast/api";
 import { execFile } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { chatOnce, Prefs } from "./llm";
+import { Prefs, streamChat } from "./llm";
 
 export type Pron = {
   word: string;
@@ -124,24 +124,35 @@ Otherwise pick up to 5 words from it that a Vietnamese speaker is likely to misp
 Return only a JSON array, no prose: [{"word": "schedule", "pos": "noun", "ipa": "/ˈskedʒ.uːl/", "meaning": "lịch trình"}]
 using US IPA, the part of speech as used in the text, and a short Vietnamese meaning (1-4 words) as used in the text.`;
 
-async function pickWithAI(english: string, signal: AbortSignal): Promise<Pron[]> {
-  const raw = await chatOnce(PICK_PROMPT, `<text>\n${english}\n</text>`, signal);
-  try {
-    const picks: { word?: string; pos?: string; ipa?: string; meaning?: string }[] = JSON.parse(
-      raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1),
-    );
-    return picks
-      .filter((p) => p.word?.trim())
-      .slice(0, 5)
-      .map((p) => ({
-        word: p.word!.trim().toLowerCase(),
-        ipa: p.ipa ?? "",
-        pos: posAbbr(p.pos),
-        meaning: p.meaning?.trim() || undefined,
-        source: "AI" as const,
-      }));
-  } catch {
-    return [];
+type Pick = { word?: string; pos?: string; ipa?: string; meaning?: string };
+
+const toPron = (p: Pick): Pron => ({
+  word: p.word!.trim().toLowerCase(),
+  ipa: p.ipa ?? "",
+  pos: posAbbr(p.pos),
+  meaning: p.meaning?.trim() || undefined,
+  source: "AI",
+});
+
+/**
+ * Streams the AI's JSON array and reports each item as soon as its object is complete,
+ * so the first words show up without waiting for the whole list.
+ */
+async function streamPicks(english: string, signal: AbortSignal, onItem: (item: Pron) => void): Promise<void> {
+  const { model } = getPreferenceValues<Prefs>();
+  let raw = "";
+  let seen = 0;
+  for await (const chunk of streamChat(model, PICK_PROMPT, `<text>\n${english}\n</text>`, signal)) {
+    raw += chunk;
+    const objects = raw.match(/\{[^{}]*\}/g) ?? []; // items are flat objects
+    for (; seen < objects.length && seen < 5; seen++) {
+      try {
+        const pick = JSON.parse(objects[seen]) as Pick;
+        if (pick.word?.trim()) onItem(toPron(pick));
+      } catch {
+        // malformed item: skip it
+      }
+    }
   }
 }
 
@@ -149,7 +160,7 @@ async function pickWithAI(english: string, signal: AbortSignal): Promise<Pron[]>
  * Pronunciations for English text, reported progressively through onUpdate:
  * - short text (≤3 words): straight to the dictionaries (one row per part of speech), AI only
  *   if they have nothing;
- * - sentence: AI picks the hard words (shown at once with AI IPA), then each is upgraded to
+ * - sentence: each word the AI picks shows at once (AI IPA + meaning) and is then upgraded to
  *   dictionary IPA as its lookup returns, keeping the part of speech used in the sentence.
  */
 export async function loadPronunciations(
@@ -161,21 +172,28 @@ export async function loadPronunciations(
     const word = english.trim().toLowerCase();
     const hits = await lookupDictionary(word, signal);
     if (hits.length) return onUpdate(hits);
-    return onUpdate((await pickWithAI(english, signal)).slice(0, 1));
+    let first: Pron | undefined;
+    await streamPicks(english, signal, (item) => (first ??= item));
+    return onUpdate(first ? [first] : []);
   }
-  const items = await pickWithAI(english, signal);
-  onUpdate(items);
-  await Promise.all(
-    items.map(async (item, i) => {
-      const hits = await lookupDictionary(item.word, signal);
-      // Prefer the dictionary row for the part of speech used in the sentence.
-      const hit = hits.find((h) => item.pos && h.pos?.split(", ").includes(item.pos)) ?? hits[0];
-      if (hit && !signal.aborted) {
-        items[i] = { ...hit, pos: item.pos ?? hit.pos, meaning: item.meaning };
-        onUpdate([...items]);
-      }
-    }),
-  );
+
+  const items: Pron[] = [];
+  const lookups: Promise<void>[] = [];
+  await streamPicks(english, signal, (item) => {
+    const i = items.push(item) - 1;
+    onUpdate([...items]);
+    lookups.push(
+      lookupDictionary(item.word, signal).then((hits) => {
+        // Prefer the dictionary row for the part of speech used in the sentence.
+        const hit = hits.find((h) => item.pos && h.pos?.split(", ").includes(item.pos)) ?? hits[0];
+        if (hit && !signal.aborted) {
+          items[i] = { ...hit, pos: item.pos ?? hit.pos, meaning: item.meaning };
+          onUpdate([...items]);
+        }
+      }),
+    );
+  });
+  await Promise.all(lookups);
 }
 
 function run(cmd: string, args: string[]): Promise<void> {

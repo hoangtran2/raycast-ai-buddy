@@ -429,7 +429,7 @@ function ResultDetail(request: LLMRequest) {
           ))}
         </>
       ) : (
-        <Detail.Metadata.Label title="Từ vựng" text={pron.isLoading ? "…" : "—"} />
+        <Detail.Metadata.Label title="Từ vựng" text={pron.isLoading ? "⏳ Đang tìm…" : "—"} />
       )}
     </Detail.Metadata>
   );
