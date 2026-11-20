@@ -1,7 +1,8 @@
 import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useEffect, useState } from "react";
 import { Prefs, streamChat } from "./llm";
-import { cambridgeUrl, isShortText, loadPronunciations, Pron, speak } from "./pronounce";
+import { getUsage, Usage } from "./examples";
+import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
@@ -329,6 +330,34 @@ function usePronunciation(english: string | undefined) {
   return { items, isLoading };
 }
 
+/** Usage notes + example sentences for a looked-up English word (runs alongside the translation). */
+function useUsage(word: string | undefined) {
+  const [usage, setUsage] = useState<Usage>();
+  const [isLoading, setIsLoading] = useState(false);
+  useEffect(() => {
+    setUsage(undefined);
+    if (!word) return;
+    const controller = new AbortController();
+    setIsLoading(true);
+    getUsage(word, controller.signal)
+      .then((u) => !controller.signal.aborted && setUsage(u))
+      .catch(() => undefined)
+      .finally(() => !controller.signal.aborted && setIsLoading(false));
+    return () => controller.abort();
+  }, [word]);
+  return { usage, isLoading };
+}
+
+function usageMarkdown({ context, collocations, examples }: Usage): string {
+  const parts = ["---", "#### Cách dùng", context];
+  if (collocations.length) parts.push(`**Cụm hay gặp:** ${collocations.join(" · ")}`);
+  if (examples.length) {
+    parts.push("#### Ví dụ");
+    parts.push(examples.map((e) => `- ${e.en}\n  _${e.vi}_`).join("\n"));
+  }
+  return parts.join("\n\n");
+}
+
 async function play(action: () => Promise<void>) {
   try {
     await action();
@@ -341,11 +370,15 @@ async function play(action: () => Promise<void>) {
 function ResultDetail(request: LLMRequest) {
   const llm = useLLM(request);
   const toEnglish = isVietnamese(request.text);
+  // A word / short phrase in either language is a dictionary lookup (same rule as the translate prompt).
+  const isLookup = request.text.trim().split(/\s+/).length <= 3;
   // English side: the source when translating EN→VI, the result when VI→EN (once it is complete).
-  const english = toEnglish ? (llm.isLoading ? undefined : llm.result) : request.text;
+  // For a VI→EN lookup the result lists several meanings ("security; safety"): use the first one.
+  const englishResult = llm.isLoading ? undefined : llm.result;
+  const english = toEnglish ? (isLookup ? englishResult?.split(/[;,\n]/)[0].trim() : englishResult) : request.text;
   const pron = usePronunciation(llm.error ? undefined : english);
-  const isLookup = !!english && isShortText(english); // a word / short phrase
   const first = pron.items[0];
+  const usage = useUsage(isLookup ? english : undefined);
 
   const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
 
@@ -358,9 +391,15 @@ function ResultDetail(request: LLMRequest) {
     : pron.isLoading
       ? "_…_"
       : "";
-  const card = toEnglish
-    ? `## ${request.text}\n\n${result}${ipaLines ? `\n\n${ipaLines}` : ""}` // VI→EN: IPA belongs to the English result
-    : `## ${request.text}${ipaLines ? `\n\n${ipaLines}` : ""}\n\n${result}`;
+  const usageBlock = usage.usage
+    ? `\n\n${usageMarkdown(usage.usage)}`
+    : usage.isLoading
+      ? "\n\n---\n\n_⏳ Đang lấy cách dùng và ví dụ…_"
+      : "";
+  const card =
+    (toEnglish
+      ? `## ${request.text}\n\n${result}${ipaLines ? `\n\n${ipaLines}` : ""}` // VI→EN: IPA belongs to the English result
+      : `## ${request.text}${ipaLines ? `\n\n${ipaLines}` : ""}\n\n${result}`) + usageBlock;
 
   // Sentence: translation first and prominent, the original quoted underneath, vocabulary on the side.
   const quoted = request.text
@@ -396,7 +435,7 @@ function ResultDetail(request: LLMRequest) {
 
   return (
     <Detail
-      isLoading={llm.isLoading || pron.isLoading}
+      isLoading={llm.isLoading || pron.isLoading || usage.isLoading}
       navigationTitle={llm.navigationTitle}
       markdown={markdown}
       metadata={metadata || undefined}
