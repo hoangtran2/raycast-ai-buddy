@@ -163,6 +163,7 @@ Nhấn **↵** để mở trang cài đặt của AI Buddy trong Raycast:
 - **API Key** - lưu trong Raycast (Keychain)
 - **Model** - đổi model không cần sửa code
 - **Hotkey** - gán phím tắt cho từng lệnh ở cột bên phải
+- **Giọng đọc** - theo System voice của macOS (Accessibility → Read & Speak)
 
 ### Dữ liệu lưu trên máy
 - **IPA đã tra** - lưu để lần sau hiện ngay (theo từ + key + giọng)

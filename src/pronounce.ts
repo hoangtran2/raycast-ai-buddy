@@ -28,8 +28,6 @@ const POS_VI: Record<string, string> = {
 };
 const posVi = (pos?: string) => (pos ? (POS_VI[pos.toLowerCase().trim()] ?? pos) : undefined);
 
-const isUkVoice = () => ["Daniel", "Flo (English (UK))"].includes(getPreferenceValues<Prefs>().voice);
-
 const wordCount = (text: string) => (text.match(/[A-Za-z']+/g) ?? []).length;
 export const isShortText = (text: string) => wordCount(text) <= 3;
 
@@ -89,16 +87,15 @@ type WikiEntry = {
 
 /**
  * Wiktionary data via the free dictionaryapi.dev (no key). Entries mix dialects, so prefer the
- * one whose recording matches the chosen voice (-us / -uk), then any other with a recording.
+ * US one (matching Merriam-Webster), then any other with a recording.
  */
 async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron[]> {
   const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { signal });
   if (!res.ok) return [];
   const entries = (await res.json()) as WikiEntry[];
   if (!Array.isArray(entries)) return [];
-  const accent = isUkVoice() ? "-uk." : "-us.";
   const phonetics = entries.flatMap((e) => e.phonetics ?? []).filter((p) => p.text);
-  const best = phonetics.find((p) => p.audio?.includes(accent)) ?? phonetics.find((p) => p.audio) ?? phonetics[0];
+  const best = phonetics.find((p) => p.audio?.includes("-us.")) ?? phonetics.find((p) => p.audio) ?? phonetics[0];
   const ipa = best?.text ?? entries.map((e) => e.phonetic).find(Boolean);
   if (!ipa) return [];
   const parts = [...new Set(entries.flatMap((e) => (e.meanings ?? []).map((m) => posVi(m.partOfSpeech))))];
@@ -112,12 +109,11 @@ const cache = new Cache({ namespace: CACHE_NAMESPACE });
 
 /**
  * Dictionary IPA: Merriam-Webster and Wiktionary in parallel (MW preferred), each capped at 3s.
- * Cached per word *and* per settings (MW key on/off, voice), so adding a key or switching
- * US/UK looks the word up again instead of reusing an older answer.
+ * Cached per word and per MW key on/off, so adding a key looks the word up again.
  */
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron[]> {
   const { mwKey } = getPreferenceValues<Prefs>();
-  const cacheKey = `${mwKey ? "mw" : "free"}|${isUkVoice() ? "uk" : "us"}|${word}`;
+  const cacheKey = `${mwKey ? "mw" : "free"}|${word}`;
   const cached = cache.get(cacheKey);
   if (cached) return JSON.parse(cached) as Pron[];
 
@@ -209,11 +205,9 @@ export async function playRecording(url: string): Promise<void> {
   await run("afplay", [file]);
 }
 
-/** Reads text aloud with a built-in macOS voice (or the system voice from Read & Speak). */
+/** Reads text aloud with the macOS system voice (System Settings → Accessibility → Read & Speak). */
 export async function speak(text: string, slow = false): Promise<void> {
-  const { voice } = getPreferenceValues<Prefs>();
-  const voiceArgs = voice && voice !== "system" ? ["-v", voice] : []; // no -v: the Read & Speak system voice
-  await run("say", [...voiceArgs, "-r", slow ? "120" : "180", text]);
+  await run("say", ["-r", slow ? "120" : "180", text]);
 }
 
 export const cambridgeUrl = (word: string) =>

@@ -97,36 +97,6 @@
       "required": false
     },
     {
-      "name": "voice",
-      "title": "Voice",
-      "description": "Voice for reading English aloud. \"System voice\" uses the voice chosen in System Settings → Accessibility → Read & Speak (download Premium voices there).",
-      "type": "dropdown",
-      "required": false,
-      "default": "system",
-      "data": [
-        {
-          "title": "System voice (Read & Speak)",
-          "value": "system"
-        },
-        {
-          "title": "US · Samantha (female)",
-          "value": "Samantha"
-        },
-        {
-          "title": "US · Reed (male)",
-          "value": "Reed (English (US))"
-        },
-        {
-          "title": "UK · Daniel (male)",
-          "value": "Daniel"
-        },
-        {
-          "title": "UK · Flo (female)",
-          "value": "Flo (English (UK))"
-        }
-      ]
-    },
-    {
       "name": "mwKey",
       "title": "Merriam-Webster Key",
       "description": "Free Learner's Dictionary key from dictionaryapi.com (IPA + real recordings). Optional: without it Wiktionary / AI is used.",
