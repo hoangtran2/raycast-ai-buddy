@@ -22,9 +22,17 @@ if ! node_ok; then
   if ! node_ok; then
     ARCH=$([ "$(uname -m)" = "arm64" ] && echo arm64 || echo x64)
     echo "Downloading Node.js $NODE_VERSION ($ARCH)…"
+    FILE="node-$NODE_VERSION-darwin-$ARCH.tar.gz"
+    TMP="$(mktemp -d)"
+    curl -fsSL -o "$TMP/$FILE" "https://nodejs.org/dist/$NODE_VERSION/$FILE" &&
+      curl -fsSL -o "$TMP/SHASUMS256.txt" "https://nodejs.org/dist/$NODE_VERSION/SHASUMS256.txt" ||
+      fail "Could not download Node.js. Check the internet connection."
+    # Only unpack a file that matches the checksum published by nodejs.org.
+    (cd "$TMP" && grep " $FILE\$" SHASUMS256.txt | shasum -a 256 -c -) >/dev/null ||
+      fail "Node.js download is corrupted (checksum mismatch). Run the installer again."
     mkdir -p "$NODE_DIR"
-    curl -fsSL "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-darwin-$ARCH.tar.gz" |
-      tar -xz -C "$NODE_DIR" --strip-components 1 || fail "Could not download Node.js. Check the internet connection."
+    tar -xzf "$TMP/$FILE" -C "$NODE_DIR" --strip-components 1
+    rm -rf "$TMP"
   fi
 fi
 echo "Node $(node -v)"

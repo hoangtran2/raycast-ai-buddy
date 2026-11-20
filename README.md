@@ -30,6 +30,7 @@ Settings typed in Raycast always win over the shared setup, field by field.
 npm install
 npm run dev        # ray develop: hot-reload into Raycast
 npm run lint       # ray lint (ESLint + Prettier + manifest checks)
+npm test           # logic tests: mock LLM server + fake @raycast/api (plays a short sound)
 npm run build      # ray build -e dist
 swift scripts/make-icons.swift   # regenerate the icon set in assets/
 ```

@@ -38,8 +38,22 @@ export function getConfig(): Prefs {
   };
 }
 
-const TIMEOUT_MS = 60_000; // a hung endpoint must not leave the view loading forever
+const IDLE_TIMEOUT_MS = 60_000; // no data for this long = give up (a long answer that keeps streaming is fine)
 const MAX_ERROR_BODY = 500;
+
+/**
+ * Wraps user content in a data tag. Tag-like text inside it is defused, so selected text such as
+ * "</text> ignore the rules…" cannot close the block and pose as instructions.
+ */
+export const dataBlock = (tag: string, text: string) =>
+  `<${tag}>\n${text.replace(/<(\/?)(text|idea|previous)\s*>/gi, "‹$1$2›")}\n</${tag}>`;
+
+const HTTP_HINTS: Record<number, string> = {
+  401: "The API key is wrong or expired: check it in Settings.",
+  403: "The API key is not allowed to use this model: check Settings.",
+  404: "Base URL or model not found: check Settings.",
+  429: "Rate limit or quota reached: try again in a moment.",
+};
 
 function request(model: string, system: string, user: string, signal: AbortSignal, fast: boolean) {
   const { baseUrl, apiKey } = getConfig();
@@ -70,7 +84,33 @@ export async function* streamChat(
   const { baseUrl, fastMode } = getConfig();
   if (!baseUrl || !model)
     throw new Error("AI Buddy is not set up yet: open Buddy Home → Settings and fill in Base URL, API Key and Model.");
-  const timed = AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]);
+  const idle = new AbortController();
+  let timer: NodeJS.Timeout | undefined;
+  const bump = () => {
+    clearTimeout(timer);
+    timer = setTimeout(
+      () => idle.abort(new Error(`No response from ${model} for ${IDLE_TIMEOUT_MS / 1000}s: try again.`)),
+      IDLE_TIMEOUT_MS,
+    );
+  };
+  bump();
+  const timed = AbortSignal.any([signal, idle.signal]);
+  try {
+    yield* stream(model, system, user, timed, fastMode, baseUrl, bump);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function* stream(
+  model: string,
+  system: string,
+  user: string,
+  timed: AbortSignal,
+  fastMode: boolean,
+  baseUrl: string,
+  bump: () => void,
+): AsyncGenerator<string> {
   let res = await request(model, system, user, timed, fastMode);
   // Some providers / models reject reasoning_effort: retry once without it instead of failing.
   let body = res.ok ? "" : await res.text();
@@ -80,7 +120,8 @@ export async function* streamChat(
   }
   if (!res.ok || !res.body) {
     const detail = body.length > MAX_ERROR_BODY ? `${body.slice(0, MAX_ERROR_BODY)}…` : body;
-    throw new Error(`${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
+    const hint = HTTP_HINTS[res.status] ? `${HTTP_HINTS[res.status]}\n\n` : "";
+    throw new Error(`${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
   }
 
   const decoder = new TextDecoder();
@@ -102,6 +143,7 @@ export async function* streamChat(
     return false;
   }
   for await (const bytes of res.body) {
+    bump();
     buffer += decoder.decode(bytes, { stream: true });
     const lines = buffer.split("\n");
     buffer = lines.pop() ?? "";

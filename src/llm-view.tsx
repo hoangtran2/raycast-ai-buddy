@@ -1,6 +1,16 @@
-import { Action, ActionPanel, Detail, Form, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Detail,
+  Form,
+  Icon,
+  Keyboard,
+  openExtensionPreferences,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
-import { getConfig, streamChat } from "./llm";
+import { dataBlock, getConfig, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
@@ -63,6 +73,26 @@ const cleanOutput = (output: string, input: string) =>
     .replace(/<\/?text>/g, "")
     .trim();
 
+/**
+ * Markdown from the model is rendered by Raycast, which loads remote images by itself. A prompt
+ * injected through the selected text could make the model emit an image URL carrying private text
+ * to someone else's server, so images are removed before rendering.
+ */
+export const stripImages = (markdown: string) =>
+  markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/!\[[^\]]*\]\[[^\]]*\]/g, "")
+    .replace(/<img\b[^>]*>/gi, "");
+
+const settingsAction = (
+  <Action
+    title="Open Settings"
+    icon={Icon.Gear}
+    shortcut={{ modifiers: ["cmd", "shift"], key: "," }}
+    onAction={openExtensionPreferences}
+  />
+);
+
 type Lesson = { wrong?: string; right?: string; why: string };
 
 /**
@@ -120,9 +150,9 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
       return;
     }
     const user =
-      `<text>\n${text}\n</text>` +
-      (run.previous ? `\n<previous>\n${run.previous}\n</previous>` : "") +
-      (run.idea ? `\n<idea>\n${run.idea}\n</idea>` : "");
+      dataBlock("text", text) +
+      (run.previous ? `\n${dataBlock("previous", run.previous)}` : "") +
+      (run.idea ? `\n${dataBlock("idea", run.idea)}` : "");
     (async () => {
       try {
         let full = "";
@@ -234,6 +264,7 @@ function EditableForm(request: LLMRequest) {
           {hasIdea && <Action title="Apply Idea" icon={Icon.Wand} onAction={revise} />}
           {answer && primary}
           {answer && secondary}
+          {llm.error && settingsAction}
           <Action
             title="Start over"
             icon={Icon.ArrowClockwise}
@@ -284,7 +315,7 @@ function usePronunciation(english: string | undefined) {
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
     setItems([]);
-    if (!english) return;
+    if (!english) return setIsLoading(false);
     const controller = new AbortController();
     setIsLoading(true);
     loadPronunciations(english, controller.signal, (list) => {
@@ -292,7 +323,10 @@ function usePronunciation(english: string | undefined) {
     })
       .catch(() => undefined)
       .finally(() => !controller.signal.aborted && setIsLoading(false));
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      setIsLoading(false);
+    };
   }, [english]);
   return { items, isLoading };
 }
@@ -336,7 +370,8 @@ function ResultDetail(request: LLMRequest) {
   const toEnglish = isVietnamese(request.text);
   // A word / short phrase in either language is a dictionary lookup (same rule as the translate prompt).
   const isLookup = isLookupText(request.text);
-  const lookup = isLookup ? parseLookup(llm.result) : undefined;
+  const safeResult = stripImages(llm.result);
+  const lookup = isLookup ? parseLookup(safeResult) : undefined;
   // English side: the source when translating EN→VI, the result when VI→EN.
   // For a VI→EN lookup use the first English meaning as soon as the MEANING line is complete.
   const english = toEnglish
@@ -350,7 +385,7 @@ function ResultDetail(request: LLMRequest) {
     : request.text;
   const pron = usePronunciation(llm.error ? undefined : english);
   const first = pron.items[0];
-  const copyText = lookup ? lookup.meaning : llm.result;
+  const copyText = lookup ? lookup.meaning : llm.result; // copy the raw text; only rendering is sanitized
 
   // Word / short phrase: one dictionary card, sections appear as they arrive, a single Loading line at the end.
   //   ## security
@@ -370,7 +405,7 @@ function ResultDetail(request: LLMRequest) {
         .filter(Boolean)
         .join("\n\n")
     : "";
-  const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
+  const result = safeResult || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
 
   // Sentence: translation first and prominent, the original quoted underneath, vocabulary on the side.
   const quoted = request.text
@@ -413,6 +448,7 @@ function ResultDetail(request: LLMRequest) {
       actions={
         <ActionPanel>
           {/* One rule everywhere: Enter copies, ⌘L listens. */}
+          {llm.error && settingsAction}
           {copyText && <Action.CopyToClipboard content={copyText} />}
           {english && (
             <Action

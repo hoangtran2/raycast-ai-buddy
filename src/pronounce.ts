@@ -2,7 +2,7 @@ import { Cache, environment } from "@raycast/api";
 import { ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { getConfig, streamChat } from "./llm";
+import { dataBlock, getConfig, streamChat } from "./llm";
 import { systemPrompt } from "./prompts";
 
 export type Pron = {
@@ -119,9 +119,9 @@ export function clearPronunciationCache() {
   rmSync(join(environment.supportPath, "audio"), { recursive: true, force: true });
 }
 
-type Pick = { word?: string; pos?: string; ipa?: string; meaning?: string };
+type AIPick = { word?: string; pos?: string; ipa?: string; meaning?: string };
 
-const toPron = (p: Pick): Pron => ({
+const toPron = (p: AIPick): Pron => ({
   word: p.word!.trim().toLowerCase(),
   ipa: p.ipa ?? "",
   pos: posAbbr(p.pos),
@@ -137,12 +137,12 @@ async function streamPicks(english: string, signal: AbortSignal, onItem: (item: 
   const { model } = getConfig();
   let raw = "";
   let seen = 0;
-  for await (const chunk of streamChat(model, systemPrompt("vocab"), `<text>\n${english}\n</text>`, signal)) {
+  for await (const chunk of streamChat(model, systemPrompt("vocab"), dataBlock("text", english), signal)) {
     raw += chunk;
     const objects = raw.match(/\{[^{}]*\}/g) ?? []; // items are flat objects
     for (; seen < objects.length && seen < 5; seen++) {
       try {
-        const pick = JSON.parse(objects[seen]) as Pick;
+        const pick = JSON.parse(objects[seen]) as AIPick;
         if (pick.word?.trim()) onItem(toPron(pick));
       } catch {
         // malformed item: skip it
