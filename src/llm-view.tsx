@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useEffect, useState } from "react";
 import { Prefs, streamChat } from "./llm";
-import { getUsage, Usage } from "./examples";
+import { getCachedLookup, isLookupText, lookupPrompt, parseLookup, setCachedLookup } from "./lookup";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
@@ -45,13 +45,8 @@ function buildPrompt(mode: Mode, text: string): { title: string; system: string 
   if (mode === "translate") {
     const target = isVietnamese(text) ? "English" : "Vietnamese";
     const title = target === "English" ? "🇬🇧 EN" : "🇻🇳 VI";
-    // A word or short phrase is a dictionary lookup: give its meanings instead of keeping the term as is.
-    if (text.trim().split(/\s+/).length <= 3) {
-      return {
-        title,
-        system: `You are a bilingual Vietnamese-English dictionary. Give the meaning of the word or short phrase inside <text> tags in ${target}. ${GUARD} List up to 3 common meanings, most common first, separated by "; " (e.g. "security" -> "bảo mật; an ninh; sự an toàn"). Never answer with the input unchanged. Output only the meanings.`,
-      };
-    }
+    // A word or short phrase is a dictionary lookup: meanings, usage and examples in one streamed answer.
+    if (isLookupText(text)) return { title, system: lookupPrompt(target, GUARD) };
     return {
       title,
       system: `You are a translator. Translate the text inside <text> tags into ${target}. ${GUARD} The text may mix Vietnamese (with or without diacritics) and English words: translate the full meaning of the whole message into natural ${target}. Keep @mentions, links and names as is. Keep technical/work terms (ticket, PR, deploy, status, assign, block, API...) in English as is, and keep a natural chat tone. Output only the translation.`,
@@ -151,20 +146,35 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     setRun((r) => (r.id === 0 && r.at === startedAt ? r : { id: 0, at: startedAt, idea: "", previous: "" }));
   }, [mode, text, startedAt]);
 
+  // Dictionary lookups are cached whole: a word looked up before shows instantly (⌘R still regenerates).
+  const cacheable = mode === "translate" && isLookupText(text);
+  const [fromCache, setFromCache] = useState(false);
+
   useEffect(() => {
     const controller = new AbortController();
     setOutput("");
     setError(undefined);
     setTotalMs(undefined);
+    setFromCache(false);
+    const cached = cacheable && run.id === 0 ? getCachedLookup(text) : undefined;
+    if (cached) {
+      setOutput(cached);
+      setFromCache(true);
+      setTotalMs(0);
+      return;
+    }
     const user =
       `<text>\n${text}\n</text>` +
       (run.previous ? `\n<previous>\n${run.previous}\n</previous>` : "") +
       (run.idea ? `\n<idea>\n${run.idea}\n</idea>` : "");
     (async () => {
       try {
+        let full = "";
         for await (const chunk of streamChat(model, system, user, controller.signal)) {
+          full += chunk;
           setOutput((prev) => prev + chunk);
         }
+        if (cacheable && full.trim()) setCachedLookup(text, full);
       } catch (e) {
         if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
       } finally {
@@ -198,7 +208,8 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     regenerate,
     pending: `${LOADING} ${seconds(Math.max(0, now - run.at))}`,
     // Shown bottom-left in every view: model while running, then time + model.
-    navigationTitle: totalMs === undefined ? model : `⏱ ${seconds(totalMs)} · ${model}`,
+    navigationTitle:
+      totalMs === undefined ? model : fromCache ? `⚡ cached · ${model}` : `⏱ ${seconds(totalMs)} · ${model}`,
   };
 }
 
@@ -331,31 +342,24 @@ function usePronunciation(english: string | undefined) {
   return { items, isLoading };
 }
 
-/** Usage notes + example sentences for a looked-up English word (runs alongside the translation). */
-function useUsage(word: string | undefined) {
-  const [usage, setUsage] = useState<Usage>();
-  const [isLoading, setIsLoading] = useState(false);
-  useEffect(() => {
-    setUsage(undefined);
-    if (!word) return;
-    const controller = new AbortController();
-    setIsLoading(true);
-    getUsage(word, controller.signal)
-      .then((u) => !controller.signal.aborted && setUsage(u))
-      .catch(() => undefined)
-      .finally(() => !controller.signal.aborted && setIsLoading(false));
-    return () => controller.abort();
-  }, [word]);
-  return { usage, isLoading };
-}
-
-function usageMarkdown({ context, collocations, examples }: Usage): string {
-  const parts = ["---", "#### Cách dùng", context];
-  if (collocations.length) parts.push(`**Cụm hay gặp:** ${collocations.map((c) => `\`${c}\``).join("  ")}`);
+/** Usage + examples section of a dictionary card. */
+function usageMarkdown({
+  context,
+  phrases,
+  examples,
+}: {
+  context: string;
+  phrases: string[];
+  examples: { en: string; vi: string }[];
+}) {
+  if (!context && !phrases.length && !examples.length) return "";
+  const parts = ["---"];
+  if (context) parts.push("#### Cách dùng", context);
+  if (phrases.length) parts.push(`**Cụm hay gặp:** ${phrases.map((c) => `\`${c}\``).join("  ")}`);
   if (examples.length) {
     parts.push("#### Ví dụ");
     // One paragraph per example; "  \n" is a hard line break so the Vietnamese line can't merge into the English one.
-    parts.push(...examples.map((e, i) => `**${i + 1}.** ${e.en}  \n↳ _${e.vi}_`));
+    parts.push(...examples.map((e, i) => `**${i + 1}.** ${e.en}${e.vi ? `  \n↳ _${e.vi}_` : ""}`));
   }
   return parts.join("\n\n");
 }
@@ -373,35 +377,42 @@ function ResultDetail(request: LLMRequest) {
   const llm = useLLM(request);
   const toEnglish = isVietnamese(request.text);
   // A word / short phrase in either language is a dictionary lookup (same rule as the translate prompt).
-  const isLookup = request.text.trim().split(/\s+/).length <= 3;
-  // English side: the source when translating EN→VI, the result when VI→EN (once it is complete).
-  // For a VI→EN lookup the result lists several meanings ("security; safety"): use the first one.
-  const englishResult = llm.isLoading ? undefined : llm.result;
-  const english = toEnglish ? (isLookup ? englishResult?.split(/[;,\n]/)[0].trim() : englishResult) : request.text;
+  const isLookup = isLookupText(request.text);
+  const lookup = isLookup ? parseLookup(llm.result) : undefined;
+  // English side: the source when translating EN→VI, the result when VI→EN.
+  // For a VI→EN lookup use the first English meaning as soon as the MEANING line is complete.
+  const english = toEnglish
+    ? lookup
+      ? lookup.meaningDone
+        ? lookup.meaning.split(/[;,]/)[0].trim()
+        : undefined
+      : llm.isLoading
+        ? undefined
+        : llm.result
+    : request.text;
   const pron = usePronunciation(llm.error ? undefined : english);
   const first = pron.items[0];
-  const usage = useUsage(isLookup ? english : undefined);
+  const copyText = lookup ? lookup.meaning : llm.result;
 
-  const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
-
-  // Word / short phrase: a dictionary card, everything in one place, no side panel.
+  // Word / short phrase: one dictionary card, sections appear as they arrive, a single Loading line at the end.
   //   ## security
-  //   (n)  /sɪˈkjɚrəti/
+  //   (n) /sɪˈkjɚrəti/
   //   bảo mật; an ninh; sự an toàn
-  const ipaLines = pron.items.length
-    ? pron.items.map((p) => `${p.pos ? `**(${p.pos})** ` : ""}\`${p.ipa}\``).join("  \n")
-    : pron.isLoading
-      ? `_${LOADING}_`
-      : "";
-  const usageBlock = usage.usage
-    ? `\n\n${usageMarkdown(usage.usage)}`
-    : usage.isLoading
-      ? `\n\n---\n\n_${LOADING}_`
-      : "";
-  const card =
-    (toEnglish
-      ? `## ${request.text}\n\n${result}${ipaLines ? `\n\n${ipaLines}` : ""}` // VI→EN: IPA belongs to the English result
-      : `## ${request.text}${ipaLines ? `\n\n${ipaLines}` : ""}\n\n${result}`) + usageBlock;
+  //   --- Cách dùng · Cụm hay gặp · Ví dụ
+  const ipaLines = pron.items.map((p) => `${p.pos ? `**(${p.pos})** ` : ""}\`${p.ipa}\``).join("  \n");
+  const stillLoading = llm.isLoading || pron.isLoading;
+  const card = lookup
+    ? [
+        `## ${request.text}`,
+        toEnglish ? lookup.meaning : ipaLines, // VI→EN: IPA belongs to the English meaning, shown after it
+        toEnglish ? ipaLines : lookup.meaning,
+        usageMarkdown(lookup),
+        stillLoading ? `_${LOADING}_` : !lookup.meaning ? "_(empty response)_" : "",
+      ]
+        .filter(Boolean)
+        .join("\n\n")
+    : "";
+  const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
 
   // Sentence: translation first and prominent, the original quoted underneath, vocabulary on the side.
   const quoted = request.text
@@ -437,14 +448,14 @@ function ResultDetail(request: LLMRequest) {
 
   return (
     <Detail
-      isLoading={llm.isLoading || pron.isLoading || usage.isLoading}
+      isLoading={llm.isLoading || pron.isLoading}
       navigationTitle={llm.navigationTitle}
       markdown={markdown}
       metadata={metadata || undefined}
       actions={
         <ActionPanel>
           {/* One rule everywhere: Enter copies, ⌘L listens. */}
-          {llm.result && <Action.CopyToClipboard content={llm.result} />}
+          {copyText && <Action.CopyToClipboard content={copyText} />}
           {english && (
             <Action
               title="Listen"
@@ -453,7 +464,7 @@ function ResultDetail(request: LLMRequest) {
               onAction={() => play(() => speak(english))}
             />
           )}
-          {llm.result && <Action.Paste content={llm.result} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
+          {copyText && <Action.Paste content={copyText} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
           {english && (
             <Action
               title="Listen Slowly"

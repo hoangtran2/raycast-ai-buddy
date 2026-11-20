@@ -12,7 +12,7 @@ import {
 } from "@raycast/api";
 import { useState } from "react";
 import { LLMView, Mode } from "./llm-view";
-import { clearUsageCache } from "./examples";
+import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 
 type Prefs = { baseUrl: string; model: string };
@@ -168,7 +168,7 @@ Nhấn **↵** để mở trang cài đặt của AI Buddy trong Raycast:
 - **Giọng đọc** - theo System voice của macOS (Accessibility → Read & Speak)
 
 ### Dữ liệu lưu trên máy
-- **IPA, cách dùng, ví dụ đã tra** - lưu để lần sau hiện ngay
+- **Từ đã tra** (nghĩa, IPA, cách dùng, ví dụ) - lưu để lần sau hiện ngay ⚡
 - ⌘K → **Show Data Folder** để xem · **Clear Dictionary Cache** để xoá
 
 Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E** Polish English`}
@@ -190,7 +190,7 @@ Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E**
                 style={Action.Style.Destructive}
                 onAction={async () => {
                   clearPronunciationCache();
-                  clearUsageCache();
+                  clearLookupCache();
                   await showToast({ style: Toast.Style.Success, title: "Dictionary cache cleared" });
                 }}
               />

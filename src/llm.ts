@@ -58,11 +58,3 @@ export async function* streamChat(
     }
   }
 }
-
-/** Whole answer in one string (for small helper calls). */
-export async function chatOnce(system: string, user: string, signal: AbortSignal): Promise<string> {
-  const { model } = getPreferenceValues<Prefs>();
-  let out = "";
-  for await (const chunk of streamChat(model, system, user, signal)) out += chunk;
-  return out;
-}
