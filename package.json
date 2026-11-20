@@ -99,18 +99,30 @@
     {
       "name": "voice",
       "title": "Voice",
-      "description": "macOS voice used to read English aloud",
+      "description": "Voice for reading English aloud. \"System voice\" uses the voice chosen in System Settings → Accessibility → Read & Speak (download Premium voices there).",
       "type": "dropdown",
       "required": false,
-      "default": "Samantha",
+      "default": "system",
       "data": [
         {
-          "title": "US – Samantha",
+          "title": "System voice (Read & Speak)",
+          "value": "system"
+        },
+        {
+          "title": "US · Samantha (female)",
           "value": "Samantha"
         },
         {
-          "title": "UK – Daniel",
+          "title": "US · Reed (male)",
+          "value": "Reed (English (US))"
+        },
+        {
+          "title": "UK · Daniel (male)",
           "value": "Daniel"
+        },
+        {
+          "title": "UK · Flo (female)",
+          "value": "Flo (English (UK))"
         }
       ]
     },

@@ -344,53 +344,43 @@ function ResultDetail(request: LLMRequest) {
   // English side: the source when translating EN→VI, the result when VI→EN (once it is complete).
   const english = toEnglish ? (llm.isLoading ? undefined : llm.result) : request.text;
   const pron = usePronunciation(llm.error ? undefined : english);
-  // A word / short phrase is a dictionary lookup: listening is the main action there.
-  const isLookup = !!english && isShortText(english);
+  const isLookup = !!english && isShortText(english); // a word / short phrase
   const first = pron.items[0];
 
+  // Main area: the translation first and prominent, the original small underneath.
   const quoted = request.text
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
-  const body = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
-  const listenHint = isLookup ? "🔊 ↵ nghe · ⌘⇧L nghe chậm" : "🔊 ⌘L nghe cả câu · ⌘⇧L nghe chậm";
-  const pronBlock = pron.items.length
-    ? `\n\n#### 🔤 IPA${isLookup ? "" : " · từ khó"}\n\n_${listenHint}_\n\n` +
-      pron.items.map((p) => `- **${p.word}**${p.pos ? ` · _${p.pos}_` : ""} · \`${p.ipa}\``).join("\n")
-    : pron.isLoading
-      ? "\n\n_🔤 Đang lấy IPA…_"
-      : "";
+  const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
+  const lookupLine = isLookup && first ? `\n\n**${first.word}** \`${first.ipa}\`` : "";
   const markdown = llm.error
     ? `## ⚠️ Error\n\n\`\`\`\n${llm.error}\n\`\`\``
-    : `#### 📝 Original\n\n${quoted}\n\n#### ${llm.title}\n\n${body}${pronBlock}`;
+    : isLookup
+      ? `## ${result}${lookupLine}`
+      : `${result}\n\n---\n\n${quoted}`;
 
-  const playMain = english && (
-    <Action
-      title="Play Pronunciation"
-      icon={Icon.SpeakerHigh}
-      shortcut={{ modifiers: ["cmd"], key: "l" }}
-      onAction={() => play(() => (isLookup && first?.audioUrl ? playRecording(first.audioUrl) : speak(english)))}
-    />
-  );
-  // Words like "record" sound different as noun / verb: one action per recording.
-  const playEach =
-    isLookup &&
-    pron.items.length > 1 &&
-    pron.items
-      .filter((p) => p.audioUrl)
-      .map((p) => (
-        <Action
-          key={p.audioUrl}
-          title={`Play ${p.word} (${p.pos ?? "?"})`}
-          icon={Icon.SpeakerOn}
-          onAction={() => play(() => playRecording(p.audioUrl!))}
-        />
-      ));
-  const copy = llm.result && (
-    <>
-      <Action.CopyToClipboard content={llm.result} shortcut={isLookup ? Keyboard.Shortcut.Common.Copy : undefined} />
-      <Action.Paste content={llm.result} />
-    </>
+  // Side panel: direction, then IPA (per part of speech for a word, hard words for a sentence).
+  const metadata = !llm.error && (
+    <Detail.Metadata>
+      <Detail.Metadata.Label title="Dịch" text={toEnglish ? "Tiếng Việt → English" : "English → Tiếng Việt"} />
+      {isLookup && <Detail.Metadata.Label title="Original" text={request.text} />}
+      <Detail.Metadata.Separator />
+      {pron.items.length > 0 ? (
+        <>
+          <Detail.Metadata.Label title={isLookup ? "IPA" : "Từ khó"} />
+          {pron.items.map((p, i) => (
+            <Detail.Metadata.Label
+              key={`${p.word}-${i}`}
+              title={isLookup ? (p.pos ?? p.word) : p.word}
+              text={isLookup ? p.ipa : `${p.ipa}${p.pos ? ` · ${p.pos}` : ""}`}
+            />
+          ))}
+        </>
+      ) : (
+        <Detail.Metadata.Label title="IPA" text={pron.isLoading ? "…" : "—"} />
+      )}
+    </Detail.Metadata>
   );
 
   return (
@@ -398,28 +388,30 @@ function ResultDetail(request: LLMRequest) {
       isLoading={llm.isLoading || pron.isLoading}
       navigationTitle={llm.navigationTitle}
       markdown={markdown}
+      metadata={metadata || undefined}
       actions={
         <ActionPanel>
-          {isLookup ? (
-            <>
-              {playMain}
-              {copy}
-            </>
-          ) : (
-            <>
-              {copy}
-              {playMain}
-            </>
-          )}
+          {/* One rule everywhere: Enter copies, ⌘L listens. */}
+          {llm.result && <Action.CopyToClipboard content={llm.result} />}
           {english && (
             <Action
-              title="Play Slowly"
+              title="Listen"
+              icon={Icon.SpeakerHigh}
+              shortcut={{ modifiers: ["cmd"], key: "l" }}
+              onAction={() =>
+                play(() => (isLookup && first?.audioUrl ? playRecording(first.audioUrl) : speak(english)))
+              }
+            />
+          )}
+          {llm.result && <Action.Paste content={llm.result} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
+          {english && (
+            <Action
+              title="Listen Slowly"
               icon={Icon.SpeakerLow}
               shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
               onAction={() => play(() => speak(english, true))}
             />
           )}
-          {playEach}
           {first && (
             <Action.OpenInBrowser
               title="Open in Cambridge"

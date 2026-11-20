@@ -42,16 +42,12 @@ Dịch nhanh, tự nhận ngôn ngữ: tiếng Việt → tiếng Anh, còn lạ
 Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
 
 ### 🔤 Phát âm (phần tiếng Anh)
-- Từ / cụm ngắn: IPA theo từng loại từ (danh từ, động từ…), nghe bản thu âm thật
-- Câu: phiên âm các **từ khó**, nghe cả câu bằng giọng macOS
-- Nguồn IPA: Merriam-Webster → Wiktionary → AI (có ghi nguồn)
+- Từ / cụm ngắn: IPA theo loại từ ở cột phải, nghe bản thu âm thật
+- Câu: IPA các **từ khó** ở cột phải, nghe cả câu bằng giọng macOS
 
 ### Trong màn hình kết quả
-- **⌘⇧V** Dán thẳng vào app đang mở
-- Từ / cụm ngắn: **↵** Nghe · **⌘⇧C** Copy
-- Câu: **↵** Copy · **⌘L** Nghe
-- **⌘⇧L** Nghe chậm · **⌘O** Mở Cambridge
-- **⌘R** Dịch lại`,
+- **↵** Copy bản dịch · **⌘L** Nghe phần tiếng Anh
+- **⌘⇧V** Dán vào app · **⌘O** Mở Cambridge · **⌘R** Dịch lại`,
   },
   {
     mode: "reply",

@@ -28,6 +28,8 @@ const POS_VI: Record<string, string> = {
 };
 const posVi = (pos?: string) => (pos ? (POS_VI[pos.toLowerCase().trim()] ?? pos) : undefined);
 
+const isUkVoice = () => ["Daniel", "Flo (English (UK))"].includes(getPreferenceValues<Prefs>().voice);
+
 const wordCount = (text: string) => (text.match(/[A-Za-z']+/g) ?? []).length;
 export const isShortText = (text: string) => wordCount(text) <= 3;
 
@@ -94,8 +96,7 @@ async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron
   if (!res.ok) return [];
   const entries = (await res.json()) as WikiEntry[];
   if (!Array.isArray(entries)) return [];
-  const { voice } = getPreferenceValues<Prefs>();
-  const accent = voice === "Daniel" ? "-uk." : "-us.";
+  const accent = isUkVoice() ? "-uk." : "-us.";
   const phonetics = entries.flatMap((e) => e.phonetics ?? []).filter((p) => p.text);
   const best = phonetics.find((p) => p.audio?.includes(accent)) ?? phonetics.find((p) => p.audio) ?? phonetics[0];
   const ipa = best?.text ?? entries.map((e) => e.phonetic).find(Boolean);
@@ -115,8 +116,8 @@ const cache = new Cache({ namespace: CACHE_NAMESPACE });
  * US/UK looks the word up again instead of reusing an older answer.
  */
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron[]> {
-  const { mwKey, voice } = getPreferenceValues<Prefs>();
-  const cacheKey = `${mwKey ? "mw" : "free"}|${voice || "Samantha"}|${word}`;
+  const { mwKey } = getPreferenceValues<Prefs>();
+  const cacheKey = `${mwKey ? "mw" : "free"}|${isUkVoice() ? "uk" : "us"}|${word}`;
   const cached = cache.get(cacheKey);
   if (cached) return JSON.parse(cached) as Pron[];
 
@@ -208,10 +209,11 @@ export async function playRecording(url: string): Promise<void> {
   await run("afplay", [file]);
 }
 
-/** Reads text aloud with the built-in macOS voice (US Samantha / UK Daniel). */
+/** Reads text aloud with a built-in macOS voice (or the system voice from Read & Speak). */
 export async function speak(text: string, slow = false): Promise<void> {
   const { voice } = getPreferenceValues<Prefs>();
-  await run("say", ["-v", voice || "Samantha", "-r", slow ? "120" : "180", text]);
+  const voiceArgs = voice && voice !== "system" ? ["-v", voice] : []; // no -v: the Read & Speak system voice
+  await run("say", [...voiceArgs, "-r", slow ? "120" : "180", text]);
 }
 
 export const cambridgeUrl = (word: string) =>

@@ -5,7 +5,7 @@ export type Prefs = {
   apiKey: string;
   model: string;
   fastMode: boolean;
-  voice: "Samantha" | "Daniel";
+  voice: string; // "system" or a `say -v` voice name
   mwKey?: string;
 };
 
