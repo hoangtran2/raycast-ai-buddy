@@ -1,10 +1,11 @@
-import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard } from "@raycast/api";
+import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useEffect, useState } from "react";
+import { Prefs, streamChat } from "./llm";
+import { cambridgeUrl, getPronunciations, isShortText, playRecording, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
 export type LLMRequest = { mode: Mode; text: string; startedAt: number };
-type Prefs = { baseUrl: string; apiKey: string; model: string; fastMode: boolean };
 
 const VIETNAMESE_DIACRITICS = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
 // Common words of Vietnamese typed without diacritics (avoiding ones that are also common English words).
@@ -89,51 +90,6 @@ Examples:
 <text>Em ơi, anh nhờ em fix bug này trước chiều nay nhé</text> -> Dạ okay anh, em fix xong trước chiều nay ạ.
 <text>Can you join the call at 3pm?</text> -> Sure, I'll be there at 3pm.`,
   };
-}
-
-async function* streamChat(model: string, system: string, user: string, signal: AbortSignal): AsyncGenerator<string> {
-  const { baseUrl, apiKey, fastMode } = getPreferenceValues<Prefs>();
-  const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model,
-      stream: true,
-      // Skip "thinking": much faster for short chat text. Optional, as not every provider accepts it.
-      ...(fastMode ? { reasoning_effort: "none" } : {}),
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-    signal,
-  });
-  if (!res.ok || !res.body) {
-    throw new Error(`${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${await res.text()}`);
-  }
-
-  const decoder = new TextDecoder();
-  let buffer = "";
-  for await (const bytes of res.body) {
-    buffer += decoder.decode(bytes, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() ?? "";
-    for (const line of lines) {
-      if (!line.startsWith("data:")) continue;
-      const data = line.slice(5).trim();
-      if (data === "[DONE]") return;
-      let event;
-      try {
-        event = JSON.parse(data);
-      } catch {
-        continue; // skip a malformed / keep-alive chunk instead of failing the whole answer
-      }
-      if (event.error)
-        throw new Error(`Stream error (${model}): ${event.error.message ?? JSON.stringify(event.error)}`);
-      const delta = event.choices?.[0]?.delta?.content;
-      if (delta) yield delta;
-    }
-  }
 }
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
@@ -346,21 +302,83 @@ function EditableForm(request: LLMRequest) {
   );
 }
 
-/** Translate: a read-only markdown view. */
+/** Pronunciation for the English side of a finished translation (source or result). */
+function usePronunciation(english: string | undefined) {
+  const [items, setItems] = useState<Pron[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  useEffect(() => {
+    setItems([]);
+    if (!english) return;
+    const controller = new AbortController();
+    setIsLoading(true);
+    getPronunciations(english, controller.signal)
+      .then((list) => !controller.signal.aborted && setItems(list.filter((p) => p.ipa)))
+      .catch(() => undefined)
+      .finally(() => !controller.signal.aborted && setIsLoading(false));
+    return () => controller.abort();
+  }, [english]);
+  return { items, isLoading };
+}
+
+async function play(action: () => Promise<void>) {
+  try {
+    await action();
+  } catch (e) {
+    await showToast({ style: Toast.Style.Failure, title: "Cannot play audio", message: String(e) });
+  }
+}
+
+/** Translate: a read-only markdown view, plus pronunciation of the English side. */
 function ResultDetail(request: LLMRequest) {
   const llm = useLLM(request);
+  const toEnglish = isVietnamese(request.text);
+  // English side: the source when translating EN→VI, the result when VI→EN (once it is complete).
+  const english = toEnglish ? (llm.isLoading ? undefined : llm.result) : request.text;
+  const pron = usePronunciation(llm.error ? undefined : english);
+  const single = english && isShortText(english) ? pron.items[0] : undefined;
+
   const quoted = request.text
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
   const body = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
+  const pronBlock = pron.items.length
+    ? `\n\n#### 🔤 ${single ? "Pronunciation" : "Từ khó"}\n\n` +
+      pron.items.map((p) => `- **${p.word}** \`${p.ipa}\` · _${p.source}_`).join("\n")
+    : pron.isLoading
+      ? "\n\n_🔤 Đang lấy phiên âm…_"
+      : "";
   const markdown = llm.error
     ? `## ⚠️ Error\n\n\`\`\`\n${llm.error}\n\`\`\``
-    : `#### 📝 Original\n\n${quoted}\n\n#### ${llm.title}\n\n${body}`;
+    : `#### 📝 Original\n\n${quoted}\n\n#### ${llm.title}\n\n${body}${pronBlock}`;
+
+  const listen = english && (
+    <>
+      <Action
+        title="Play Pronunciation"
+        icon={Icon.SpeakerHigh}
+        shortcut={{ modifiers: ["cmd"], key: "l" }}
+        onAction={() => play(() => (single?.audioUrl ? playRecording(single.audioUrl) : speak(english)))}
+      />
+      <Action
+        title="Play Slowly"
+        icon={Icon.SpeakerLow}
+        shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
+        onAction={() => play(() => speak(english, true))}
+      />
+      {(single ?? pron.items[0]) && (
+        <Action.OpenInBrowser
+          title="Open in Cambridge"
+          url={cambridgeUrl((single ?? pron.items[0]).word)}
+          shortcut={Keyboard.Shortcut.Common.Open}
+        />
+      )}
+    </>
+  );
 
   return (
     <Detail
-      isLoading={llm.isLoading}
+      isLoading={llm.isLoading || pron.isLoading}
       navigationTitle={llm.navigationTitle}
       markdown={markdown}
       actions={
@@ -371,6 +389,7 @@ function ResultDetail(request: LLMRequest) {
               <Action.Paste content={llm.result} />
             </>
           )}
+          {listen}
           <Action
             title="Regenerate"
             icon={Icon.ArrowClockwise}

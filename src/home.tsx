@@ -34,7 +34,16 @@ Dịch nhanh, tự nhận ngôn ngữ: tiếng Việt → tiếng Anh, còn lạ
 
 Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
 
-${RESULT_KEYS}`,
+### 🔤 Phát âm (phần tiếng Anh)
+- Từ / cụm ngắn: phiên âm IPA, nghe bản thu âm thật (Merriam-Webster)
+- Câu: phiên âm các **từ khó**, nghe cả câu bằng giọng macOS
+- Nguồn IPA: Merriam-Webster → Wiktionary → AI (có ghi nguồn)
+
+### Trong màn hình kết quả
+- **↵** Copy kết quả
+- **⌘⇧V** Dán thẳng vào app đang mở
+- **⌘L** Nghe · **⌘⇧L** Nghe chậm · **⌘O** Mở Cambridge
+- **⌘R** Dịch lại`,
   },
   {
     mode: "reply",

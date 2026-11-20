@@ -95,6 +95,31 @@
       "type": "checkbox",
       "default": true,
       "required": false
+    },
+    {
+      "name": "voice",
+      "title": "Voice",
+      "description": "macOS voice used to read English aloud",
+      "type": "dropdown",
+      "required": false,
+      "default": "Samantha",
+      "data": [
+        {
+          "title": "US – Samantha",
+          "value": "Samantha"
+        },
+        {
+          "title": "UK – Daniel",
+          "value": "Daniel"
+        }
+      ]
+    },
+    {
+      "name": "mwKey",
+      "title": "Merriam-Webster Key",
+      "description": "Free Learner's Dictionary key from dictionaryapi.com (IPA + real recordings). Optional: without it Wiktionary / AI is used.",
+      "type": "password",
+      "required": false
     }
   ],
   "dependencies": {
