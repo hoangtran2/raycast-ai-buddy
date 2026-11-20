@@ -9,7 +9,7 @@ Personal Raycast extension for daily chat work, backed by any OpenAI-compatible 
 | Buddy Polish English | ⌃⌘E | Polishes an English draft and lists grammar lessons |
 | Buddy Home | – | Guide, settings, quick run; also the result view opened by the commands above |
 
-Settings (Raycast → Extensions → AI Buddy): Base URL, API Key, Model, Speed (skip model thinking), Merriam-Webster Key (optional, free Learner's Dictionary key from dictionaryapi.com).
+Settings (Raycast → Extensions → AI Buddy): Base URL, API Key, Model, Speed (skip model thinking), Merriam-Webster Key (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
 
 Buddy Translate also shows IPA for the English side (whole text if ≤3 words, otherwise up to 5 hard words; source: Merriam-Webster → Wiktionary → AI) and can read it aloud with the macOS system voice from Read & Speak (⌘L, slow ⌘⇧L) or open Cambridge (⌘O).
 

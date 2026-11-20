@@ -1,6 +1,6 @@
 import { Cache, environment, getPreferenceValues } from "@raycast/api";
 import { execFile } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { chatOnce, Prefs } from "./llm";
 
@@ -9,7 +9,6 @@ export type Pron = {
   ipa: string;
   pos?: string; // part of speech, in Vietnamese (danh từ, động từ…)
   source: "Merriam-Webster" | "Wiktionary" | "AI";
-  audioUrl?: string; // real recording (Merriam-Webster or Wiktionary)
 };
 
 const POS_VI: Record<string, string> = {
@@ -34,12 +33,12 @@ export const isShortText = (text: string) => wordCount(text) <= 3;
 type MWEntry = {
   meta?: { id?: string };
   fl?: string;
-  hwi?: { prs?: { ipa?: string; sound?: { audio?: string } }[] };
+  hwi?: { prs?: { ipa?: string }[] };
 };
 
 /**
  * Merriam-Webster Learner's Dictionary (free non-commercial key). One item per part of speech
- * (e.g. "record" noun /ˈrɛkɚd/ vs verb /rɪˈkoɚd/), with IPA and the recording URL.
+ * (e.g. "record" noun /ˈrɛkɚd/ vs verb /rɪˈkoɚd/), with IPA.
  */
 async function lookupMerriamWebster(word: string, key: string, signal: AbortSignal): Promise<Pron[]> {
   const url = `https://www.dictionaryapi.com/api/v3/references/learners/json/${encodeURIComponent(word)}?key=${key}`;
@@ -55,33 +54,14 @@ async function lookupMerriamWebster(word: string, key: string, signal: AbortSign
     const pr = entry.hwi?.prs?.find((p) => p.ipa);
     const pos = posVi(entry.fl);
     if (!pr?.ipa || items.some((i) => i.pos === pos)) continue;
-    const audio = pr.sound?.audio;
-    items.push({
-      word,
-      ipa: `/${pr.ipa}/`,
-      pos,
-      source: "Merriam-Webster",
-      audioUrl: audio ? mwAudioUrl(audio) : undefined,
-    });
+    items.push({ word, ipa: `/${pr.ipa}/`, pos, source: "Merriam-Webster" });
   }
   return items.slice(0, 3);
 }
 
-/** Audio file layout documented by Merriam-Webster. */
-function mwAudioUrl(audio: string): string {
-  const subdir = audio.startsWith("bix")
-    ? "bix"
-    : audio.startsWith("gg")
-      ? "gg"
-      : /^[^a-z]/i.test(audio)
-        ? "number"
-        : audio[0];
-  return `https://media.merriam-webster.com/audio/prons/en/us/mp3/${subdir}/${audio}.mp3`;
-}
-
 type WikiEntry = {
   phonetic?: string;
-  phonetics?: { text?: string; audio?: string }[];
+  phonetics?: { text?: string; audio?: string }[]; // audio only used to spot the US entry
   meanings?: { partOfSpeech?: string }[];
 };
 
@@ -100,7 +80,7 @@ async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron
   if (!ipa) return [];
   const parts = [...new Set(entries.flatMap((e) => (e.meanings ?? []).map((m) => posVi(m.partOfSpeech))))];
   const pos = parts.filter(Boolean).slice(0, 3).join(", ") || undefined;
-  return [{ word, ipa, pos, source: "Wiktionary", audioUrl: best?.audio || undefined }];
+  return [{ word, ipa, pos, source: "Wiktionary" }];
 }
 
 const DICT_TIMEOUT_MS = 3000;
@@ -129,7 +109,7 @@ async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron
   return hits;
 }
 
-/** Clears cached IPA lookups and downloaded recordings (old cache namespaces included). */
+/** Clears cached IPA lookups (old cache namespaces and recordings from earlier versions included). */
 export function clearPronunciationCache() {
   for (const namespace of ["pronunciations", "pronunciations-v2", CACHE_NAMESPACE]) new Cache({ namespace }).clear();
   rmSync(join(environment.supportPath, "audio"), { recursive: true, force: true });
@@ -190,19 +170,6 @@ export async function loadPronunciations(
 
 function run(cmd: string, args: string[]): Promise<void> {
   return new Promise((resolve, reject) => execFile(cmd, args, (err) => (err ? reject(err) : resolve())));
-}
-
-/** Plays a recording, downloaded once into the extension's support folder. */
-export async function playRecording(url: string): Promise<void> {
-  const dir = join(environment.supportPath, "audio");
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, url.split("/").pop()!);
-  if (!existsSync(file)) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Audio download failed (${res.status})`);
-    writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  }
-  await run("afplay", [file]);
 }
 
 /** Reads text aloud with the macOS system voice (System Settings → Accessibility → Read & Speak). */

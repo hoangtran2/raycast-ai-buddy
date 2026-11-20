@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useEffect, useState } from "react";
 import { Prefs, streamChat } from "./llm";
-import { cambridgeUrl, isShortText, loadPronunciations, playRecording, Pron, speak } from "./pronounce";
+import { cambridgeUrl, isShortText, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
@@ -398,9 +398,7 @@ function ResultDetail(request: LLMRequest) {
               title="Listen"
               icon={Icon.SpeakerHigh}
               shortcut={{ modifiers: ["cmd"], key: "l" }}
-              onAction={() =>
-                play(() => (isLookup && first?.audioUrl ? playRecording(first.audioUrl) : speak(english)))
-              }
+              onAction={() => play(() => speak(english))}
             />
           )}
           {llm.result && <Action.Paste content={llm.result} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
