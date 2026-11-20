@@ -64,12 +64,18 @@ async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron
 const DICT_TIMEOUT_MS = 3000;
 
 /** Dictionary IPA: Merriam-Webster and Wiktionary in parallel (MW preferred), each capped at 3s. */
-const cache = new Cache({ namespace: "pronunciations-v2" }); // bump to drop entries cached by older lookup rules
+const cache = new Cache({ namespace: "pronunciations" });
 
+/**
+ * Cached per word *and* per settings (Merriam-Webster key on/off, voice), so adding a key or
+ * switching US/UK looks the word up again instead of reusing an older answer.
+ */
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron | undefined> {
-  const cached = cache.get(word);
+  const { mwKey, voice } = getPreferenceValues<Prefs>();
+  const cacheKey = `${mwKey ? "mw" : "free"}|${voice || "Samantha"}|${word}`;
+  const cached = cache.get(cacheKey);
   if (cached) return JSON.parse(cached) as Pron;
-  const { mwKey } = getPreferenceValues<Prefs>();
+
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(DICT_TIMEOUT_MS)]);
   const safe = (p: Promise<Pron | undefined>) => p.catch(() => undefined);
   const [mw, wiki] = await Promise.all([
@@ -77,7 +83,8 @@ async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron
     safe(lookupWiktionary(word, timeout)),
   ]);
   const hit = mw ?? wiki;
-  if (hit) cache.set(word, JSON.stringify(hit)); // dictionary data rarely changes: lookups are instant next time
+  // With a key, a Wiktionary answer may just mean MW was slow this time: don't keep it, retry next time.
+  if (hit && (hit.source === "Merriam-Webster" || !mwKey)) cache.set(cacheKey, JSON.stringify(hit));
   return hit;
 }
 
