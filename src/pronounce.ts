@@ -64,7 +64,7 @@ async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron
 const DICT_TIMEOUT_MS = 3000;
 
 /** Dictionary IPA: Merriam-Webster and Wiktionary in parallel (MW preferred), each capped at 3s. */
-const cache = new Cache({ namespace: "pronunciations-v2" }); // bump to drop entries cached by older lookup rules;
+const cache = new Cache({ namespace: "pronunciations-v2" }); // bump to drop entries cached by older lookup rules
 
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron | undefined> {
   const cached = cache.get(word);
