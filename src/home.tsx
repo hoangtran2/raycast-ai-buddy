@@ -13,11 +13,6 @@ type Feature = {
   guide: string;
 };
 
-const RESULT_KEYS = `### Trong màn hình kết quả
-- **↵** Copy kết quả
-- **⌘⇧V** Dán thẳng vào app đang mở
-- **⌘R** Chạy lại`;
-
 const FEATURES: Feature[] = [
   {
     mode: "translate",
