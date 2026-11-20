@@ -33,7 +33,7 @@
       "arguments": [
         {
           "name": "text",
-          "placeholder": "Input message",
+          "placeholder": "Input question",
           "type": "text",
           "required": false
         }

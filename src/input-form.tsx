@@ -2,10 +2,28 @@ import { Action, ActionPanel, Form, useNavigation } from "@raycast/api";
 import { useState } from "react";
 import { LLMView, Mode } from "./llm-view";
 
-const LABELS: Record<Mode, { title: string; action: string; placeholder: string; icon: string }> = {
-  translate: { title: "Buddy Translate", action: "Translate", placeholder: "Input text", icon: "translate.png" },
-  reply: { title: "Buddy Draft Reply", action: "Draft Reply", placeholder: "Input message", icon: "reply.png" },
-  rewrite: { title: "Buddy Polish English", action: "Polish", placeholder: "Input draft", icon: "rewrite.png" },
+const LABELS: Record<Mode, { title: string; action: string; field: string; placeholder: string; icon: string }> = {
+  translate: {
+    title: "Buddy Translate",
+    action: "Translate",
+    field: "📝 Input",
+    placeholder: "Input text",
+    icon: "translate.png",
+  },
+  reply: {
+    title: "Buddy Draft Reply",
+    action: "Draft Reply",
+    field: "❓ Question",
+    placeholder: "Input question",
+    icon: "reply.png",
+  },
+  rewrite: {
+    title: "Buddy Polish English",
+    action: "Polish",
+    field: "📝 Input",
+    placeholder: "Input draft",
+    icon: "rewrite.png",
+  },
 };
 
 /** Shown when a command runs with nothing typed and nothing selected: type the text, then run. */
@@ -32,7 +50,7 @@ export function InputForm({ mode }: { mode: Mode }) {
     >
       <Form.TextArea
         id="text"
-        title="📝 Input"
+        title={label.field}
         placeholder={label.placeholder}
         error={error}
         onChange={() => error && setError(undefined)}

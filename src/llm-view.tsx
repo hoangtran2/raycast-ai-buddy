@@ -309,7 +309,7 @@ function EditableForm(request: LLMRequest) {
         </ActionPanel>
       }
     >
-      <Form.Description title="📝 Original" text={request.text} />
+      <Form.Description title={isRewrite ? "📝 Original" : "❓ Question"} text={request.text} />
       {llm.error ? (
         <Form.Description title="⚠️ Error" text={llm.error} />
       ) : (
