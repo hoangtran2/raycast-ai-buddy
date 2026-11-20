@@ -1,7 +1,7 @@
 import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useEffect, useState } from "react";
 import { Prefs, streamChat } from "./llm";
-import { cambridgeUrl, getPronunciations, isShortText, playRecording, Pron, speak } from "./pronounce";
+import { cambridgeUrl, isShortText, loadPronunciations, playRecording, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
@@ -311,8 +311,9 @@ function usePronunciation(english: string | undefined) {
     if (!english) return;
     const controller = new AbortController();
     setIsLoading(true);
-    getPronunciations(english, controller.signal)
-      .then((list) => !controller.signal.aborted && setItems(list.filter((p) => p.ipa)))
+    loadPronunciations(english, controller.signal, (list) => {
+      if (!controller.signal.aborted) setItems(list.filter((p) => p.ipa));
+    })
       .catch(() => undefined)
       .finally(() => !controller.signal.aborted && setIsLoading(false));
     return () => controller.abort();
