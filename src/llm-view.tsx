@@ -357,7 +357,7 @@ function usageMarkdown({
   if (context) parts.push("#### Cách dùng", context);
   if (phrases.length) parts.push(`**Cụm hay gặp:** ${phrases.map((c) => `\`${c}\``).join("  ")}`);
   if (examples.length) {
-    parts.push("#### Ví dụ");
+    parts.push(`#### Ví dụ\n\n_🔊 ${examples.map((_, i) => `⌘${i + 1}`).join(" · ")} để nghe từng câu_`);
     // One paragraph per example; "  \n" is a hard line break so the Vietnamese line can't merge into the English one.
     parts.push(...examples.map((e, i) => `**${i + 1}.** ${e.en}${e.vi ? `  \n↳ _${e.vi}_` : ""}`));
   }
@@ -465,6 +465,15 @@ function ResultDetail(request: LLMRequest) {
             />
           )}
           {copyText && <Action.Paste content={copyText} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
+          {lookup?.examples.map((e, i) => (
+            <Action
+              key={`ex-${i}`}
+              title={`Listen Example ${i + 1}`}
+              icon={Icon.SpeakerOn}
+              shortcut={{ modifiers: ["cmd"], key: String(i + 1) as "1" | "2" | "3" }}
+              onAction={() => play(() => speak(e.en.replace(/\*\*/g, "")))}
+            />
+          ))}
           {english && (
             <Action
               title="Listen Slowly"

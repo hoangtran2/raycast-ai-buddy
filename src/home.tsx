@@ -49,6 +49,7 @@ Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
 
 ### Trong màn hình kết quả
 - **↵** Copy bản dịch · **⌘L** Nghe phần tiếng Anh
+- Từ đơn: **⌘1 ⌘2 ⌘3** nghe từng câu ví dụ
 - **⌘⇧V** Dán vào app · **⌘O** Mở Cambridge · **⌘R** Dịch lại`,
   },
   {
