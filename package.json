@@ -68,6 +68,24 @@
   ],
   "preferences": [
     {
+      "name": "language",
+      "title": "Language",
+      "description": "Interface language. AI content (translations, Vietnamese meanings, lessons) is not affected.",
+      "type": "dropdown",
+      "required": false,
+      "default": "vi",
+      "data": [
+        {
+          "title": "Tiếng Việt",
+          "value": "vi"
+        },
+        {
+          "title": "English",
+          "value": "en"
+        }
+      ]
+    },
+    {
       "name": "baseUrl",
       "title": "Base URL",
       "description": "OpenAI-compatible endpoint: OpenAI, OpenRouter, Ollama (http://localhost:11434/v1), LiteLLM…",

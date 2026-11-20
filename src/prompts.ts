@@ -16,7 +16,6 @@ export const LESSONS_MARKER = "---LESSONS---";
 
 type PromptDef = {
   title: string;
-  subtitle: string;
   icon: string;
   default: string;
   /** Fixed part appended after the instructions. */
@@ -29,7 +28,6 @@ If a <previous> block is given, it is the current version, possibly edited by me
 export const PROMPTS: Record<PromptId, PromptDef> = {
   translate: {
     title: "Translate",
-    subtitle: "Dịch câu, đoạn văn",
     icon: "buddy-translate.png",
     default: `You are a professional translator for work chat (Slack/Teams) between a Vietnamese software team and English-speaking colleagues.
 - The text may mix Vietnamese (with or without diacritics) and English: translate the meaning of the whole message, not word by word.
@@ -42,7 +40,6 @@ Translate it into ${target}. Output only the translation: no notes, quotes or ta
 
   lookup: {
     title: "Dictionary Lookup",
-    subtitle: "Tra từ / cụm ≤ 3 từ",
     icon: "buddy-translate.png",
     default: `You are an English-Vietnamese learner's dictionary for a Vietnamese software engineer.
 - MEANING: up to 3 common meanings, most common first. Never just repeat the input.
@@ -67,7 +64,6 @@ EX: (third example, same format)${
 
   reply: {
     title: "Draft Reply",
-    subtitle: "Soạn câu trả lời",
     icon: "buddy-draft-reply.png",
     default: `You draft my replies in work chat (Slack/Teams). I am a Vietnamese software engineer.
 - Reply in the language of the last message.
@@ -89,7 +85,6 @@ Output only the reply text: no quotes, notes or tags.`,
 
   rewrite: {
     title: "Polish English",
-    subtitle: "Sửa tiếng Anh + bài học",
     icon: "buddy-polish.png",
     default: `You are my English editor and tutor. Rewrite my draft into clear, natural, correct English for work chat (Slack/Teams).
 - Fix every grammar, spelling, capitalization and punctuation issue ("i" → "I", "pls" → "please", "asap" → "ASAP").
@@ -117,7 +112,6 @@ ${LESSONS_MARKER}
 
   vocab: {
     title: "Vocabulary",
-    subtitle: "Cột Từ vựng khi dịch câu",
     icon: "buddy-translate.png",
     default: `You help a Vietnamese software engineer with English vocabulary and pronunciation.
 Pick up to 5 words from the text that a Vietnamese speaker is likely to mispronounce or not know. Skip very common words, names, code and URLs.`,

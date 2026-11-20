@@ -2,6 +2,7 @@ import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard,
 import { useEffect, useMemo, useState } from "react";
 import { Prefs, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
+import { ui } from "./i18n";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
@@ -174,6 +175,7 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
  * still-selected draft (Rewrite).
  */
 function EditableForm(request: LLMRequest) {
+  const t = ui();
   const isRewrite = request.mode === "rewrite";
   const llm = useLLM(request);
   const [answer, setAnswer] = useState(""); // editable copy of the streamed answer
@@ -258,11 +260,9 @@ function EditableForm(request: LLMRequest) {
         title="💡 Idea"
         value={idea}
         onChange={setIdea}
-        placeholder={
-          isRewrite ? "Input idea (vd: thêm ý, lịch sự hơn), then ↵" : "Input idea (vd: chưa kịp, mai 9h gửi), then ↵"
-        }
+        placeholder={t.ideaPlaceholder[isRewrite ? "rewrite" : "reply"]}
       />
-      {applied.length > 0 && <Form.Description title="" text={`Đã áp dụng: ${applied.join(" → ")}`} />}
+      {applied.length > 0 && <Form.Description title="" text={`${t.applied}: ${applied.join(" → ")}`} />}
       {lessons.length > 0 && <Form.Separator />}
       {/* Form.Description collapses newlines, so each lesson gets its own rows. */}
       {lessons.flatMap((l, i) => {
@@ -308,11 +308,13 @@ function usageMarkdown({
   examples: { en: string; vi: string }[];
 }) {
   if (!context && !phrases.length && !examples.length) return "";
+  const t = ui();
   const parts = ["---"];
-  if (context) parts.push("#### Cách dùng", context);
-  if (phrases.length) parts.push(`**Cụm hay gặp:** ${phrases.map((c) => `\`${c}\``).join("  ")}`);
+  if (context) parts.push(`#### ${t.usage}`, context);
+  if (phrases.length) parts.push(`**${t.phrases}:** ${phrases.map((c) => `\`${c}\``).join("  ")}`);
   if (examples.length) {
-    parts.push(`#### Ví dụ\n\n_🔊 ${examples.map((_, i) => `⌘${i + 1}`).join(" · ")} để nghe từng câu_`);
+    const keys = examples.map((_, i) => `⌘${i + 1}`).join(" · ");
+    parts.push(`#### ${t.examples}\n\n_🔊 ${t.listenHint(keys)}_`);
     // One paragraph per example; "  \n" is a hard line break so the Vietnamese line can't merge into the English one.
     parts.push(...examples.map((e, i) => `**${i + 1}.** ${e.en}${e.vi ? `  \n↳ _${e.vi}_` : ""}`));
   }
@@ -329,6 +331,7 @@ async function play(action: () => Promise<void>) {
 
 /** Translate: a read-only markdown view, plus pronunciation of the English side. */
 function ResultDetail(request: LLMRequest) {
+  const t = ui();
   const llm = useLLM(request);
   const toEnglish = isVietnamese(request.text);
   // A word / short phrase in either language is a dictionary lookup (same rule as the translate prompt).
@@ -353,7 +356,7 @@ function ResultDetail(request: LLMRequest) {
   //   ## security
   //   (n) /sɪˈkjɚrəti/
   //   bảo mật; an ninh; sự an toàn
-  //   --- Cách dùng · Cụm hay gặp · Ví dụ
+  //   --- Usage · Common phrases · Examples
   const ipaLines = pron.items.map((p) => `${p.pos ? `**(${p.pos})** ` : ""}\`${p.ipa}\``).join("  \n");
   const stillLoading = llm.isLoading || pron.isLoading;
   const card = lookup
@@ -382,11 +385,11 @@ function ResultDetail(request: LLMRequest) {
 
   const metadata = !llm.error && !isLookup && (
     <Detail.Metadata>
-      <Detail.Metadata.Label title="Dịch" text={toEnglish ? "Tiếng Việt → English" : "English → Tiếng Việt"} />
+      <Detail.Metadata.Label title={t.direction} text={toEnglish ? t.toEnglish : t.toVietnamese} />
       <Detail.Metadata.Separator />
       {pron.items.length > 0 ? (
         <>
-          <Detail.Metadata.Label title="Từ vựng" />
+          <Detail.Metadata.Label title={t.vocabulary} />
           {pron.items.map((p, i) => (
             <Detail.Metadata.Label
               key={`${p.word}-${i}`}
@@ -396,7 +399,7 @@ function ResultDetail(request: LLMRequest) {
           ))}
         </>
       ) : (
-        <Detail.Metadata.Label title="Từ vựng" text={pron.isLoading ? LOADING : "—"} />
+        <Detail.Metadata.Label title={t.vocabulary} text={pron.isLoading ? LOADING : "—"} />
       )}
     </Detail.Metadata>
   );

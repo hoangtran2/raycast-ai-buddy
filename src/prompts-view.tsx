@@ -12,12 +12,14 @@ import {
   useNavigation,
 } from "@raycast/api";
 import { useState } from "react";
+import { ui } from "./i18n";
 import { loadCustomPrompts, PROMPT_IDS, PromptId, PROMPTS, saveInstructions } from "./prompts";
 
 const fence = (text: string) => "```\n" + text + "\n```";
 
 /** Buddy Home → Prompts: view, edit and reset the instructions of each buddy. */
 export function PromptList() {
+  const t = ui();
   const [custom, setCustom] = useState(loadCustomPrompts);
   const refresh = () => setCustom(loadCustomPrompts());
 
@@ -31,15 +33,15 @@ export function PromptList() {
           <List.Item
             key={id}
             title={def.title}
-            subtitle={def.subtitle}
+            subtitle={t.promptSubtitle[id]}
             icon={def.icon}
-            accessories={edited ? [{ tag: { value: "Đã sửa", color: Color.Orange } }] : []}
+            accessories={edited ? [{ tag: { value: t.edited, color: Color.Orange } }] : []}
             detail={
               <List.Item.Detail
-                markdown={`### ✍️ Hướng dẫn ${edited ? "(đã sửa)" : "(mặc định)"}
+                markdown={`### ✍️ ${t.instructions} ${t.instructionsState(edited)}
 ${fence(instructions)}
-### 🔒 Phần cố định
-_Code tự thêm vào cuối prompt: định dạng input / output mà app cần để hiển thị kết quả._
+### 🔒 ${t.fixedPart}
+_${t.fixedPartNote}_
 ${fence(def.contract(id === "translate" || id === "lookup" ? "<English | Vietnamese>" : ""))}`}
               />
             }
@@ -76,6 +78,7 @@ ${fence(def.contract(id === "translate" || id === "lookup" ? "<English | Vietnam
 
 function PromptForm({ id, onSaved }: { id: PromptId; onSaved: () => void }) {
   const { pop } = useNavigation();
+  const t = ui();
   const def = PROMPTS[id];
   const [text, setText] = useState(loadCustomPrompts()[id] ?? def.default);
 
@@ -103,11 +106,14 @@ function PromptForm({ id, onSaved }: { id: PromptId; onSaved: () => void }) {
         </ActionPanel>
       }
     >
-      <Form.TextArea id="instructions" title="✍️ Hướng dẫn" value={text} onChange={setText} enableMarkdown={false} />
-      <Form.Description
-        title="🔒 Lưu ý"
-        text="Định dạng input/output được code tự thêm vào cuối, không cần viết lại. Để trống rồi lưu = dùng mặc định. ⌘↵ để lưu."
+      <Form.TextArea
+        id="instructions"
+        title={`✍️ ${t.instructions}`}
+        value={text}
+        onChange={setText}
+        enableMarkdown={false}
       />
+      <Form.Description title={`🔒 ${t.formNoteTitle}`} text={t.formNote} />
     </Form>
   );
 }
