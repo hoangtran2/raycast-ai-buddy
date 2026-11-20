@@ -1,6 +1,6 @@
-import { Action, ActionPanel, Detail, Form, getPreferenceValues, Icon, Keyboard, showToast, Toast } from "@raycast/api";
+import { Action, ActionPanel, Detail, Form, Icon, Keyboard, showToast, Toast } from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
-import { Prefs, streamChat } from "./llm";
+import { getConfig, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
@@ -89,7 +89,7 @@ type Run = { id: number; at: number; idea: string; previous: string };
  * with `previous` the model revises that version instead of starting from scratch.
  */
 function useLLM({ mode, text, startedAt }: LLMRequest) {
-  const { model } = getPreferenceValues<Prefs>();
+  const { model } = getConfig();
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string>();
   const [totalMs, setTotalMs] = useState<number>();

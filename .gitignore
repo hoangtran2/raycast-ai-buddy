@@ -2,3 +2,5 @@ node_modules/
 dist/
 raycast-env.d.ts
 .DS_Store
+assets/buddy.config.json
+share/

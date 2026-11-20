@@ -1,4 +1,6 @@
-import { getPreferenceValues } from "@raycast/api";
+import { environment, getPreferenceValues } from "@raycast/api";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 export type Prefs = {
   baseUrl: string;
@@ -8,11 +10,39 @@ export type Prefs = {
   mwKey?: string;
 };
 
+type Shared = Partial<Pick<Prefs, "baseUrl" | "apiKey" | "model" | "mwKey">>;
+
+/** Shared setup bundled by the installer (assets/buddy.config.json, never in git); missing = {}. */
+function sharedConfig(): Shared {
+  try {
+    return JSON.parse(readFileSync(join(environment.assetsPath, "buddy.config.json"), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Settings: what the user typed in Raycast Settings wins, otherwise the shared setup from the
+ * installer, so people who just install have nothing to configure.
+ */
+export function getConfig(): Prefs {
+  const prefs = getPreferenceValues<Partial<Prefs>>();
+  const shared = sharedConfig();
+  const pick = (k: keyof Shared) => prefs[k]?.trim() || shared[k]?.trim() || "";
+  return {
+    baseUrl: pick("baseUrl"),
+    apiKey: pick("apiKey"),
+    model: pick("model"),
+    mwKey: pick("mwKey") || undefined,
+    fastMode: prefs.fastMode ?? true,
+  };
+}
+
 const TIMEOUT_MS = 60_000; // a hung endpoint must not leave the view loading forever
 const MAX_ERROR_BODY = 500;
 
 function request(model: string, system: string, user: string, signal: AbortSignal, fast: boolean) {
-  const { baseUrl, apiKey } = getPreferenceValues<Prefs>();
+  const { baseUrl, apiKey } = getConfig();
   return fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -37,7 +67,9 @@ export async function* streamChat(
   user: string,
   signal: AbortSignal,
 ): AsyncGenerator<string> {
-  const { baseUrl, fastMode } = getPreferenceValues<Prefs>();
+  const { baseUrl, fastMode } = getConfig();
+  if (!baseUrl || !model)
+    throw new Error("AI Buddy is not set up yet: open Buddy Home → Settings and fill in Base URL, API Key and Model.");
   const timed = AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]);
   let res = await request(model, system, user, timed, fastMode);
   // Some providers / models reject reasoning_effort: retry once without it instead of failing.

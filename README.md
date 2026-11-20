@@ -15,6 +15,15 @@ Buddy Translate also shows IPA for the English side (whole text if ≤3 words, o
 
 Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (saved to `prompts.json` in the extension's data folder). The output format the app needs is added by the code and stays fixed.
 
+## Share with family (one-click install)
+
+1. Copy `scripts/buddy.config.example.json` to `assets/buddy.config.json` and fill in Base URL, API key (use a dedicated key you can revoke), model and optional Merriam-Webster key. This file is git-ignored.
+2. `bash scripts/pack.sh` → `share/AI-Buddy.zip`. It contains the key: send it privately.
+3. On their Mac (Raycast installed): unzip, right-click **Install AI Buddy.command** → Open. It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. Nothing to configure.
+4. Updates: send a new zip and run the installer again; hotkeys and settings are kept.
+
+Settings typed in Raycast always win over the shared setup, field by field.
+
 ## Develop
 
 ```bash

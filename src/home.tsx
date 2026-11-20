@@ -3,7 +3,6 @@ import {
   ActionPanel,
   Color,
   environment,
-  getPreferenceValues,
   Icon,
   List,
   openExtensionPreferences,
@@ -11,7 +10,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState } from "react";
-import { Prefs } from "./llm";
+import { getConfig } from "./llm";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
@@ -25,7 +24,7 @@ const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = 
 ];
 
 export function BuddyHome() {
-  const { baseUrl, model } = getPreferenceValues<Prefs>();
+  const { baseUrl, model } = getConfig();
   const t = ui();
   const [text, setText] = useState("");
   const typed = text.trim();

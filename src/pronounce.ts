@@ -1,8 +1,8 @@
-import { Cache, environment, getPreferenceValues } from "@raycast/api";
+import { Cache, environment } from "@raycast/api";
 import { ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { Prefs, streamChat } from "./llm";
+import { getConfig, streamChat } from "./llm";
 import { systemPrompt } from "./prompts";
 
 export type Pron = {
@@ -95,7 +95,7 @@ const cache = new Cache({ namespace: CACHE_NAMESPACE });
  * Cached per word and per MW key on/off, so adding a key looks the word up again.
  */
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron[]> {
-  const { mwKey } = getPreferenceValues<Prefs>();
+  const { mwKey } = getConfig();
   const cacheKey = `${mwKey ? "mw" : "free"}|${word}`;
   const cached = cache.get(cacheKey);
   if (cached) return JSON.parse(cached) as Pron[];
@@ -134,7 +134,7 @@ const toPron = (p: Pick): Pron => ({
  * so the first words show up without waiting for the whole list.
  */
 async function streamPicks(english: string, signal: AbortSignal, onItem: (item: Pron) => void): Promise<void> {
-  const { model } = getPreferenceValues<Prefs>();
+  const { model } = getConfig();
   let raw = "";
   let seen = 0;
   for await (const chunk of streamChat(model, systemPrompt("vocab"), `<text>\n${english}\n</text>`, signal)) {
