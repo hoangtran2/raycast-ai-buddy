@@ -42,8 +42,8 @@ Dịch nhanh, tự nhận ngôn ngữ: tiếng Việt → tiếng Anh, còn lạ
 Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
 
 ### 🔤 Phát âm (phần tiếng Anh)
-- Từ / cụm ngắn: IPA theo loại từ ở cột phải
-- Câu: IPA các **từ khó** ở cột phải
+- Từ / cụm ngắn: IPA theo loại từ (n, v…) ở cột phải
+- Câu: **Từ vựng** ở cột phải: loại từ (n, v…), IPA và nghĩa
 - Nghe (⌘L) bằng giọng hệ thống macOS
 
 ### Trong màn hình kết quả
@@ -167,7 +167,7 @@ Nhấn **↵** để mở trang cài đặt của AI Buddy trong Raycast:
 - **Giọng đọc** - theo System voice của macOS (Accessibility → Read & Speak)
 
 ### Dữ liệu lưu trên máy
-- **IPA đã tra** - lưu để lần sau hiện ngay (theo từ + key + giọng)
+- **IPA đã tra** - lưu để lần sau hiện ngay (theo từ + key)
 - ⌘K → **Show Data Folder** để xem · **Clear Pronunciation Cache** để xoá
 
 Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E** Polish English`}

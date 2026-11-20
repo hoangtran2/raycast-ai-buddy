@@ -360,7 +360,7 @@ function ResultDetail(request: LLMRequest) {
       ? `## ${result}${lookupLine}`
       : `${result}\n\n---\n\n${quoted}`;
 
-  // Side panel: direction, then IPA (per part of speech for a word, hard words for a sentence).
+  // Side panel: direction, then IPA (per part of speech for a word, vocabulary with meanings for a sentence).
   const metadata = !llm.error && (
     <Detail.Metadata>
       <Detail.Metadata.Label title="Dịch" text={toEnglish ? "Tiếng Việt → English" : "English → Tiếng Việt"} />
@@ -368,12 +368,12 @@ function ResultDetail(request: LLMRequest) {
       <Detail.Metadata.Separator />
       {pron.items.length > 0 ? (
         <>
-          <Detail.Metadata.Label title={isLookup ? "IPA" : "Từ khó"} />
+          <Detail.Metadata.Label title={isLookup ? "IPA" : "Từ vựng"} />
           {pron.items.map((p, i) => (
             <Detail.Metadata.Label
               key={`${p.word}-${i}`}
-              title={isLookup ? (p.pos ?? p.word) : p.word}
-              text={isLookup ? p.ipa : `${p.ipa}${p.pos ? ` · ${p.pos}` : ""}`}
+              title={`${p.word}${p.pos ? ` (${p.pos})` : ""}`}
+              text={p.meaning ? `${p.ipa} · ${p.meaning}` : p.ipa}
             />
           ))}
         </>
