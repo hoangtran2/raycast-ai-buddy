@@ -1,23 +1,11 @@
 import { Cache } from "@raycast/api";
+import { promptHash } from "./prompts";
 
 /**
- * Dictionary lookup for a word / short phrase: ONE AI call returns every section as tagged lines,
- * so it can be rendered progressively while it streams (meaning first) and cached as a whole.
+ * Dictionary lookup for a word / short phrase: ONE AI call (prompt "lookup") returns every section
+ * as tagged lines, so it can be rendered progressively while it streams and cached as a whole.
  */
 export const isLookupText = (text: string) => text.trim().split(/\s+/).length <= 3;
-
-export function lookupPrompt(target: "English" | "Vietnamese", guard: string): string {
-  return `You are an English-Vietnamese learner's dictionary. The word or short phrase is inside <text> tags. ${guard}
-Answer with exactly these lines, in this order, and nothing else:
-MEANING: up to 3 common meanings in ${target}, most common first, separated by "; ". Never repeat the input unchanged.
-CONTEXT: 1-2 short sentences in Vietnamese on when and in which situations the English word is used.
-PHRASES: 3-4 of the most common English phrases with the English word, separated by " | ".
-EX: a short natural English example with the English word in **bold** || its natural Vietnamese translation
-EX: (second example)
-EX: (third example; make one of the three about a workplace / software team when it fits)${
-    target === "English" ? "\nThe English word is the first MEANING: CONTEXT, PHRASES and EX are about it." : ""
-  }`;
-}
 
 export type Lookup = {
   meaning: string;
@@ -65,9 +53,10 @@ export function parseLookup(raw: string): Lookup {
 
 const cache = new Cache({ namespace: "lookup-v1" }); // bump when the prompt / format changes
 
-export const lookupCacheKey = (text: string) => text.trim().toLowerCase();
-export const getCachedLookup = (text: string) => cache.get(lookupCacheKey(text));
-export const setCachedLookup = (text: string, raw: string) => cache.set(lookupCacheKey(text), raw);
+// Keyed by prompt too: editing the lookup prompt looks words up again.
+const key = (text: string, system: string) => `${promptHash(system)}|${text.trim().toLowerCase()}`;
+export const getCachedLookup = (text: string, system: string) => cache.get(key(text, system));
+export const setCachedLookup = (text: string, system: string, raw: string) => cache.set(key(text, system), raw);
 
 /** Also drops the cache of the older separate "usage" call. */
 export function clearLookupCache() {

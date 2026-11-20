@@ -14,6 +14,7 @@ import { useState } from "react";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
+import { PromptList } from "./prompts-view";
 
 type Prefs = { baseUrl: string; model: string };
 
@@ -154,6 +155,33 @@ export function BuddyHome() {
       </List.Section>
       <List.Section title="Cài đặt">
         <List.Item
+          title="Prompts"
+          subtitle="Tuỳ chỉnh prompt từng buddy"
+          icon={{ source: Icon.Text, tintColor: Color.SecondaryText }}
+          detail={
+            <List.Item.Detail
+              markdown={`## ✍️ Prompts
+Nhấn **↵** để xem và sửa prompt của từng buddy: vai trò, giọng văn, quy tắc xưng hô, ví dụ…
+
+- **Translate** - dịch câu, đoạn văn
+- **Dictionary Lookup** - thẻ từ điển khi tra từ / cụm ≤ 3 từ
+- **Draft Reply** - soạn câu trả lời
+- **Polish English** - sửa tiếng Anh + bài học
+- **Vocabulary** - cột Từ vựng khi dịch câu
+
+Phần định dạng output được code giữ cố định, nên sửa thoải mái không làm hỏng giao diện. Bản mặc định luôn khôi phục được (**⌃X**).
+
+Lưu ở \`prompts.json\` trong Data Folder.`}
+            />
+          }
+          actions={
+            <ActionPanel>
+              <Action.Push title="Edit Prompts" icon={Icon.Pencil} target={<PromptList />} />
+              {settingsAction}
+            </ActionPanel>
+          }
+        />
+        <List.Item
           title="Settings"
           subtitle="API key, model, hotkey"
           icon={{ source: Icon.Gear, tintColor: Color.SecondaryText }}
@@ -170,6 +198,7 @@ Nhấn **↵** để mở trang cài đặt của AI Buddy trong Raycast:
 
 ### Dữ liệu lưu trên máy
 - **Từ đã tra** (nghĩa, IPA, cách dùng, ví dụ) - lưu để lần sau hiện ngay ⚡
+- **Prompt đã sửa** - \`prompts.json\`
 - ⌘K → **Show Data Folder** để xem · **Clear Dictionary Cache** để xoá
 
 Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E** Polish English`}
