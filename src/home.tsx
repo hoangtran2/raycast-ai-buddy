@@ -42,7 +42,7 @@ Dịch nhanh, tự nhận ngôn ngữ: tiếng Việt → tiếng Anh, còn lạ
 Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
 
 ### 🔤 Phát âm (phần tiếng Anh)
-- Từ / cụm ngắn: IPA theo loại từ (n, v…) ở cột phải
+- Từ / cụm ngắn: thẻ từ điển gồm từ, loại từ (n, v…), IPA và nghĩa
 - Câu: **Từ vựng** ở cột phải: loại từ (n, v…), IPA và nghĩa
 - Nghe (⌘L) bằng giọng hệ thống macOS
 

@@ -347,28 +347,39 @@ function ResultDetail(request: LLMRequest) {
   const isLookup = !!english && isShortText(english); // a word / short phrase
   const first = pron.items[0];
 
-  // Main area: the translation first and prominent, the original small underneath.
+  const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
+
+  // Word / short phrase: a dictionary card, everything in one place, no side panel.
+  //   ## security
+  //   (n)  /sɪˈkjɚrəti/
+  //   bảo mật; an ninh; sự an toàn
+  const ipaLines = pron.items.length
+    ? pron.items.map((p) => `${p.pos ? `**(${p.pos})** ` : ""}\`${p.ipa}\``).join("  \n")
+    : pron.isLoading
+      ? "_…_"
+      : "";
+  const card = toEnglish
+    ? `## ${request.text}\n\n${result}${ipaLines ? `\n\n${ipaLines}` : ""}` // VI→EN: IPA belongs to the English result
+    : `## ${request.text}${ipaLines ? `\n\n${ipaLines}` : ""}\n\n${result}`;
+
+  // Sentence: translation first and prominent, the original quoted underneath, vocabulary on the side.
   const quoted = request.text
     .split("\n")
     .map((l) => `> ${l}`)
     .join("\n");
-  const result = llm.result || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
-  const lookupLine = isLookup && first ? `\n\n**${first.word}** \`${first.ipa}\`` : "";
   const markdown = llm.error
     ? `## ⚠️ Error\n\n\`\`\`\n${llm.error}\n\`\`\``
     : isLookup
-      ? `## ${result}${lookupLine}`
+      ? card
       : `${result}\n\n---\n\n${quoted}`;
 
-  // Side panel: direction, then IPA (per part of speech for a word, vocabulary with meanings for a sentence).
-  const metadata = !llm.error && (
+  const metadata = !llm.error && !isLookup && (
     <Detail.Metadata>
       <Detail.Metadata.Label title="Dịch" text={toEnglish ? "Tiếng Việt → English" : "English → Tiếng Việt"} />
-      {isLookup && <Detail.Metadata.Label title="Original" text={request.text} />}
       <Detail.Metadata.Separator />
       {pron.items.length > 0 ? (
         <>
-          <Detail.Metadata.Label title={isLookup ? "IPA" : "Từ vựng"} />
+          <Detail.Metadata.Label title="Từ vựng" />
           {pron.items.map((p, i) => (
             <Detail.Metadata.Label
               key={`${p.word}-${i}`}
@@ -378,7 +389,7 @@ function ResultDetail(request: LLMRequest) {
           ))}
         </>
       ) : (
-        <Detail.Metadata.Label title="IPA" text={pron.isLoading ? "…" : "—"} />
+        <Detail.Metadata.Label title="Từ vựng" text={pron.isLoading ? "…" : "—"} />
       )}
     </Detail.Metadata>
   );
