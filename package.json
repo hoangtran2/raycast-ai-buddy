@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "llm-tools",
+  "name": "ai-buddy",
   "title": "AI Buddy",
   "description": "AI helpers for daily work: translate, reply and rewrite text with any OpenAI-compatible LLM",
   "icon": "buddy.png",
