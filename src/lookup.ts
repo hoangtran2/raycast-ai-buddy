@@ -42,7 +42,7 @@ export function parseLookup(raw: string): Lookup {
         break;
       case "EX": {
         const [en, vi = ""] = v.split("||").map((p) => p.trim());
-        if (en) result.examples.push({ en, vi });
+        if (en && result.examples.length < 3) result.examples.push({ en, vi }); // ⌘1-⌘3
         break;
       }
     }

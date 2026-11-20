@@ -135,7 +135,12 @@ const file = () => join(environment.supportPath, "prompts.json");
 
 export function loadCustomPrompts(): Partial<Record<PromptId, string>> {
   try {
-    return JSON.parse(readFileSync(file(), "utf8"));
+    const data: unknown = JSON.parse(readFileSync(file(), "utf8"));
+    if (typeof data !== "object" || data === null) return {};
+    // The file may be edited by hand: keep only known ids with non-empty text.
+    return Object.fromEntries(
+      Object.entries(data).filter(([id, v]) => id in PROMPTS && typeof v === "string" && v.trim()),
+    );
   } catch {
     return {};
   }

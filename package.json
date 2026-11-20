@@ -5,6 +5,9 @@
   "description": "AI helpers for daily work: translate, reply and rewrite text with any OpenAI-compatible LLM",
   "icon": "buddy.png",
   "author": "hoang_tran",
+  "platforms": [
+    "macOS"
+  ],
   "license": "MIT",
   "categories": [
     "Productivity"
@@ -67,10 +70,10 @@
     {
       "name": "baseUrl",
       "title": "Base URL",
-      "description": "OpenAI-compatible endpoint, e.g. http://localhost:11434/v1",
+      "description": "OpenAI-compatible endpoint: OpenAI, OpenRouter, Ollama (http://localhost:11434/v1), LiteLLM…",
       "type": "textfield",
       "required": true,
-      "default": "https://your-endpoint.example.com/v1"
+      "default": "https://api.openai.com/v1"
     },
     {
       "name": "apiKey",
@@ -84,14 +87,14 @@
       "title": "Model",
       "type": "textfield",
       "required": true,
-      "default": "gemini-3.5-flash-lite",
-      "description": "Model name"
+      "description": "Model name at the endpoint. A small, fast model is enough.",
+      "placeholder": "e.g. gpt-5-mini, gemini-3.5-flash-lite, llama3.2"
     },
     {
       "name": "fastMode",
       "title": "Speed",
       "label": "Skip model thinking (faster)",
-      "description": "Sends reasoning_effort: none. Turn off if your provider rejects that parameter (e.g. some OpenAI models).",
+      "description": "Sends reasoning_effort: none (retried without it if the provider rejects it).",
       "type": "checkbox",
       "default": true,
       "required": false
@@ -99,7 +102,7 @@
     {
       "name": "mwKey",
       "title": "Merriam-Webster Key",
-      "description": "Free Learner's Dictionary key from dictionaryapi.com (IPA + real recordings). Optional: without it Wiktionary / AI is used.",
+      "description": "Free Learner's Dictionary key from dictionaryapi.com for dictionary IPA. Optional: without it Wiktionary / AI is used.",
       "type": "password",
       "required": false
     }

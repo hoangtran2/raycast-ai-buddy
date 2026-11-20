@@ -1,5 +1,5 @@
 import { Cache, environment, getPreferenceValues } from "@raycast/api";
-import { execFile } from "node:child_process";
+import { ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { Prefs, streamChat } from "./llm";
@@ -191,13 +191,29 @@ export async function loadPronunciations(
   await Promise.all(lookups);
 }
 
-function run(cmd: string, args: string[]): Promise<void> {
-  return new Promise((resolve, reject) => execFile(cmd, args, (err) => (err ? reject(err) : resolve())));
-}
+let speaking: ChildProcess | undefined;
 
-/** Reads text aloud with the macOS system voice (System Settings → Accessibility → Read & Speak). */
-export async function speak(text: string, slow = false): Promise<void> {
-  await run("say", ["-r", slow ? "120" : "180", text]);
+/**
+ * Reads text aloud with the macOS system voice (System Settings → Accessibility → Read & Speak).
+ * The text goes through stdin, never as an argument, so text starting with "-" can't act as a `say`
+ * option. A new playback stops the previous one.
+ */
+export function speak(text: string, slow = false): Promise<void> {
+  speaking?.kill();
+  return new Promise((resolve, reject) => {
+    const child = spawn("say", ["-r", slow ? "120" : "180"], { stdio: ["pipe", "ignore", "pipe"] });
+    speaking = child;
+    let stderr = "";
+    child.stderr?.on("data", (d) => (stderr += d));
+    child.on("error", reject);
+    child.on("close", (code, sig) => {
+      if (speaking === child) speaking = undefined;
+      if (code === 0 || sig)
+        resolve(); // killed by a newer playback: not an error
+      else reject(new Error(stderr.trim() || `say exited with ${code}`));
+    });
+    child.stdin?.end(text);
+  });
 }
 
 export const cambridgeUrl = (word: string) =>

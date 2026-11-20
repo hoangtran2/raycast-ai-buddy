@@ -11,12 +11,11 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState } from "react";
+import { Prefs } from "./llm";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 import { PromptList } from "./prompts-view";
-
-type Prefs = { baseUrl: string; model: string };
 
 type Feature = {
   mode: Mode;
