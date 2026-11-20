@@ -97,8 +97,8 @@
       "name": "apiKey",
       "title": "API Key",
       "type": "password",
-      "required": false,
-      "description": "Leave empty to use the shared setup from the installer"
+      "required": true,
+      "description": "Your API key for the endpoint"
     },
     {
       "name": "model",

@@ -10,9 +10,9 @@ export type Prefs = {
   mwKey?: string;
 };
 
-type Shared = Partial<Pick<Prefs, "baseUrl" | "apiKey" | "model" | "mwKey">>;
+type Shared = Partial<Pick<Prefs, "baseUrl" | "model">>; // keys are never shared: each user enters their own
 
-/** Shared setup bundled by the installer (assets/buddy.config.json, never in git); missing = {}. */
+/** Shared endpoint + model bundled by the installer (assets/buddy.config.json); missing = {}. */
 function sharedConfig(): Shared {
   try {
     return JSON.parse(readFileSync(join(environment.assetsPath, "buddy.config.json"), "utf8"));
@@ -22,8 +22,8 @@ function sharedConfig(): Shared {
 }
 
 /**
- * Settings: what the user typed in Raycast Settings wins, otherwise the shared setup from the
- * installer, so people who just install have nothing to configure.
+ * Settings: what the user typed in Raycast Settings wins; Base URL and Model fall back to the
+ * shared setup from the installer, so a new user only enters their API key.
  */
 export function getConfig(): Prefs {
   const prefs = getPreferenceValues<Partial<Prefs>>();
@@ -31,9 +31,9 @@ export function getConfig(): Prefs {
   const pick = (k: keyof Shared) => prefs[k]?.trim() || shared[k]?.trim() || "";
   return {
     baseUrl: pick("baseUrl"),
-    apiKey: pick("apiKey"),
+    apiKey: prefs.apiKey?.trim() ?? "",
     model: pick("model"),
-    mwKey: pick("mwKey") || undefined,
+    mwKey: prefs.mwKey?.trim() || undefined,
     fastMode: prefs.fastMode ?? true,
   };
 }

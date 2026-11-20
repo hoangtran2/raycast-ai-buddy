@@ -9,7 +9,7 @@ Raycast extension for daily chat work between Vietnamese and English, backed by 
 | Buddy Polish English | ⌃⌘E | Polishes an English draft and lists grammar lessons |
 | Buddy Home | – | Guide, settings, quick run; also the result view opened by the commands above |
 
-Settings (Raycast → Extensions → AI Buddy): Base URL, API Key, Model (required), Speed (skip model thinking), Merriam-Webster Key (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
+Settings (Raycast → Extensions → AI Buddy): API Key (required), Base URL and Model (empty = shared setup from the installer), Speed (skip model thinking), Merriam-Webster Key (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
 
 Buddy Translate also shows IPA for the English side (whole text if ≤3 words, otherwise up to 5 hard words; source: Merriam-Webster → Wiktionary → AI) and can read it aloud with the macOS system voice from Read & Speak (⌘L, slow ⌘⇧L) or open Cambridge (⌘O).
 
@@ -17,9 +17,9 @@ Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (sav
 
 ## Share with family (one-click install)
 
-1. Copy `scripts/buddy.config.example.json` to `assets/buddy.config.json` and fill in Base URL, API key (use a dedicated key you can revoke), model and optional Merriam-Webster key. This file is git-ignored.
-2. `bash scripts/pack.sh` → `share/AI-Buddy.zip`. It contains the key: send it privately.
-3. On their Mac (Raycast installed): unzip, right-click **Install AI Buddy.command** → Open. It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. Nothing to configure.
+1. Copy `scripts/buddy.config.example.json` to `assets/buddy.config.json` and fill in Base URL and model (no keys: the pack script refuses them).
+2. `bash scripts/pack.sh` → `share/AI-Buddy.zip`.
+3. On their Mac (Raycast installed): unzip, right-click **Install AI Buddy.command** → Open. It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
 4. Updates: send a new zip and run the installer again; hotkeys and settings are kept.
 
 Settings typed in Raycast always win over the shared setup, field by field.

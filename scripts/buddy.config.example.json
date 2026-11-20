@@ -1,6 +1,4 @@
 {
   "baseUrl": "https://your-endpoint.example.com/v1",
-  "apiKey": "",
-  "model": "gemini-3.5-flash-lite",
-  "mwKey": ""
+  "model": "gemini-3.5-flash-lite"
 }
