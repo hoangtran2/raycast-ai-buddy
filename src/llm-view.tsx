@@ -350,10 +350,11 @@ function useUsage(word: string | undefined) {
 
 function usageMarkdown({ context, collocations, examples }: Usage): string {
   const parts = ["---", "#### Cách dùng", context];
-  if (collocations.length) parts.push(`**Cụm hay gặp:** ${collocations.join(" · ")}`);
+  if (collocations.length) parts.push(`**Cụm hay gặp:** ${collocations.map((c) => `\`${c}\``).join("  ")}`);
   if (examples.length) {
     parts.push("#### Ví dụ");
-    parts.push(examples.map((e) => `- ${e.en}\n  _${e.vi}_`).join("\n"));
+    // One paragraph per example; "  \n" is a hard line break so the Vietnamese line can't merge into the English one.
+    parts.push(...examples.map((e, i) => `**${i + 1}.** ${e.en}  \n↳ _${e.vi}_`));
   }
   return parts.join("\n\n");
 }
