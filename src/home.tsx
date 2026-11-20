@@ -31,7 +31,7 @@ const FEATURES: Feature[] = [
     mode: "translate",
     title: "Buddy Translate",
     subtitle: "Việt ⇄ Anh",
-    icon: "translate.png",
+    icon: "buddy-translate.png",
     hotkey: "⌃⌘T",
     guide: `## 🌐 Buddy Translate
 Dịch nhanh, tự nhận ngôn ngữ: tiếng Việt → tiếng Anh, còn lại → tiếng Việt. Giữ nguyên thuật ngữ kỹ thuật (PR, deploy, ticket…).
@@ -56,7 +56,7 @@ Hoặc gõ / dán text vào ô phía trên rồi bấm **↵**.
     mode: "reply",
     title: "Buddy Draft Reply",
     subtitle: "Soạn nháp câu trả lời",
-    icon: "reply.png",
+    icon: "buddy-draft-reply.png",
     hotkey: "⌃⌘R",
     guide: `## ↩️ Buddy Draft Reply
 Gợi ý câu trả lời cho tin nhắn, đúng ngôn ngữ và xưng hô (anh/em, "Dạ okay"…).
@@ -75,7 +75,7 @@ Gợi ý câu trả lời cho tin nhắn, đúng ngôn ngữ và xưng hô (anh/
     mode: "rewrite",
     title: "Buddy Polish English",
     subtitle: "Sửa tiếng Anh + học",
-    icon: "rewrite.png",
+    icon: "buddy-polish.png",
     hotkey: "⌃⌘E",
     guide: `## ✏️ Buddy Polish English
 Viết lại draft tiếng Anh cho đúng ngữ pháp, tự nhiên. Kèm **📘 Lessons**: các lỗi đã sửa và quy tắc ngữ pháp để học.

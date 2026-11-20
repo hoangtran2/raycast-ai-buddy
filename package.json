@@ -3,7 +3,7 @@
   "name": "llm-tools",
   "title": "AI Buddy",
   "description": "AI helpers for daily work: translate, reply and rewrite text with any OpenAI-compatible LLM",
-  "icon": "icon.png",
+  "icon": "buddy.png",
   "author": "hoang_tran",
   "license": "MIT",
   "categories": [
@@ -23,7 +23,7 @@
           "required": false
         }
       ],
-      "icon": "translate.png"
+      "icon": "buddy-translate.png"
     },
     {
       "name": "reply",
@@ -38,7 +38,7 @@
           "required": false
         }
       ],
-      "icon": "reply.png"
+      "icon": "buddy-draft-reply.png"
     },
     {
       "name": "rewrite",
@@ -53,14 +53,14 @@
           "required": false
         }
       ],
-      "icon": "rewrite.png"
+      "icon": "buddy-polish.png"
     },
     {
       "name": "result",
       "title": "Buddy Home",
       "description": "Home: guide, settings and quick run for Translate / Draft Reply / Polish English",
       "mode": "view",
-      "icon": "result.png"
+      "icon": "buddy-home.png"
     }
   ],
   "preferences": [

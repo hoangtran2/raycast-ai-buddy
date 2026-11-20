@@ -13,11 +13,11 @@ let top = rgb(0x8B5CF6), bottom = rgb(0x4F46E5), brand = rgb(0x6D28D9), size = 5
 struct Spec { let file: String; let symbol: String; let badge: String? }
 let specs = [
   // Brand mark (extension + Buddy Home): a chat bubble with AI sparkles inside.
-  Spec(file: "icon.png", symbol: "bubble.left.fill", badge: "sparkles"),
-  Spec(file: "result.png", symbol: "bubble.left.fill", badge: "sparkles"),
-  Spec(file: "translate.png", symbol: "character.bubble.fill", badge: nil), // A/文 → translate
-  Spec(file: "reply.png", symbol: "ellipsis.bubble.fill", badge: nil), // … → drafting a reply
-  Spec(file: "rewrite.png", symbol: "checkmark.bubble.fill", badge: nil), // ✓ → polished English
+  Spec(file: "buddy.png", symbol: "bubble.left.fill", badge: "sparkles"),
+  Spec(file: "buddy-home.png", symbol: "bubble.left.fill", badge: "sparkles"),
+  Spec(file: "buddy-translate.png", symbol: "character.bubble.fill", badge: nil), // A/文 → translate
+  Spec(file: "buddy-draft-reply.png", symbol: "ellipsis.bubble.fill", badge: nil), // … → drafting a reply
+  Spec(file: "buddy-polish.png", symbol: "checkmark.bubble.fill", badge: nil), // ✓ → polished English
 ]
 
 // Two-tone: the inner glyph (A/文, …, ✓) in the brand colour, the bubble in white.
@@ -34,6 +34,8 @@ func draw(_ img: NSImage, maxSide: CGFloat, center: NSPoint) {
   let w = img.size.width * scale, h = img.size.height * scale
   img.draw(in: NSRect(x: center.x - w / 2, y: center.y - h / 2, width: w, height: h))
 }
+
+try! FileManager.default.createDirectory(atPath: "assets", withIntermediateDirectories: true)
 
 for spec in specs {
   guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size, bitsPerSample: 8,

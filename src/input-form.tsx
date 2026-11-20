@@ -8,21 +8,21 @@ const LABELS: Record<Mode, { title: string; action: string; field: string; place
     action: "Translate",
     field: "📝 Input",
     placeholder: "Input text",
-    icon: "translate.png",
+    icon: "buddy-translate.png",
   },
   reply: {
     title: "Buddy Draft Reply",
     action: "Draft Reply",
     field: "❓ Question",
     placeholder: "Input question",
-    icon: "reply.png",
+    icon: "buddy-draft-reply.png",
   },
   rewrite: {
     title: "Buddy Polish English",
     action: "Polish",
     field: "📝 Input",
     placeholder: "Input draft",
-    icon: "rewrite.png",
+    icon: "buddy-polish.png",
   },
 };
 
