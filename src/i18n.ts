@@ -128,6 +128,9 @@ Gợi ý hotkey: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E**
   phrases: "Cụm hay gặp",
   examples: "Ví dụ",
   listenHint: (keys: string) => `${keys} để nghe từng câu`,
+  clipped: (max: string) => `Text quá dài: chỉ gửi ${max} ký tự đầu`,
+  insecure: "Base URL dùng http://: API key và nội dung gửi đi không được mã hoá",
+  insecureShort: "⚠️ http không mã hoá",
 };
 
 type Strings = typeof vi;
@@ -244,6 +247,9 @@ Suggested hotkeys: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E
   phrases: "Common phrases",
   examples: "Examples",
   listenHint: (keys) => `${keys} to listen to each one`,
+  clipped: (max) => `Text too long: only the first ${max} characters are sent`,
+  insecure: "Base URL uses http://: the API key and your text are sent unencrypted",
+  insecureShort: "⚠️ http, not encrypted",
 };
 
 /** Strings for the language chosen in Settings (read on each render, so a change applies on reopen). */

@@ -10,7 +10,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
-import { dataBlock, getConfig, streamChat } from "./llm";
+import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
@@ -496,5 +496,22 @@ function ResultDetail(request: LLMRequest) {
 }
 
 export function LLMView(request: LLMRequest) {
-  return request.mode === "translate" ? <ResultDetail {...request} /> : <EditableForm {...request} />;
+  const { text, clipped } = clipInput(request.text);
+  // Warnings, once per request: an oversized input was cut, or the endpoint is unencrypted.
+  useEffect(() => {
+    const t = ui();
+    const warnings = [
+      clipped && t.clipped(MAX_INPUT_CHARS.toLocaleString("en-US")),
+      isInsecureEndpoint(getConfig().baseUrl) && t.insecure,
+    ].filter(Boolean) as string[];
+    if (warnings.length)
+      showToast({
+        style: Toast.Style.Failure,
+        title: warnings[0],
+        message: warnings.slice(1).join(" · ") || undefined,
+      });
+  }, [request.text, request.startedAt]);
+
+  const clippedRequest = { ...request, text };
+  return request.mode === "translate" ? <ResultDetail {...clippedRequest} /> : <EditableForm {...clippedRequest} />;
 }

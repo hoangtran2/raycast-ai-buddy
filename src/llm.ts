@@ -48,6 +48,26 @@ const MAX_ERROR_BODY = 500;
 export const dataBlock = (tag: string, text: string) =>
   `<${tag}>\n${text.replace(/<(\/?)(text|idea|previous)\s*>/gi, "‹$1$2›")}\n</${tag}>`;
 
+/** Longest input sent to the model: a whole page selected by mistake would waste tokens. */
+export const MAX_INPUT_CHARS = 10_000;
+
+export function clipInput(text: string): { text: string; clipped: boolean } {
+  if (text.length <= MAX_INPUT_CHARS) return { text, clipped: false };
+  return { text: text.slice(0, MAX_INPUT_CHARS), clipped: true };
+}
+
+/** Plain http to a non-local host sends the API key and the text unencrypted. */
+export function isInsecureEndpoint(baseUrl: string): boolean {
+  try {
+    const url = new URL(baseUrl);
+    if (url.protocol !== "http:") return false;
+    const host = url.hostname.replace(/^\[|\]$/g, "");
+    return !(host === "localhost" || host === "::1" || host.startsWith("127.") || host.endsWith(".local"));
+  } catch {
+    return false;
+  }
+}
+
 const HTTP_HINTS: Record<number, string> = {
   401: "The API key is wrong or expired: check it in Settings.",
   403: "The API key is not allowed to use this model: check Settings.",

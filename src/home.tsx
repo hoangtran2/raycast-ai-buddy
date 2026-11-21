@@ -10,7 +10,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState } from "react";
-import { getConfig } from "./llm";
+import { getConfig, isInsecureEndpoint } from "./llm";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
@@ -109,6 +109,11 @@ export function BuddyHome() {
                 <List.Item.Detail.Metadata>
                   <List.Item.Detail.Metadata.Label title="Model" text={model} />
                   <List.Item.Detail.Metadata.Label title="Endpoint" text={host} />
+                  {isInsecureEndpoint(baseUrl) && (
+                    <List.Item.Detail.Metadata.TagList title="">
+                      <List.Item.Detail.Metadata.TagList.Item text={t.insecureShort} color={Color.Red} />
+                    </List.Item.Detail.Metadata.TagList>
+                  )}
                 </List.Item.Detail.Metadata>
               }
             />
