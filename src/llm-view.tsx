@@ -184,7 +184,6 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
   const regenerate = (idea = "", previous = "") => setRun((r) => ({ id: r.id + 1, at: Date.now(), idea, previous }));
 
   return {
-    model,
     title,
     result,
     lessons,
@@ -193,9 +192,8 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     isRevision: run.previous !== "",
     regenerate,
     pending: `${LOADING} ${seconds(Math.max(0, now - run.at))}`,
-    // Shown bottom-left in every view: model while running, then time + model.
-    navigationTitle:
-      totalMs === undefined ? model : fromCache ? `⚡ cached · ${model}` : `⏱ ${seconds(totalMs)} · ${model}`,
+    // Shown bottom-left in every view: Loading while running, then the response time only.
+    navigationTitle: totalMs === undefined ? LOADING : fromCache ? "⚡ cached" : `⏱ ${seconds(totalMs)}`,
   };
 }
 
