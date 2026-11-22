@@ -1,0 +1,47 @@
+HƯỚNG DẪN CÀI AI BUDDY
+======================
+
+AI Buddy giúp dịch Việt ⇄ Anh, soạn tin trả lời và sửa câu tiếng Anh, chạy trong Raycast.
+
+Cần chuẩn bị
+------------
+- Máy Mac.
+- Raycast: tải ở https://www.raycast.com, cài xong mở lên 1 lần.
+- API key: người gửi file này sẽ gửi riêng cho bạn (không nằm trong file zip).
+
+Cài đặt (khoảng 2 phút)
+-----------------------
+1. Bấm đúp file AI-Buddy.zip để giải nén, sẽ ra thư mục AI-Buddy.
+2. Mở ứng dụng Terminal (bấm ⌘ + Space, gõ "Terminal", Enter).
+3. Gõ chữ   bash   và thêm 1 dấu cách (chưa Enter).
+4. Kéo file "Install AI Buddy.command" trong thư mục AI-Buddy thả vào cửa sổ Terminal, rồi bấm Enter.
+5. Chờ đến khi hiện dòng màu xanh "✓ AI Buddy is installed.", bấm Enter để đóng.
+
+(Cách khác: bấm đúp "Install AI Buddy.command". Nếu Mac báo không mở được vì không rõ
+nhà phát triển, vào System Settings → Privacy & Security, kéo xuống bấm "Open Anyway".)
+
+Lần đầu dùng
+------------
+1. Mở Raycast (thường là ⌥ + Space hoặc ⌘ + Space), gõ "Buddy Home", Enter.
+2. Raycast hỏi API Key: dán key đã được gửi, bấm Continue.
+3. Muốn giao diện tiếng Anh: Buddy Home → Settings → Language.
+
+Gán phím tắt (nên làm)
+----------------------
+Raycast → Settings (⌘ + ,) → Extensions → AI Buddy, bấm vào cột Hotkey từng dòng:
+- Buddy Translate       ⌃⌘T   (dịch đoạn chữ đang bôi đen)
+- Buddy Draft Reply     ⌃⌘R   (soạn câu trả lời tiếng Anh)
+- Buddy Polish English  ⌃⌘E   (sửa câu tiếng Anh cho tự nhiên)
+
+Cách dùng: bôi đen đoạn chữ ở bất kỳ app nào rồi bấm phím tắt.
+Nếu không bôi đen gì thì AI Buddy mở ô để bạn gõ hoặc dán chữ vào.
+Lần đầu dùng phím tắt, macOS có thể hỏi quyền Accessibility cho Raycast: bấm cho phép.
+
+Cập nhật bản mới
+----------------
+Nhận file zip mới và làm lại phần "Cài đặt". Phím tắt và API key vẫn giữ nguyên.
+
+Gặp lỗi
+-------
+- Báo lỗi 401 / key sai: Buddy Home → Settings, dán lại API key.
+- Lỗi khác: chụp màn hình gửi người gửi file này.

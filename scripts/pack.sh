@@ -21,6 +21,7 @@ rm -rf share && mkdir -p "$OUT/app"
 cp -R src assets package.json package-lock.json tsconfig.json eslint.config.js .prettierrc "$OUT/app/"
 cp scripts/install.sh "$OUT/Install AI Buddy.command"
 chmod +x "$OUT/Install AI Buddy.command"
+cp scripts/HUONG-DAN-CAI.txt "$OUT/HƯỚNG DẪN CÀI.txt"
 (cd share && zip -qr AI-Buddy.zip AI-Buddy)
 rm -rf "$OUT"
 echo "✓ share/AI-Buddy.zip ($(du -h share/AI-Buddy.zip | cut -f1))"
