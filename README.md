@@ -17,11 +17,10 @@ Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (sav
 
 ## Share with family (one-click install)
 
-1. Copy `scripts/buddy.config.example.json` to `assets/buddy.config.json` and fill in Base URL and model (no keys: the pack script refuses them).
-2. `bash scripts/pack.sh` → `share/AI-Buddy.zip`.
-3. Create one API key per person on the endpoint and send it separately (chat), never inside the zip.
-4. On their Mac (Raycast installed), following `HUONG-DAN-CAI.txt` in the zip: unzip, then in Terminal type `bash ` and drag in **Install AI Buddy.command** (avoids the Gatekeeper block on downloaded scripts; double-click also works after System Settings → Privacy & Security → Open Anyway). It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
-5. Updates: send a new zip and run the installer again; hotkeys and settings are kept.
+1. `npm run share`: tests, lint, builds `share/AI-Buddy.zip` and shows it in Finder, ready to drag into chat. (First time only: copy `scripts/buddy.config.example.json` to `assets/buddy.config.json` with Base URL and model; no keys, the pack script refuses them.)
+2. Create one API key per person on the endpoint and send it separately (chat), never inside the zip.
+3. On their Mac (Raycast installed), following `HUONG-DAN-CAI.txt` in the zip: unzip, then in Terminal type `bash ` and drag in **Install AI Buddy.command** (avoids the Gatekeeper block on downloaded scripts; double-click also works after System Settings → Privacy & Security → Open Anyway). It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
+4. Updates: `npm run share` again and send the new zip and run the installer again; hotkeys and settings are kept.
 
 Settings typed in Raycast always win over the shared setup, field by field.
 
@@ -33,5 +32,6 @@ npm run dev        # ray develop: hot-reload into Raycast
 npm run lint       # ray lint (ESLint + Prettier + manifest checks)
 npm test           # logic tests: mock LLM server + fake @raycast/api (plays a short sound)
 npm run build      # ray build -e dist
+npm run share      # test + pack share/AI-Buddy.zip for family
 swift scripts/make-icons.swift   # regenerate the icon set in assets/
 ```

@@ -142,6 +142,7 @@
     "build": "ray build -e dist",
     "lint": "ray lint",
     "fix-lint": "ray lint --fix",
-    "test": "esbuild test/run.ts --bundle --platform=node --format=cjs --alias:@raycast/api=./test/raycast-mock.cjs --jsx=automatic --external:react --log-level=warning --outfile=node_modules/.cache/buddy-test.cjs && node node_modules/.cache/buddy-test.cjs"
+    "test": "esbuild test/run.ts --bundle --platform=node --format=cjs --alias:@raycast/api=./test/raycast-mock.cjs --jsx=automatic --external:react --log-level=warning --outfile=node_modules/.cache/buddy-test.cjs && node node_modules/.cache/buddy-test.cjs",
+    "share": "npm test && bash scripts/pack.sh && open -R share/AI-Buddy.zip"
   }
 }
