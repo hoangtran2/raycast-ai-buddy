@@ -20,7 +20,7 @@ Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (sav
 1. Copy `scripts/buddy.config.example.json` to `assets/buddy.config.json` and fill in Base URL and model (no keys: the pack script refuses them).
 2. `bash scripts/pack.sh` → `share/AI-Buddy.zip`.
 3. Create one API key per person on the endpoint and send it separately (chat), never inside the zip.
-4. On their Mac (Raycast installed), following `HƯỚNG DẪN CÀI.txt` in the zip: unzip, then in Terminal type `bash ` and drag in **Install AI Buddy.command** (avoids the Gatekeeper block on downloaded scripts; double-click also works after System Settings → Privacy & Security → Open Anyway). It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
+4. On their Mac (Raycast installed), following `HUONG-DAN-CAI.txt` in the zip: unzip, then in Terminal type `bash ` and drag in **Install AI Buddy.command** (avoids the Gatekeeper block on downloaded scripts; double-click also works after System Settings → Privacy & Security → Open Anyway). It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
 5. Updates: send a new zip and run the installer again; hotkeys and settings are kept.
 
 Settings typed in Raycast always win over the shared setup, field by field.
