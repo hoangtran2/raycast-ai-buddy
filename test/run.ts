@@ -162,6 +162,11 @@ EX: four || bốn`;
   check("lookup: meaning", l.meaning === "bảo mật; an ninh" && l.meaningDone);
   check("lookup: phrases", l.phrases.length === 2);
   check("lookup: max 3 examples", l.examples.length === 3 && l.examples[0].vi === "An toàn trước");
+  const ex = parseLookup("EX: I **report** it || **aɪ rɪˈpɔːrt ɪt** || Tôi báo cáo nó\nEX: two || /tuː/ || hai").examples;
+  check("lookup: example IPA parsed + normalized", ex[0].en === "I **report** it" && ex[0].ipa === "/aɪ rɪˈpɔːrt ɪt/" && ex[0].vi === "Tôi báo cáo nó" && ex[1].ipa === "/tuː/", JSON.stringify(ex));
+  check("lookup: old 2-part example → no IPA", l.examples[0].ipa === "");
+  const mid = parseLookup("EX: I **report** it || /aɪ rɪˈpɔː").examples[0];
+  check("lookup: IPA mid-stream stays out of the Vietnamese line", mid.ipa === "/aɪ rɪˈpɔː/" && mid.vi === "", JSON.stringify(mid));
   check("lookup: meaning not done mid-stream", !parseLookup("MEANING: bảo").meaningDone);
   check("lookup: untagged output → meaning", parseLookup("bảo mật").meaning === "bảo mật");
 

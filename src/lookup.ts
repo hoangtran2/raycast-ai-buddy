@@ -12,7 +12,16 @@ export type Lookup = {
   meaningDone: boolean; // the MEANING line is complete (safe to use its first item)
   context: string;
   phrases: string[];
-  examples: { en: string; vi: string }[];
+  examples: { en: string; ipa: string; vi: string }[];
+};
+
+/** "/.../" with no markdown marks, or "" when the model gave none. */
+const formatIpa = (ipa: string) => {
+  const core = ipa
+    .replace(/[*_`]/g, "")
+    .replace(/^\/+|\/+$/g, "")
+    .trim();
+  return core ? `/${core}/` : "";
 };
 
 /** Parses the (possibly still streaming) tagged lines; untagged output is treated as the meaning. */
@@ -41,8 +50,12 @@ export function parseLookup(raw: string): Lookup {
           .filter(Boolean);
         break;
       case "EX": {
-        const [en, vi = ""] = v.split("||").map((p) => p.trim());
-        if (en && result.examples.length < 3) result.examples.push({ en, vi }); // ⌘1-⌘3
+        // "en || ipa || vi". Two parts: "en || /ipa…" still streaming, or an older "en || vi" with no IPA.
+        const parts = v.split("||").map((p) => p.trim());
+        const second = parts[1] ?? "";
+        const [en, ipa, vi] =
+          parts.length >= 3 ? parts : second.startsWith("/") ? [parts[0], second, ""] : [parts[0], "", second];
+        if (en && result.examples.length < 3) result.examples.push({ en, ipa: formatIpa(ipa), vi }); // ⌘1-⌘3
         break;
       }
     }

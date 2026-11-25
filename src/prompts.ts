@@ -53,7 +53,7 @@ Answer with exactly these lines, in this order, and nothing else:
 MEANING: the meanings in ${target}, separated by "; "
 CONTEXT: in Vietnamese
 PHRASES: English phrases, separated by " | "
-EX: an English example with the English word in **bold** || its natural Vietnamese translation
+EX: an English example with the English word in **bold** || the IPA of the whole sentence (US English, connected speech, between slashes, no bold) || its natural Vietnamese translation
 EX: (second example, same format)
 EX: (third example, same format)${
       target === "English"

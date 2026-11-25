@@ -337,7 +337,7 @@ function usageMarkdown({
 }: {
   context: string;
   phrases: string[];
-  examples: { en: string; vi: string }[];
+  examples: { en: string; ipa: string; vi: string }[];
 }) {
   if (!context && !phrases.length && !examples.length) return "";
   const t = ui();
@@ -347,8 +347,12 @@ function usageMarkdown({
   if (examples.length) {
     const keys = examples.map((_, i) => `⌘${i + 1}`).join(" · ");
     parts.push(`#### ${t.examples}\n\n_🔊 ${t.listenHint(keys)}_`);
-    // One paragraph per example; "  \n" is a hard line break so the Vietnamese line can't merge into the English one.
-    parts.push(...examples.map((e, i) => `**${i + 1}.** ${e.en}${e.vi ? `  \n↳ _${e.vi}_` : ""}`));
+    // One paragraph per example: English, its IPA, then Vietnamese. "  \n" is a hard line break so lines can't merge.
+    parts.push(
+      ...examples.map((e, i) =>
+        [`**${i + 1}.** ${e.en}`, e.ipa && `🗣 ${e.ipa}`, e.vi && `↳ _${e.vi}_`].filter(Boolean).join("  \n"),
+      ),
+    );
   }
   return parts.join("\n\n");
 }
