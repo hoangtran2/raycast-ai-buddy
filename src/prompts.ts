@@ -57,8 +57,8 @@ EX: an English example with the English word in **bold** || its IPA as spoken na
 EX: (second example, same format)
 EX: (third example, same format)
 
-IPA rules (US English, the whole sentence as natives say it, between slashes): weak forms (tə, ən, ðə, fər, həz); ˈ before each stressed syllable (never an apostrophe); ‿ where sounds link across words (consonant to vowel, the same sound twice); | at each natural pause; the word carrying the sentence stress in **bold** (usually the last important word, not necessarily the looked-up word).
-A complete EX line, for the format only: EX: Can you **check** it, then send it to the team? || /kən jə ˈtʃek‿ɪt | ðen ˈsend‿ɪt tə ðə **ˈtiːm**/ || Bạn kiểm tra nó rồi gửi cho team nhé?${
+IPA rules (US English, the whole sentence as natives say it, between slashes, no bold): weak forms (tə, ən, ðə, fər, həz); ˈ before each stressed syllable (never an apostrophe); | at each natural pause in the sentence.
+A complete EX line, for the format only: EX: Can you **check** it, then send it to the team? || /kən jə ˈtʃek ɪt | ðen ˈsend ɪt tə ðə ˈtiːm/ || Bạn kiểm tra nó rồi gửi cho team nhé?${
       target === "English"
         ? "\nThe English word is the first MEANING; CONTEXT, PHRASES and EX are about that word."
         : ""
