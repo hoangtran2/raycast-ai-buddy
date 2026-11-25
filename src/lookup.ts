@@ -15,12 +15,11 @@ export type Lookup = {
   examples: { en: string; ipa: string; vi: string }[];
 };
 
-/** "/.../" with no markdown marks, or "" when the model gave none. */
+/** "/.../" keeping **bold** (sentence stress) but no other markdown, or "" when the model gave none. */
 const formatIpa = (ipa: string) => {
-  const core = ipa
-    .replace(/[*_`]/g, "")
-    .replace(/^\/+|\/+$/g, "")
-    .trim();
+  let core = ipa.replace(/[_`]/g, "").trim();
+  if (/^\*\*\/.*\/\*\*$/.test(core)) core = core.slice(2, -2); // bold wrapped around the slashes
+  core = core.replace(/^\/+|\/+$/g, "").trim();
   return core ? `/${core}/` : "";
 };
 

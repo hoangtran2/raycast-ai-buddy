@@ -347,6 +347,7 @@ function usageMarkdown({
   if (examples.length) {
     const keys = examples.map((_, i) => `⌘${i + 1}`).join(" · ");
     parts.push(`#### ${t.examples}\n\n_🔊 ${t.listenHint(keys)}_`);
+    if (examples.some((e) => e.ipa)) parts.push(`🗣 ${t.ipaLegend}`);
     // One paragraph per example: English, its IPA, then Vietnamese. "  \n" is a hard line break so lines can't merge.
     parts.push(
       ...examples.map((e, i) =>

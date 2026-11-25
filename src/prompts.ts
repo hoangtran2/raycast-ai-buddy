@@ -53,9 +53,12 @@ Answer with exactly these lines, in this order, and nothing else:
 MEANING: the meanings in ${target}, separated by "; "
 CONTEXT: in Vietnamese
 PHRASES: English phrases, separated by " | "
-EX: an English example with the English word in **bold** || the IPA of the whole sentence (US English, connected speech, between slashes, no bold) || its natural Vietnamese translation
+EX: an English example with the English word in **bold** || its IPA as spoken naturally || its natural Vietnamese translation
 EX: (second example, same format)
-EX: (third example, same format)${
+EX: (third example, same format)
+
+IPA rules (US English, the whole sentence, between slashes): ‿ joins sounds that link across words (consonant to vowel, same sounds); weak forms where natives use them (tə, ən, ðə); ˈ before each stressed syllable; | at a natural short pause; the 1-2 words carrying the sentence stress in **bold**.
+IPA example: /aɪ ˈniːd tə ˈfɪnɪʃ‿ɪt | bɪˈfɔːr ðə **ˈmiːtɪŋ**/${
       target === "English"
         ? "\nThe English word is the first MEANING; CONTEXT, PHRASES and EX are about that word."
         : ""
