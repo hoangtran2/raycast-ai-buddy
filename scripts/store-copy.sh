@@ -15,4 +15,4 @@ if grep -rIl "cliproxy" "$DEST"; then echo "Private host found in the files abov
 # so the copy is its own small repo with one commit, by the same author as this one.
 NAME=$(git config user.name); EMAIL=$(git config user.email)
 (cd "$DEST" && git init -q && git add -A && git -c user.name="$NAME" -c user.email="$EMAIL" commit -qm "AI Buddy for the Raycast Store")
-echo "✓ Store copy in $DEST (add metadata/ screenshots, then: npm ci && npm run build && npm run publish)"
+echo "✓ Store copy in $DEST (add metadata/ screenshots, then: npm ci && npm run build && rm -rf dist && npm run publish)"
