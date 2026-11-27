@@ -44,6 +44,7 @@ export function getConfig(): Prefs {
   const base = {
     provider,
     apiKey: prefs.apiKey?.trim() ?? "",
+    // The Merriam-Webster setting is hidden for now (not in package.json), so this stays undefined.
     mwKey: prefs.mwKey?.trim() || undefined,
     fastMode: prefs.fastMode ?? true,
   };

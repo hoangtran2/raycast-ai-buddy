@@ -70,7 +70,7 @@
     {
       "name": "provider",
       "title": "Provider",
-      "description": "The AI service to use. Gemini has a free API key.",
+      "description": "The AI service to use.",
       "type": "dropdown",
       "required": false,
       "default": "gemini",
@@ -189,13 +189,6 @@
       "description": "Answers come faster. Turn off if your model gives poor results.",
       "type": "checkbox",
       "default": true,
-      "required": false
-    },
-    {
-      "name": "mwKey",
-      "title": "Pronunciation Key (Optional)",
-      "description": "Not needed to use AI Buddy. Adds dictionary-accurate pronunciation (IPA) for English words from Merriam-Webster. Without it, IPA comes from Wiktionary or the AI. Free key: dictionaryapi.com (Learner's Dictionary).",
-      "type": "password",
       "required": false
     }
   ],
