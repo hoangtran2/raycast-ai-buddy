@@ -3,8 +3,8 @@
 ## [Initial Version] - {PR_MERGE_DATE}
 
 - Buddy Translate: English ⇄ your language (12 languages), dictionary card for words (IPA, usage, examples), vocabulary panel for sentences, read aloud
-- Buddy Draft Reply: reply drafts with idea-based revisions
-- Buddy Polish English: polished English plus grammar lessons
-- Models: pick the AI model for all commands or per buddy (⌘M) from the provider's list; AI Buddy checks the API key on open
-- AI Buddy (home): quick run for every buddy, guides, connection check, models and editable prompts
-- Providers: Google Gemini (free key, default), OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint (own proxy, local LLM)
+- Buddy Draft Reply: reply drafts that you can revise with your own idea
+- Buddy Polish English: natural English plus grammar lessons in your language
+- AI Buddy: run any buddy on typed text, API key check, model per buddy (⌘M), editable prompts (⌘E)
+- Providers: Google Gemini, OpenAI, Claude, Groq, OpenRouter, or any OpenAI-compatible server (own proxy, local LLM)
+- With nothing selected, the input form starts with the clipboard text

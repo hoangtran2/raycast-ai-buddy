@@ -1,5 +1,5 @@
-import { Action, ActionPanel, Form, useNavigation } from "@raycast/api";
-import { useState } from "react";
+import { Action, ActionPanel, Clipboard, Form, useNavigation } from "@raycast/api";
+import { useEffect, useRef, useState } from "react";
 import { LLMView, Mode } from "./llm-view";
 
 const LABELS: Record<Mode, { title: string; action: string; field: string; placeholder: string; icon: string }> = {
@@ -26,11 +26,29 @@ const LABELS: Record<Mode, { title: string; action: string; field: string; place
   },
 };
 
-/** Shown when a command runs with nothing typed and nothing selected: type the text, then run. */
+/**
+ * Shown when a command runs with nothing typed and nothing selected: type the text, then run.
+ * Starts with the clipboard text, so copy → run → ⌘↵ works too.
+ */
 export function InputForm({ mode }: { mode: Mode }) {
   const { push } = useNavigation();
   const [error, setError] = useState<string>();
+  const [text, setText] = useState("");
+  const [fromClipboard, setFromClipboard] = useState(false);
+  const typed = useRef(false);
   const label = LABELS[mode];
+
+  useEffect(() => {
+    Clipboard.readText()
+      .then((clip) => {
+        const value = clip?.trim();
+        // Only if nothing was typed yet.
+        if (!value || typed.current) return;
+        setText(value);
+        setFromClipboard(true);
+      })
+      .catch(() => undefined);
+  }, []);
 
   return (
     <Form
@@ -40,7 +58,7 @@ export function InputForm({ mode }: { mode: Mode }) {
           <Action.SubmitForm
             title={label.action}
             icon={label.icon}
-            onSubmit={({ text }: { text: string }) => {
+            onSubmit={() => {
               if (!text.trim()) return setError("Please input some text");
               push(<LLMView mode={mode} text={text.trim()} startedAt={Date.now()} />);
             }}
@@ -53,10 +71,16 @@ export function InputForm({ mode }: { mode: Mode }) {
         title={label.field}
         placeholder={label.placeholder}
         error={error}
-        onChange={() => error && setError(undefined)}
+        value={text}
+        onChange={(value) => {
+          typed.current = true;
+          setText(value);
+          setFromClipboard(false);
+          if (error) setError(undefined);
+        }}
         autoFocus
       />
-      <Form.Description text={`⌘↵ to ${label.action.toLowerCase()}`} />
+      <Form.Description text={`${fromClipboard ? "From the clipboard. " : ""}⌘↵ to ${label.action.toLowerCase()}`} />
     </Form>
   );
 }

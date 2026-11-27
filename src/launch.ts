@@ -11,5 +11,5 @@ export async function launchWithSelection(mode: Mode, typed?: string) {
   const text = typed?.trim() || (await getSelectedText().catch(() => "")).trim();
   // Nothing typed or selected: open the result command with an empty text, which shows an input form.
   const context: LLMRequest = { mode, text, startedAt };
-  await launchCommand({ name: "result", type: LaunchType.UserInitiated, context });
+  await launchCommand({ name: "home", type: LaunchType.UserInitiated, context });
 }

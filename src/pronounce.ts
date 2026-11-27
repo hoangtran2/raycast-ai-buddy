@@ -2,7 +2,7 @@ import { Cache, environment } from "@raycast/api";
 import { ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { dataBlock, getConfig, modelFor, streamChat } from "./llm";
+import { dataBlock, modelFor, streamChat } from "./llm";
 import { systemPrompt } from "./prompts";
 
 export type Pron = {
@@ -10,7 +10,7 @@ export type Pron = {
   ipa: string;
   pos?: string; // part-of-speech abbreviation: n, v, adj… (Wiktionary may give several: "n, v")
   meaning?: string; // short Vietnamese meaning as used in the text (AI)
-  source: "Merriam-Webster" | "Wiktionary" | "AI";
+  source: "Wiktionary" | "AI";
 };
 
 // Dictionary-style part-of-speech abbreviations: (n), (v), (adj)…
@@ -33,35 +33,6 @@ const posAbbr = (pos?: string) => (pos ? (POS_ABBR[pos.toLowerCase().trim()] ?? 
 const wordCount = (text: string) => (text.match(/[A-Za-z']+/g) ?? []).length;
 export const isShortText = (text: string) => wordCount(text) <= 3;
 
-type MWEntry = {
-  meta?: { id?: string };
-  fl?: string;
-  hwi?: { prs?: { ipa?: string }[] };
-};
-
-/**
- * Merriam-Webster Learner's Dictionary (free non-commercial key). One item per part of speech
- * (e.g. "record" noun /ˈrɛkɚd/ vs verb /rɪˈkoɚd/), with IPA.
- */
-async function lookupMerriamWebster(word: string, key: string, signal: AbortSignal): Promise<Pron[]> {
-  const url = `https://www.dictionaryapi.com/api/v3/references/learners/json/${encodeURIComponent(word)}?key=${key}`;
-  const res = await fetch(url, { signal });
-  if (!res.ok) return [];
-  const data: unknown = await res.json();
-  if (!Array.isArray(data)) return [];
-  // A list of strings means "not found, did you mean…".
-  const entries = data.filter((e): e is MWEntry => typeof e === "object" && e !== null);
-  const exact = entries.filter((e) => e.meta?.id?.split(":")[0].toLowerCase() === word);
-  const items: Pron[] = [];
-  for (const entry of exact.length ? exact : entries) {
-    const pr = entry.hwi?.prs?.find((p) => p.ipa);
-    const pos = posAbbr(entry.fl);
-    if (!pr?.ipa || items.some((i) => i.pos === pos)) continue;
-    items.push({ word, ipa: `/${pr.ipa}/`, pos, source: "Merriam-Webster" });
-  }
-  return items.slice(0, 3);
-}
-
 type WikiEntry = {
   phonetic?: string;
   phonetics?: { text?: string; audio?: string }[]; // audio only used to spot the US entry
@@ -70,7 +41,7 @@ type WikiEntry = {
 
 /**
  * Wiktionary data via the free dictionaryapi.dev (no key). Entries mix dialects, so prefer the
- * US one (matching Merriam-Webster), then any other with a recording.
+ * US one, then any other with a recording.
  */
 async function lookupWiktionary(word: string, signal: AbortSignal): Promise<Pron[]> {
   const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, { signal });
@@ -90,25 +61,15 @@ const DICT_TIMEOUT_MS = 3000;
 const CACHE_NAMESPACE = "pronunciations-v4"; // bump when the cached shape or lookup rules change
 const cache = new Cache({ namespace: CACHE_NAMESPACE });
 
-/**
- * Dictionary IPA: Merriam-Webster and Wiktionary in parallel (MW preferred), each capped at 3s.
- * Cached per word and per MW key on/off, so adding a key looks the word up again.
- */
+/** Dictionary IPA from Wiktionary, capped at 3s. Cached per word. */
 async function lookupDictionary(word: string, signal: AbortSignal): Promise<Pron[]> {
-  const { mwKey } = getConfig();
-  const cacheKey = `${mwKey ? "mw" : "free"}|${word}`;
+  const cacheKey = `free|${word}`;
   const cached = cache.get(cacheKey);
   if (cached) return JSON.parse(cached) as Pron[];
 
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(DICT_TIMEOUT_MS)]);
-  const safe = (p: Promise<Pron[]>) => p.catch(() => [] as Pron[]);
-  const [mw, wiki] = await Promise.all([
-    mwKey ? safe(lookupMerriamWebster(word, mwKey, timeout)) : Promise.resolve([] as Pron[]),
-    safe(lookupWiktionary(word, timeout)),
-  ]);
-  const hits = mw.length ? mw : wiki;
-  // With a key, a Wiktionary answer may just mean MW was slow this time: don't keep it, retry next time.
-  if (hits.length && (mw.length || !mwKey)) cache.set(cacheKey, JSON.stringify(hits));
+  const hits = await lookupWiktionary(word, timeout).catch(() => [] as Pron[]);
+  if (hits.length) cache.set(cacheKey, JSON.stringify(hits));
   return hits;
 }
 
