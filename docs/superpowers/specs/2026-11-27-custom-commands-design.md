@@ -9,7 +9,7 @@ selected text, with a hotkey each. Ships before the Store release.
 ## Approaches
 | | Approach | Trade-off |
 |---|---|---|
-| **A (picked)** | One new command "Buddy Commands": list to create / edit / delete / run; each command gets a hotkey through a Raycast Quicklink (deeplink with `context`) | Free names, unlimited commands, one line in Raycast's command list. Hotkey needs ⌘K → Create Quicklink once. |
+| **A (picked)** | One new command "Buddy Custom Commands": list to create / edit / delete / run; each command gets a hotkey through a Raycast Quicklink (deeplink with `context`) | Free names, unlimited commands, one line in Raycast's command list. Hotkey needs ⌘K → Create Quicklink once. |
 | B | 5 fixed "Buddy Custom 1…5" commands in package.json | Native hotkeys, but fixed names, max 5, empty rows: looks unfinished on the Store. |
 | C | Inside Buddy Home, no new command | Home gets crowded; Quicklinks would open Home. |
 
@@ -25,7 +25,7 @@ selected text, with a hotkey each. Ships before the Store release.
 - Hotkey: action "Create Quicklink" with
   `raycast://extensions/<owner>/<extension>/commands?context=<{"commandId": id}>`;
   the user assigns the hotkey to the Quicklink in Raycast.
-- Buddy Home gets a "My Commands" item; README / CHANGELOG / guide mention it.
+- Buddy Home gets a "Custom Commands" item; README / CHANGELOG / guide mention it.
 
 ## Not in scope
 Per-command model or provider, output modes other than the result view, sharing / importing commands.

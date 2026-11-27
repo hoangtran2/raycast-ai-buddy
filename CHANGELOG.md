@@ -5,6 +5,6 @@
 - Buddy Translate: English ⇄ your language (12 languages), dictionary card for words (IPA, usage, examples), vocabulary panel for sentences, read aloud
 - Buddy Draft Reply: reply drafts with idea-based revisions
 - Buddy Polish English: polished English plus grammar lessons
-- Buddy Commands: create your own AI commands (name + prompt, `{language}` = your native language), run them on the selected text, hotkey each via Quicklink
+- Buddy Custom Commands: create your own AI commands (name + prompt, `{language}` = your native language), run them on the selected text, hotkey each via Quicklink
 - Buddy Home: guide, quick run, settings and editable prompts
 - Providers: Google Gemini (free key, default), OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint (own proxy, local LLM)

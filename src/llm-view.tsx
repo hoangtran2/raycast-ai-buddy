@@ -20,7 +20,7 @@ import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
-/** `custom` = a command the user made in Buddy Commands (its prompt in `custom`). */
+/** `custom` = a command the user made in Buddy Custom Commands (its prompt in `custom`). */
 export type LLMRequest = { mode: Mode | "custom"; text: string; startedAt: number; custom?: CustomCommand };
 
 /** Vietnamese with or without diacritics, possibly mixed with English work terms. */
@@ -495,7 +495,7 @@ function ResultDetail(request: LLMRequest) {
   );
 }
 
-/** A user-made command (Buddy Commands): the answer as markdown; ↵ copies, ⌘⇧V pastes over the selection. */
+/** A user-made command (Buddy Custom Commands): the answer as markdown; ↵ copies, ⌘⇧V pastes over the selection. */
 function CustomResult(request: LLMRequest) {
   const llm = useLLM(request);
   const answer = stripImages(llm.result);

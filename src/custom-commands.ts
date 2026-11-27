@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { yourLanguage } from "./language";
 
-/** A command the user made in Buddy Commands: a name and a prompt, run on the selected text. */
+/** A command the user made in Buddy Custom Commands: a name and a prompt, run on the selected text. */
 export type CustomCommand = { id: string; name: string; icon: string; prompt: string };
 
 const EXAMPLES: Omit<CustomCommand, "id">[] = [

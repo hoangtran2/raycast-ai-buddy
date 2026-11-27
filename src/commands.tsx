@@ -21,7 +21,7 @@ import { LLMView } from "./llm-view";
 const ICONS = ["✨", "📝", "👔", "📋", "💡", "🔍", "✅", "📧", "🗣", "🧠", "🎯", "🛠"];
 
 /**
- * Buddy Commands: the user's own prompt commands. Opened from a Quicklink with { commandId } it runs
+ * Buddy Custom Commands: the user's own prompt commands. Opened from a Quicklink with { commandId } it runs
  * that command on the selected text right away; opened directly it lists them.
  */
 export default function Command({ launchContext }: LaunchProps<{ launchContext?: { commandId?: string } }>) {
@@ -99,12 +99,12 @@ export function CommandList() {
 
   return (
     <List
-      navigationTitle="Buddy Commands"
+      navigationTitle="Buddy Custom Commands"
       searchBarPlaceholder="Type text to run a command on, or select text first"
       filtering={false}
       onSearchTextChange={setTyped}
     >
-      <List.Section title="My Commands">
+      <List.Section title="Custom Commands">
         {commands.map((c) => (
           <List.Item
             key={c.id}
