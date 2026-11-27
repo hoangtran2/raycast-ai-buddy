@@ -747,6 +747,12 @@ EX: four || bốn`;
     "reply language: Always English adds an English-only rule",
     /reply in English/i.test(systemPrompt("reply", "English")) && !/reply in English/i.test(systemPrompt("reply")),
   );
+  check(
+    "reply language: one language rule, in the fixed part only",
+    !/language of the last message/i.test(defaultInstructions("reply")) &&
+      /language of the last message/i.test(systemPrompt("reply")) &&
+      !/language of the last message/i.test(systemPrompt("reply", "English")),
+  );
   check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes('"anh"/"chị"'));
   check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
   (globalThis as any).__prefs = {};

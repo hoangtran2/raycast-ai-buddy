@@ -55,7 +55,9 @@ function buildPrompt(mode: Mode, text: string, replyLanguage?: ReplyLanguage): {
   }
   return mode === "rewrite"
     ? { title: "✨ Polished", system: systemPrompt("rewrite") }
-    : { title: "💬 Reply", system: systemPrompt("reply", replyLanguage === "english" ? "English" : "") };
+    : replyLanguage === "english"
+      ? { title: "💬 Reply (English)", system: systemPrompt("reply", "English") }
+      : { title: "💬 Reply", system: systemPrompt("reply") };
 }
 
 const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
