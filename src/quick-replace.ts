@@ -36,7 +36,7 @@ export async function quickReplace(selected: string): Promise<boolean> {
     if (!polished) return false;
     await Clipboard.paste(polished);
     await toast.hide();
-    await showHUD("✓ Draft replaced · ⌘Z to undo");
+    await showHUD("Draft polished");
     return true;
   } catch {
     await toast.hide();
