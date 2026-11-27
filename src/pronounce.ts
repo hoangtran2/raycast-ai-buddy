@@ -2,7 +2,7 @@ import { Cache, environment } from "@raycast/api";
 import { ChildProcess, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { dataBlock, getConfig, streamChat } from "./llm";
+import { dataBlock, getConfig, modelFor, streamChat } from "./llm";
 import { systemPrompt } from "./prompts";
 
 export type Pron = {
@@ -134,7 +134,7 @@ const toPron = (p: AIPick): Pron => ({
  * so the first words show up without waiting for the whole list.
  */
 async function streamPicks(english: string, signal: AbortSignal, onItem: (item: Pron) => void): Promise<void> {
-  const { model } = getConfig();
+  const model = modelFor("translate"); // the Vocabulary panel belongs to Buddy Translate
   let raw = "";
   let seen = 0;
   for await (const chunk of streamChat(model, systemPrompt("vocab"), dataBlock("text", english), signal)) {

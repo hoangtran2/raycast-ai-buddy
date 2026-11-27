@@ -10,12 +10,13 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState } from "react";
-import { getConfig, isInsecureEndpoint } from "./llm";
+import { getConfig, isInsecureEndpoint, modelFor } from "./llm";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 import { PromptList } from "./prompts-view";
 import { CommandList } from "./commands";
+import { ModelsList } from "./models-view";
 import { ui } from "./i18n";
 
 const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = [
@@ -66,7 +67,7 @@ export function BuddyHome() {
                       <List.Item.Detail.Metadata.TagList.Item text={f.hotkey} color={Color.Blue} />
                     </List.Item.Detail.Metadata.TagList>
                     <List.Item.Detail.Metadata.Label title="Input" text={t.inputHint} />
-                    <List.Item.Detail.Metadata.Label title="Model" text={model} />
+                    <List.Item.Detail.Metadata.Label title="Model" text={modelFor(f.mode)} />
                   </List.Item.Detail.Metadata>
                 }
               />
@@ -87,6 +88,18 @@ export function BuddyHome() {
         ))}
       </List.Section>
       <List.Section title={t.settingsSection}>
+        <List.Item
+          title="Models"
+          subtitle={t.modelsSubtitle}
+          icon={{ source: Icon.Stars, tintColor: Color.SecondaryText }}
+          detail={<List.Item.Detail markdown={t.modelsGuide} />}
+          actions={
+            <ActionPanel>
+              <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
+              {settingsAction}
+            </ActionPanel>
+          }
+        />
         <List.Item
           title="Custom Commands"
           subtitle={t.commandsSubtitle}
@@ -120,8 +133,8 @@ export function BuddyHome() {
               markdown={t.settingsGuide}
               metadata={
                 <List.Item.Detail.Metadata>
-                  <List.Item.Detail.Metadata.Label title="Model" text={model} />
                   <List.Item.Detail.Metadata.Label title="Provider" text={provider.name} />
+                  <List.Item.Detail.Metadata.Label title="Model (All Commands)" text={model} />
                   {provider.id === "custom" && <List.Item.Detail.Metadata.Label title="Endpoint" text={host} />}
                   {isInsecureEndpoint(baseUrl) && (
                     <List.Item.Detail.Metadata.TagList title="">

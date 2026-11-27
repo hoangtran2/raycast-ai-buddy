@@ -17,6 +17,7 @@ import {
 import { useEffect, useState } from "react";
 import { CustomCommand, deleteCommand, loadCommands, newCommandId, quicklinkFor, saveCommand } from "./custom-commands";
 import { LLMView } from "./llm-view";
+import { ModelPicker } from "./models-view";
 
 const ICONS = ["✨", "📝", "👔", "📋", "💡", "🔍", "✅", "📧", "🗣", "🧠", "🎯", "🛠"];
 
@@ -122,6 +123,12 @@ export function CommandList() {
                   icon={Icon.Pencil}
                   shortcut={Keyboard.Shortcut.Common.Edit}
                   target={<CommandForm command={c} onSaved={refresh} />}
+                />
+                <Action.Push
+                  title="Choose Model"
+                  icon={Icon.Stars}
+                  shortcut={{ modifiers: ["cmd"], key: "m" }}
+                  target={<ModelPicker slot={`custom:${c.id}`} title={`${c.icon} ${c.name}`} />}
                 />
                 <Action.CreateQuicklink
                   title="Create Quicklink (for a Hotkey)"

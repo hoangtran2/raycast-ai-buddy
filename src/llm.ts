@@ -1,6 +1,7 @@
 import { environment, getPreferenceValues } from "@raycast/api";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { chosenModel, ModelSlot } from "./models";
 import { Protocol, Provider, providerOf } from "./providers";
 
 export type Prefs = {
@@ -16,7 +17,6 @@ type RawPrefs = Partial<{
   provider: string;
   baseUrl: string;
   apiKey: string;
-  model: string;
   fastMode: boolean;
   mwKey: string;
 }>;
@@ -33,14 +33,15 @@ function sharedConfig(): Shared {
 }
 
 /**
- * Settings → the endpoint to call. A preset provider brings its own Base URL and default model
- * (Model in Settings overrides it). Custom takes Base URL and Model from Settings, falling back to
- * the installer's shared setup, so a family member only enters their API key.
+ * Settings → the endpoint to call. A preset provider brings its own host and default model; Custom
+ * takes the API Host from Settings, falling back to the installer's shared setup, so a family member
+ * only enters their API key. `model` is the All Commands model: the one chosen in Buddy Home → Models,
+ * else the shared one (Custom), else the provider's default.
  */
 export function getConfig(): Prefs {
   const prefs = getPreferenceValues<RawPrefs>();
   const provider = providerOf(prefs.provider);
-  const typed = (k: "baseUrl" | "model") => prefs[k]?.trim() || "";
+  const chosen = chosenModel(provider.id, "default");
   const base = {
     provider,
     apiKey: prefs.apiKey?.trim() ?? "",
@@ -48,15 +49,17 @@ export function getConfig(): Prefs {
     mwKey: prefs.mwKey?.trim() || undefined,
     fastMode: prefs.fastMode ?? true,
   };
-  if (provider.id !== "custom")
-    return { ...base, baseUrl: provider.baseUrl, model: typed("model") || provider.defaultModel };
+  if (provider.id !== "custom") return { ...base, baseUrl: provider.baseUrl, model: chosen || provider.defaultModel };
   const shared = sharedConfig();
   return {
     ...base,
-    baseUrl: typed("baseUrl") || shared.baseUrl?.trim() || "",
-    model: typed("model") || shared.model?.trim() || "",
+    baseUrl: prefs.baseUrl?.trim() || shared.baseUrl?.trim() || "",
+    model: chosen || shared.model?.trim() || "",
   };
 }
+
+/** The model for one command: its own choice, else the All Commands one. */
+export const modelFor = (slot: ModelSlot): string => chosenModel(getConfig().provider.id, slot) || getConfig().model;
 
 const IDLE_TIMEOUT_MS = 60_000; // no data for this long = give up (a long answer that keeps streaming is fine)
 const MAX_ERROR_BODY = 500;
@@ -112,6 +115,47 @@ export function setupProblem(): SetupError | undefined {
   }
   if (!apiKey) return new SetupError("missing-key", `Add your ${provider.name} API key in Settings → API Key.`);
   return undefined;
+}
+
+/** A failed HTTP response as a readable error: a hint for known statuses, then the (trimmed) body. */
+function httpError(res: Response, body: string, where: string): Error {
+  const detail = body.length > MAX_ERROR_BODY ? `${body.slice(0, MAX_ERROR_BODY)}…` : body;
+  const known = httpHint(effectiveStatus(res.status, body), getConfig().provider);
+  const hint = known ? `${known}\n\n` : "";
+  return new Error(`${hint}${res.status} ${res.statusText} (${where})\n\n${detail}`);
+}
+
+// Not chat models: hidden from the model list.
+const NOT_CHAT = /embed|whisper|tts|dall-e|imagen|image|moderation|transcribe|audio|realtime|veo|aqa/i;
+
+/**
+ * The provider's models, for Buddy Home → Models. It also checks the API key: a wrong key throws the
+ * same hint as a chat request. OpenRouter lists models without a key, so its key is checked first.
+ */
+export async function listModels(signal: AbortSignal): Promise<string[]> {
+  const problem = setupProblem();
+  if (problem?.kind === "missing-key") throw problem;
+  const { provider, apiKey, baseUrl } = getConfig();
+  if (!baseUrl) throw new SetupError("missing-model", "Fill in API Host in Settings first (Provider: Custom).");
+  const root = baseUrl.replace(/\/+$/, "");
+  const headers: Record<string, string> =
+    provider.protocol === "anthropic"
+      ? { "x-api-key": apiKey, "anthropic-version": ANTHROPIC_VERSION }
+      : apiKey
+        ? { Authorization: `Bearer ${apiKey}` }
+        : {};
+  const get = async (path: string) => {
+    const res = await fetch(`${root}${path}`, { headers, signal });
+    const body = await res.text();
+    if (!res.ok) throw httpError(res, body, `${provider.name} @ ${baseUrl}`);
+    return body;
+  };
+  if (provider.id === "openrouter") await get("/key");
+  const data = JSON.parse(await get(provider.protocol === "anthropic" ? "/models?limit=1000" : "/models"));
+  const ids: string[] = (Array.isArray(data?.data) ? data.data : [])
+    .map((m: { id?: unknown }) => (typeof m?.id === "string" ? m.id.replace(/^models\//, "") : ""))
+    .filter((id: string) => id && !NOT_CHAT.test(id));
+  return [...new Set(ids)].sort();
 }
 
 /** Some providers answer a bad key or model with a plain 400 (Gemini: "API key not valid", OpenRouter: "not a valid model ID"). */
@@ -230,13 +274,7 @@ async function* stream(
     res = await request(model, system, user, timed, false);
     body = res.ok ? "" : await res.text();
   }
-  if (!res.ok || !res.body) {
-    const detail = body.length > MAX_ERROR_BODY ? `${body.slice(0, MAX_ERROR_BODY)}…` : body;
-    const status = effectiveStatus(res.status, body);
-    const known = httpHint(status, getConfig().provider);
-    const hint = known ? `${known}\n\n` : "";
-    throw new Error(`${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
-  }
+  if (!res.ok || !res.body) throw httpError(res, body, `${model} @ ${baseUrl}`);
 
   const { protocol } = getConfig().provider;
   const decoder = new TextDecoder();

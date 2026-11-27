@@ -10,7 +10,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
-import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, streamChat } from "./llm";
+import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, modelFor, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
 import { isNative, languageOf, translationTarget, yourLanguage } from "./language";
@@ -110,7 +110,7 @@ type Run = { id: number; at: number; idea: string; previous: string };
  * with `previous` the model revises that version instead of starting from scratch.
  */
 function useLLM({ mode, text, startedAt, custom }: LLMRequest) {
-  const { model } = getConfig();
+  const model = modelFor(mode === "custom" ? `custom:${custom?.id}` : mode);
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string>();
   const [totalMs, setTotalMs] = useState<number>();

@@ -1,0 +1,145 @@
+import { Action, ActionPanel, Color, Icon, List, showToast, Toast, useNavigation } from "@raycast/api";
+import { useEffect, useState } from "react";
+import { loadCommands } from "./custom-commands";
+import { getConfig, listModels, modelFor } from "./llm";
+import { chosenModel, ModelSlot, setModel } from "./models";
+
+const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
+  { slot: "translate", title: "Buddy Translate", icon: "buddy-translate.png" },
+  { slot: "reply", title: "Buddy Draft Reply", icon: "buddy-draft-reply.png" },
+  { slot: "rewrite", title: "Buddy Polish English", icon: "buddy-polish.png" },
+];
+
+/** Buddy Home → Models: the model of each command, for the current provider. */
+export function ModelsList() {
+  const [, setVersion] = useState(0);
+  const refresh = () => setVersion((v) => v + 1);
+  const { provider } = getConfig();
+
+  const row = (slot: ModelSlot, title: string, icon: string) => {
+    const own = chosenModel(provider.id, slot);
+    return (
+      <List.Item
+        key={slot}
+        title={title}
+        icon={icon}
+        subtitle={modelFor(slot)}
+        accessories={[
+          slot === "default" || own
+            ? { tag: { value: "chosen", color: Color.Blue } }
+            : { text: "same as All Commands" },
+        ]}
+        actions={
+          <ActionPanel>
+            <Action.Push
+              title="Choose Model"
+              icon={Icon.Stars}
+              target={<ModelPicker slot={slot} title={title} onChanged={refresh} />}
+            />
+          </ActionPanel>
+        }
+      />
+    );
+  };
+
+  return (
+    <List navigationTitle={`Models · ${provider.name}`}>
+      <List.Section title="All Commands">{row("default", "All Commands", "buddy.png")}</List.Section>
+      <List.Section title="Built-in">{BUILT_IN.map((b) => row(b.slot, b.title, b.icon))}</List.Section>
+      <List.Section title="Custom Commands">
+        {loadCommands().map((c) => row(`custom:${c.id}`, `${c.icon} ${c.name}`, "buddy.png"))}
+      </List.Section>
+    </List>
+  );
+}
+
+/**
+ * Loads the provider's models (which also checks the API key) and saves the pick for one command.
+ * A name that is not in the list can be typed and used as is (custom servers).
+ */
+export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title: string; onChanged?: () => void }) {
+  const { pop } = useNavigation();
+  const { provider, model: allCommands } = getConfig();
+  const [models, setModels] = useState<string[]>();
+  const [error, setError] = useState<string>();
+  const [typed, setTyped] = useState("");
+  const current = chosenModel(provider.id, slot);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listModels(controller.signal)
+      .then(async (list) => {
+        setModels(list);
+        await showToast({ style: Toast.Style.Success, title: `API key works · ${list.length} models` });
+      })
+      .catch(async (e) => {
+        if (controller.signal.aborted) return;
+        const message = e instanceof Error ? e.message : String(e);
+        setError(message);
+        setModels([]);
+        await showToast({
+          style: Toast.Style.Failure,
+          title: "Could not load models",
+          message: message.split("\n")[0],
+        });
+      });
+    return () => controller.abort();
+  }, []);
+
+  const choose = async (model: string | undefined) => {
+    setModel(provider.id, slot, model);
+    onChanged?.();
+    await showToast({ style: Toast.Style.Success, title: `${title}: ${model ?? "default model"}` });
+    pop();
+  };
+
+  const fallback =
+    slot === "default"
+      ? `Provider default (${provider.defaultModel || allCommands || "none"})`
+      : `Same as All Commands (${allCommands})`;
+  const name = typed.trim();
+
+  return (
+    <List
+      isLoading={models === undefined}
+      navigationTitle={`Model · ${title}`}
+      searchBarPlaceholder="Search models, or type a model name"
+      onSearchTextChange={setTyped}
+    >
+      <List.Item
+        title={fallback}
+        icon={current ? Icon.Circle : Icon.CheckCircle}
+        actions={
+          <ActionPanel>
+            <Action title="Use Default" icon={Icon.ArrowCounterClockwise} onAction={() => choose(undefined)} />
+          </ActionPanel>
+        }
+      />
+      {error && <List.Item title="Could not load models" subtitle={error.split("\n")[0]} icon={Icon.Warning} />}
+      {(models ?? []).map((m) => (
+        <List.Item
+          key={m}
+          title={m}
+          icon={m === current ? Icon.CheckCircle : Icon.Circle}
+          actions={
+            <ActionPanel>
+              <Action title="Use This Model" icon={Icon.Check} onAction={() => choose(m)} />
+            </ActionPanel>
+          }
+        />
+      ))}
+      {name && !(models ?? []).includes(name) && (
+        <List.Item
+          title={`Use "${name}"`}
+          subtitle="A model name that is not in the list"
+          icon={Icon.Pencil}
+          actions={
+            <ActionPanel>
+              <Action title={`Use "${name}"`} icon={Icon.Check} onAction={() => choose(name)} />
+            </ActionPanel>
+          }
+        />
+      )}
+    </List>
+  );
+}

@@ -33,3 +33,16 @@ Per-command model or provider, output modes other than the result view, sharing 
 ## Risk to check in Raycast
 `getSelectedText()` from a view command opened by a Quicklink hotkey (the built-ins grab it in a
 no-view command first). If it fails, add a small no-view runner command.
+
+## Addendum: models per command (approved by Hoang, 2026-11-27)
+- The Model preference is removed from Raycast Settings (Settings can't hold a button or a dynamic list).
+- Buddy Home → Models: one row per command ("All Commands" default, Translate, Draft Reply, Polish
+  English, each custom command). ↵ loads the provider's model list (this also checks the API key:
+  "✓ API key works · N models" or the key error), search, pick; "Use Default" clears the choice;
+  typing a name not in the list can be used as is (custom servers).
+- Stored in `models.json` per provider: `{ [providerId]: { [slot]: model } }`, slot = default |
+  translate | reply | rewrite | custom:<id>. Resolution: slot → default → shared setup (Custom) →
+  provider default. Dictionary lookups and the Vocabulary panel use the Translate model.
+- Listing: OpenAI-compatible `GET {host}/models` (Gemini ids lose the `models/` prefix; embedding,
+  audio, image and moderation models are hidden); Claude `GET /v1/models`; OpenRouter checks the key
+  with `GET /key` since its model list is public.

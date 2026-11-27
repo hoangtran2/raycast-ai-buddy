@@ -58,6 +58,15 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 - **⌘⇧C** Copy
 - **⌘R** Start over`,
   },
+  modelsSubtitle: "A model for each command",
+  modelsGuide: `## 🧠 Models
+Choose the AI model for all commands, or a different one for each command (built-in and custom).
+
+1. Press **↵**, pick **All Commands** or a command
+2. The provider's models load: this also checks your **API key** ✓
+3. Search, then **↵** to use a model · **Use Default** to go back
+
+Not chosen = the provider's default model. Each provider remembers its own choices.`,
   commandsSubtitle: "Your own AI commands",
   commandsGuide: `## ✨ Custom Commands
 Make your own AI commands: a name and a prompt, run on the selected text. Also as **Buddy Custom Commands** in Raycast.
@@ -84,14 +93,13 @@ Press **↵** to view and edit each buddy's prompt: role, tone, rules, examples�
 The output format is kept fixed by the code, so edits can't break the screens. The default can always be restored (**⌃X**).
 
 Saved in \`prompts.json\` in the Data Folder.`,
-  settingsSubtitle: "Provider, API key, model, native language, hotkeys",
+  settingsSubtitle: "Provider, API key, native language, hotkeys",
   settingsGuide: `## ⚙️ Settings
 Press **↵** to open AI Buddy's settings in Raycast:
 
 - **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
 - **API Host** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
 - **API Key** - the chosen provider's key, stored by Raycast (Keychain)
-- **Model** - empty = the provider's default model
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Speed** - skip model thinking for faster answers
 - **Hotkey** - assign a hotkey to each command in the right column

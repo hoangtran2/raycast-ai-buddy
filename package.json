@@ -124,14 +124,6 @@
       "description": "Key for the selected provider."
     },
     {
-      "name": "model",
-      "title": "Model",
-      "type": "textfield",
-      "required": false,
-      "description": "Leave empty to use the provider's default model.",
-      "placeholder": "Default"
-    },
-    {
       "name": "yourLanguage",
       "title": "Native Language",
       "description": "Buddy Translate translates between English and your native language. Word meanings and grammar lessons use it too.",

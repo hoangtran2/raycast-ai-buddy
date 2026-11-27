@@ -18,7 +18,7 @@ Settings (Raycast → Extensions → AI Buddy):
 
 - **Provider**: Google Gemini (default, free key), OpenAI, Claude, Groq, OpenRouter, or Custom.
 - **API Key**: the chosen provider's key.
-- **Model**: empty = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
+- **Models** (Buddy Home → Models, not in Settings): one model for all commands or a different one per command, picked from the provider's list (loading it also checks the API key). Not chosen = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
 - **Native Language**: Translate goes English ⇄ it; word meanings and grammar lessons use it (default Vietnamese).
 - **API Host**: Provider Custom only, your own proxy or a local LLM: any OpenAI-compatible endpoint (Ollama `http://localhost:11434/v1` needs no key). Empty = the installer's shared setup.
 - **Speed**: skip model thinking (faster).
@@ -34,7 +34,7 @@ Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (sav
 3. On their Mac (Raycast installed), following `HUONG-DAN-CAI.txt` in the zip: unzip, then in Terminal type `bash ` and drag in **Install AI Buddy.command** (avoids the Gatekeeper block on downloaded scripts; double-click also works after System Settings → Privacy & Security → Open Anyway). It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
 4. Updates: `npm run share` again and send the new zip and run the installer again; hotkeys and settings are kept.
 
-The family zip sets Provider to Custom, so the shared API Host and Model apply; settings typed in Raycast win over them, field by field.
+The family zip sets Provider to Custom, so the shared API Host and model apply; an API Host typed in Settings or a model chosen in Buddy Home → Models wins.
 
 ## Develop
 
