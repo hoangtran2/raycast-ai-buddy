@@ -22,7 +22,7 @@ const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
 ];
 
 /**
- * "API Key" row at the top of Buddy Home and Buddy Models: checks the key once per key (by loading
+ * Connection row at the top of Buddy Home: checks the key once per key (by loading
  * the model list) and shows whether it works. `withModels` adds a Choose Models action (Home).
  */
 export function KeyStatusSection({
@@ -106,7 +106,7 @@ export function KeyStatusSection({
   );
 }
 
-/** Buddy Models (and Buddy Home → Models): the model of each command, for the current provider. */
+/** Buddy Home → Connection → Choose Models: the model of each command, for the current provider. */
 export function ModelsList() {
   const [, setVersion] = useState(0);
   const refresh = () => setVersion((v) => v + 1);
@@ -140,7 +140,6 @@ export function ModelsList() {
 
   return (
     <List navigationTitle={`Models · ${provider.name}`}>
-      <KeyStatusSection />
       <List.Section title="All Commands">{row("default", "All Commands", "buddy.png")}</List.Section>
       <List.Section title="Commands">{BUILT_IN.map((b) => row(b.slot, b.title, b.icon))}</List.Section>
     </List>

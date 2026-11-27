@@ -7,7 +7,6 @@ Raycast extension for daily chat work between English and your language (Vietnam
 | Buddy Translate | ⌃⌘T | English ⇄ your language, for the selected / typed text |
 | Buddy Draft Reply | ⌃⌘R | Drafts a reply for the selected messages; refine with an idea |
 | Buddy Polish English | ⌃⌘E | Polishes an English draft and lists grammar lessons |
-| Buddy Models | – | Checks the API key and picks the AI model for all commands or each one (also in Buddy Home → Models) |
 | Buddy Home | – | Guide, settings, quick run; also the result view opened by the commands above |
 
 ## Setup
@@ -18,7 +17,7 @@ Settings (Raycast → Extensions → AI Buddy):
 
 - **Provider**: Google Gemini (default, free key), OpenAI, Claude, Groq, OpenRouter, or Custom.
 - **API Key**: the chosen provider's key.
-- **Models** (Buddy Home → Models, not in Settings): one model for all commands or a different one per command, picked from the provider's list (loading it also checks the API key). Not chosen = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
+- **Models** (in Buddy Home, not in Settings: ↵ on the Connection row for all commands, ⌘M on a buddy for that one): picked from the provider's list (loading it also checks the API key). Not chosen = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
 - **Native Language**: Translate goes English ⇄ it; word meanings and grammar lessons use it (default Vietnamese).
 - **API Host**: Provider Custom only, your own proxy or a local LLM: any OpenAI-compatible endpoint (Ollama `http://localhost:11434/v1` needs no key). Empty = the installer's shared setup.
 - **Speed**: skip model thinking (faster).
