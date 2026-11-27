@@ -19,6 +19,15 @@ npx ray lint >/dev/null || { echo "Lint failed: run npx ray lint"; exit 1; }
 OUT=share/AI-Buddy
 rm -rf share && mkdir -p "$OUT/app"
 cp -R src assets package.json package-lock.json tsconfig.json eslint.config.js .prettierrc "$OUT/app/"
+# Family copy: Provider defaults to Custom (the shared Base URL + Model above) and Raycast asks for the key
+# on first launch, as the Store build no longer requires one (it guides to a free Gemini key instead).
+node -e '
+const fs = require("fs"), p = process.argv[1], j = JSON.parse(fs.readFileSync(p, "utf8"));
+const by = (n) => j.preferences.find((x) => x.name === n);
+if (!by("provider") || !by("apiKey")) { console.error("pack: provider / apiKey preference not found"); process.exit(1); }
+by("provider").default = "custom";
+by("apiKey").required = true;
+fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\n");' "$OUT/app/package.json"
 cp scripts/install.sh "$OUT/Install AI Buddy.command"
 chmod +x "$OUT/Install AI Buddy.command"
 cp scripts/HUONG-DAN-CAI.txt "$OUT/HUONG-DAN-CAI.txt"
