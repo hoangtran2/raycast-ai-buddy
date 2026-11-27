@@ -18,6 +18,7 @@ import {
   streamChat,
 } from "../src/llm";
 import { chosenModel, setModel } from "../src/model-store";
+import { quickReplaceOn, setQuickReplace } from "../src/options";
 import { checkKey, keyStatus } from "../src/key-status";
 import { PROVIDERS } from "../src/providers";
 import { LANGUAGES, isNative, languageOf, translationTarget } from "../src/language";
@@ -576,6 +577,13 @@ async function main() {
     "continue: nothing to continue with an empty answer",
     continueTargets({ mode: "reply", input: "msg", output: "  ", toEnglish: false, isLookup: false }).length === 0,
   );
+  // ---------- Quick Replace on/off: saved by AI Buddy, off until turned on
+  check("options: Quick Replace starts off", quickReplaceOn() === false);
+  setQuickReplace(true);
+  check("options: Quick Replace turned on is remembered", quickReplaceOn() === true);
+  setQuickReplace(false);
+  check("options: Quick Replace turned off again", quickReplaceOn() === false);
+
   // ---------- Quick Replace: keep only the polished draft, stop at the lessons
   async function* chunks(parts: string[], seen: string[]) {
     for (const p of parts) {

@@ -20,8 +20,6 @@ On a result, **Continue With…** (⌘B) hands it to the next buddy: translate a
 3. Choose your **Native Language** (12 languages). Translate goes between English and it; meanings and lessons are written in it.
 4. Open **AI Buddy**: the Connection row checks the key. Each provider starts on a fast, low-cost model; to change it, press ↵ on the Connection row (all commands) or ⌘M on a buddy (that buddy only).
 
-**Quick Replace** (Buddy Polish English settings, off by default): the hotkey replaces the selected draft right away, without the result view and lessons. Undo with ⌘Z.
-
 **Speed** (on by default) asks the model to skip its thinking step, which makes answers faster. Turn it off if your model gives poor results.
 
 ## Customize
@@ -30,6 +28,7 @@ In **AI Buddy**, on a buddy:
 
 - **⌘M** chooses its model.
 - **⌘E** edits its prompt (tone, style, extra rules). The output format the extension needs is added automatically.
+- **⌘⇧R** on Buddy Polish English turns **Quick Replace** on or off (off by default): the hotkey then replaces the selected draft right away, without the result view and lessons. Undo with ⌘Z.
 
 ## Privacy
 

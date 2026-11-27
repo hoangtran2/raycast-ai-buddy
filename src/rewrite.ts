@@ -1,6 +1,7 @@
 import { getSelectedText, LaunchProps } from "@raycast/api";
 import { launchWithSelection, TextArgs } from "./launch";
-import { quickReplace, quickReplaceOn } from "./quick-replace";
+import { quickReplaceOn } from "./options";
+import { quickReplace } from "./quick-replace";
 
 export default async function Command(props: LaunchProps<TextArgs>) {
   const typed = props.arguments.text?.trim();

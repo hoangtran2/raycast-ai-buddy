@@ -59,7 +59,8 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 3. Want to add a point or change the tone? Type it in **💡 Idea** and press **↵**
 4. **↵** replaces the selected draft with the new version
 
-**Quick Replace** (Settings → Buddy Polish English): the hotkey replaces the selected draft right away, no result view and no lessons. **⌘Z** in the app undoes it.
+### ⚡ Quick Replace
+**⌘⇧R** here turns it on or off. When on, the hotkey replaces the selected draft right away: no result view, no lessons. **⌘Z** in the app undoes it.
 
 ### In the result
 - **↵** Replace draft (or apply the idea while typing one)

@@ -18,6 +18,7 @@ import { clearPronunciationCache } from "./pronounce";
 import { PromptForm } from "./prompts-view";
 import { PROMPTS, PromptId } from "./prompts";
 import { KeyStatusSection, ModelPicker } from "./models-view";
+import { quickReplaceOn, setQuickReplace } from "./options";
 import { ui } from "./i18n";
 
 /** The prompts behind each buddy (Translate also writes the dictionary card and the Vocabulary panel). */
@@ -37,6 +38,17 @@ export function BuddyHome() {
   const { baseUrl, model, provider } = getConfig();
   const t = ui();
   const [text, setText] = useState("");
+  const [quickReplace, setQuick] = useState(quickReplaceOn);
+  const toggleQuickReplace = async () => {
+    const on = !quickReplace;
+    setQuickReplace(on);
+    setQuick(on);
+    await showToast({
+      style: Toast.Style.Success,
+      title: on ? "Quick Replace on" : "Quick Replace off",
+      message: on ? "The hotkey replaces the selected draft right away" : "The hotkey shows the result and lessons",
+    });
+  };
   const typed = text.trim();
   const host = baseUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 
@@ -76,6 +88,14 @@ export function BuddyHome() {
                     </List.Item.Detail.Metadata.TagList>
                     <List.Item.Detail.Metadata.Label title="Input" text={t.inputHint} />
                     <List.Item.Detail.Metadata.Label title="Model" text={modelFor(f.mode)} />
+                    {f.mode === "rewrite" && (
+                      <List.Item.Detail.Metadata.TagList title="Quick Replace">
+                        <List.Item.Detail.Metadata.TagList.Item
+                          text={quickReplace ? "On" : "Off"}
+                          color={quickReplace ? Color.Green : Color.SecondaryText}
+                        />
+                      </List.Item.Detail.Metadata.TagList>
+                    )}
                   </List.Item.Detail.Metadata>
                 }
               />
@@ -108,6 +128,14 @@ export function BuddyHome() {
                       <Action.Push key={id} title={PROMPTS[id].title} target={<PromptForm id={id} />} />
                     ))}
                   </ActionPanel.Submenu>
+                )}
+                {f.mode === "rewrite" && (
+                  <Action
+                    title={quickReplace ? "Turn off Quick Replace" : "Turn on Quick Replace"}
+                    icon={quickReplace ? Icon.XMarkCircle : Icon.Bolt}
+                    shortcut={{ modifiers: ["cmd", "shift"], key: "r" }}
+                    onAction={toggleQuickReplace}
+                  />
                 )}
                 {settingsAction}
               </ActionPanel>
