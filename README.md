@@ -1,10 +1,10 @@
 # AI Buddy (Raycast extension)
 
-Raycast extension for daily chat work between Vietnamese and English, backed by Google Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint (Ollama, LiteLLM…). macOS only (uses the system voice and the selected text).
+Raycast extension for daily chat work between English and your language (Vietnamese, Chinese, Japanese, Korean, Thai, Indonesian, Hindi, Russian, Spanish, French, German, Portuguese), backed by Google Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint (Ollama, LiteLLM…). macOS only (uses the system voice and the selected text).
 
 | Command | Default hotkey | What it does |
 |---|---|---|
-| Buddy Translate | ⌃⌘T | Vietnamese ⇄ English translation of the selected / typed text |
+| Buddy Translate | ⌃⌘T | English ⇄ your language, for the selected / typed text |
 | Buddy Draft Reply | ⌃⌘R | Drafts a reply for the selected messages; refine with an idea |
 | Buddy Polish English | ⌃⌘E | Polishes an English draft and lists grammar lessons |
 | Buddy Home | – | Guide, settings, quick run; also the result view opened by the commands above |
@@ -19,7 +19,8 @@ Settings (Raycast → Extensions → AI Buddy):
 - **Provider**: Google Gemini (default, free key at aistudio.google.com/apikey), OpenAI, Claude, Groq, OpenRouter, or Custom.
 - **API Key**: the chosen provider's key.
 - **Model**: empty = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
-- **Base URL**: Custom only, any OpenAI-compatible endpoint (Ollama `http://localhost:11434/v1` needs no key). Empty = the installer's shared setup.
+- **Your Language**: Translate goes English ⇄ it; word meanings and grammar lessons use it (default Vietnamese).
+- **Custom Base URL**: Provider Custom only, any OpenAI-compatible endpoint (Ollama `http://localhost:11434/v1` needs no key). Empty = the installer's shared setup.
 - **Speed** (skip model thinking), **Merriam-Webster Key** (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
 
 Buddy Translate also shows IPA for the English side (whole text if ≤3 words, otherwise up to 5 hard words; source: Merriam-Webster → Wiktionary → AI) and can read it aloud with the macOS system voice from Read & Speak (⌘L, slow ⌘⇧L) or open Cambridge (⌘O).

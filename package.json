@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "ai-buddy",
   "title": "AI Buddy",
-  "description": "Translate Vietnamese ⇄ English, draft replies and polish English with Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible model",
+  "description": "Translate between English and your language, draft replies and polish English with Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible model",
   "icon": "buddy.png",
   "author": "hoangtran2",
   "platforms": [
@@ -16,7 +16,7 @@
     {
       "name": "translate",
       "title": "Buddy Translate",
-      "description": "Translate selected text (Vietnamese ⇄ English)",
+      "description": "Translate selected text between English and your language",
       "mode": "no-view",
       "arguments": [
         {
@@ -68,27 +68,9 @@
   ],
   "preferences": [
     {
-      "name": "language",
-      "title": "Language",
-      "description": "Interface language. AI content (translations, Vietnamese meanings, lessons) is not affected.",
-      "type": "dropdown",
-      "required": false,
-      "default": "vi",
-      "data": [
-        {
-          "title": "Tiếng Việt",
-          "value": "vi"
-        },
-        {
-          "title": "English",
-          "value": "en"
-        }
-      ]
-    },
-    {
       "name": "provider",
       "title": "Provider",
-      "description": "Where AI Buddy sends text. Gemini has a free API key: Buddy Home links to it.",
+      "description": "The AI service to use. Gemini has a free API key.",
       "type": "dropdown",
       "required": false,
       "default": "gemini",
@@ -124,29 +106,79 @@
       "title": "API Key",
       "type": "password",
       "required": false,
-      "description": "Key for the chosen provider. Buddy Home links to where to get one (Gemini is free)."
+      "description": "Key for the selected provider. Buddy Home links to where to get one."
     },
     {
       "name": "model",
       "title": "Model",
       "type": "textfield",
       "required": false,
-      "description": "Model name at the provider. A small, fast model is enough.",
-      "placeholder": "Empty = the provider's default model"
+      "description": "Leave empty to use the provider's default model.",
+      "placeholder": "Default"
     },
     {
-      "name": "baseUrl",
-      "title": "Base URL (Custom only)",
-      "description": "Used only when Provider is Custom: any OpenAI-compatible endpoint, e.g. Ollama (http://localhost:11434/v1), LiteLLM.",
-      "type": "textfield",
+      "name": "yourLanguage",
+      "title": "Your Language",
+      "description": "Buddy Translate translates between English and this language. Word meanings and grammar lessons use it too.",
+      "type": "dropdown",
       "required": false,
-      "placeholder": "https://…/v1"
+      "default": "vi",
+      "data": [
+        {
+          "title": "Vietnamese",
+          "value": "vi"
+        },
+        {
+          "title": "Chinese (Simplified)",
+          "value": "zh"
+        },
+        {
+          "title": "Japanese",
+          "value": "ja"
+        },
+        {
+          "title": "Korean",
+          "value": "ko"
+        },
+        {
+          "title": "Thai",
+          "value": "th"
+        },
+        {
+          "title": "Indonesian",
+          "value": "id"
+        },
+        {
+          "title": "Hindi",
+          "value": "hi"
+        },
+        {
+          "title": "Russian",
+          "value": "ru"
+        },
+        {
+          "title": "Spanish",
+          "value": "es"
+        },
+        {
+          "title": "French",
+          "value": "fr"
+        },
+        {
+          "title": "German",
+          "value": "de"
+        },
+        {
+          "title": "Portuguese",
+          "value": "pt"
+        }
+      ]
     },
     {
       "name": "fastMode",
       "title": "Speed",
       "label": "Skip model thinking (faster)",
-      "description": "Sends reasoning_effort: none (retried without it if the provider rejects it).",
+      "description": "Answers come faster. Turn off if your model gives poor results.",
       "type": "checkbox",
       "default": true,
       "required": false
@@ -154,9 +186,17 @@
     {
       "name": "mwKey",
       "title": "Merriam-Webster Key",
-      "description": "Free Learner's Dictionary key from dictionaryapi.com for dictionary IPA. Optional: without it Wiktionary / AI is used.",
+      "description": "Optional. Free key from dictionaryapi.com for more accurate IPA.",
       "type": "password",
       "required": false
+    },
+    {
+      "name": "baseUrl",
+      "title": "Custom Base URL",
+      "description": "Only for Provider: Custom. Any OpenAI-compatible endpoint, e.g. Ollama.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "https://…/v1"
     }
   ],
   "dependencies": {

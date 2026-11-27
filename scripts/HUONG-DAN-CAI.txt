@@ -24,7 +24,7 @@ Lần đầu dùng
 ------------
 1. Mở Raycast (thường là ⌥ + Space hoặc ⌘ + Space), gõ "Buddy Home", Enter.
 2. Raycast hỏi API Key: dán key đã được gửi, bấm Continue.
-3. Muốn giao diện tiếng Anh: Buddy Home → Settings → Language.
+3. Ngôn ngữ dịch mặc định là tiếng Việt (đổi ở Buddy Home → Settings → Your Language).
 
 Gán phím tắt (nên làm)
 ----------------------
