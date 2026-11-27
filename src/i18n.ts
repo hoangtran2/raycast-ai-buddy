@@ -30,7 +30,7 @@ Or type / paste text in the search bar above and press **↵**.
 ### In the result
 - **↵** Copy translation · **⌘L** Listen to the English side
 - Word: **⌘1 ⌘2 ⌘3** listen to each example
-- **⌘⇧V** Paste in app · **⌘O** Open Cambridge · **⌘R** Translate again
+- **⌘O** Open Cambridge · **⌘R** Translate again
 - Sentence: **⌘B** Continue With… Draft Reply to the message, or Polish English on an English translation
 
 ### Model and prompt
@@ -45,7 +45,6 @@ Suggests a reply to a message, in the language of that message.
 
 ### In the result
 - **↵** Copy the reply (or apply the idea while typing one)
-- **⌘⇧V** Paste into the chat box
 - **⌘B** Continue With… Translate, to check the reply in ${lang}
 - **⌘R** Start over
 

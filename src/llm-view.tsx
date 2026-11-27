@@ -286,14 +286,10 @@ function EditableForm(request: LLMRequest) {
     />
   );
   // Rewrite: the draft is still selected in the chat box, so pasting replaces it.
-  const paste = (
-    <Action.Paste
-      title={isRewrite ? "Replace Draft" : "Paste in Active App"}
-      content={answer}
-      shortcut={{ modifiers: ["cmd", "shift"], key: "v" }}
-    />
+  const replace = (
+    <Action.Paste title="Replace Draft" content={answer} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />
   );
-  const [primary, secondary] = isRewrite ? [paste, copy] : [copy, paste];
+  const [primary, secondary] = isRewrite ? [replace, copy] : [copy, undefined];
 
   return (
     <Form
@@ -517,7 +513,6 @@ function ResultDetail(request: LLMRequest) {
           <ActionPanel.Section>
             {llm.error && settingsAction}
             {copyText && <Action.CopyToClipboard content={copyText} />}
-            {copyText && <Action.Paste content={copyText} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
           </ActionPanel.Section>
           <ActionPanel.Section>
             {english && (
