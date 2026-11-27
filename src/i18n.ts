@@ -1,6 +1,5 @@
 import type { Mode } from "./llm-view";
 import { yourLanguage } from "./language";
-import type { PromptId } from "./prompts";
 
 /** The app's own labels and guides (English); `lang` = Settings → Native Language. */
 const strings = (lang: string) => ({
@@ -31,7 +30,10 @@ Or type / paste text in the search bar above and press **↵**.
 ### In the result
 - **↵** Copy translation · **⌘L** Listen to the English side
 - Word: **⌘1 ⌘2 ⌘3** listen to each example
-- **⌘⇧V** Paste in app · **⌘O** Open Cambridge · **⌘R** Translate again`,
+- **⌘⇧V** Paste in app · **⌘O** Open Cambridge · **⌘R** Translate again
+
+### Model and prompt
+In Buddy Home, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
     reply: `## ↩️ Buddy Draft Reply
 Suggests a reply to a message, in the language of that message.
 
@@ -43,7 +45,10 @@ Suggests a reply to a message, in the language of that message.
 ### In the result
 - **↵** Copy the reply (or apply the idea while typing one)
 - **⌘⇧V** Paste into the chat box
-- **⌘R** Start over`,
+- **⌘R** Start over
+
+### Model and prompt
+In Buddy Home, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
     rewrite: `## ✏️ Buddy Polish English
 Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: the mistakes fixed and the grammar rules behind them.
 
@@ -56,30 +61,12 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 ### In the result
 - **↵** Replace draft (or apply the idea while typing one)
 - **⌘⇧C** Copy
-- **⌘R** Start over`,
+- **⌘R** Start over
+
+### Model and prompt
+In Buddy Home, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
   },
   modelsSubtitle: "A model for each command",
-  modelsGuide: `## 🧠 Models
-Choose the AI model for all commands, or a different one for each command. Also as **Buddy Models** in Raycast.
-
-1. Press **↵**, pick **All Commands** or a command
-2. The provider's models load: this also checks your **API key** ✓
-3. Search, then **↵** to use a model · **Use Default** to go back
-
-Not chosen = the provider's default model. Each provider remembers its own choices.`,
-  promptsSubtitle: "Customize each buddy's prompt",
-  promptsGuide: `## ✍️ Prompts
-Press **↵** to view and edit each buddy's prompt: role, tone, rules, examples…
-
-- **Translate** - sentences and paragraphs
-- **Dictionary Lookup** - the dictionary card for words / phrases of ≤ 3 words
-- **Draft Reply** - reply drafts
-- **Polish English** - English fixes + lessons
-- **Vocabulary** - the Vocabulary panel for sentences
-
-The output format is kept fixed by the code, so edits can't break the screens. The default can always be restored (**⌃X**).
-
-Saved in \`prompts.json\` in the Data Folder.`,
   settingsSubtitle: "Provider, API key, native language, hotkeys",
   settingsGuide: `## ⚙️ Settings
 Press **↵** to open AI Buddy's settings in Raycast:
@@ -99,16 +86,7 @@ Press **↵** to open AI Buddy's settings in Raycast:
 
 Suggested hotkeys: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E** Polish English`,
 
-  promptSubtitle: {
-    translate: "Sentences and paragraphs",
-    lookup: "Words / phrases of ≤ 3 words",
-    reply: "Reply drafts",
-    rewrite: "English fixes + lessons",
-    vocab: "Vocabulary panel for sentences",
-  } as Record<PromptId, string>,
-  edited: "Edited",
   instructions: "Instructions",
-  instructionsState: (edited: boolean): string => (edited ? "(edited)" : "(default)"),
   formNoteTitle: "Note",
   formNote:
     "Describe the role, tone, rules and examples. The answer format is handled for you. Save empty = use the default. ⌘↵ to save.",

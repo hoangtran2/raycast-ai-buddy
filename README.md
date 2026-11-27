@@ -25,7 +25,7 @@ Settings (Raycast → Extensions → AI Buddy):
 
 Buddy Translate also shows IPA for the English side (whole text if ≤3 words, otherwise up to 5 hard words; source: Wiktionary → AI) and can read it aloud with the macOS system voice from Read & Speak (⌘L, slow ⌘⇧L) or open Cambridge (⌘O).
 
-Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (saved to `prompts.json` in the extension's data folder). The output format the app needs is added by the code and stays fixed.
+Model and prompt per buddy: in Buddy Home, on a buddy, ⌘M chooses its model and ⌘E edits its prompt instructions (saved to `prompts.json` in the extension's data folder). The output format the app needs is added by the code and stays fixed.
 
 ## Share with family (one-click install)
 

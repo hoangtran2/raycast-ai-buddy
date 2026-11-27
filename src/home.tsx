@@ -4,6 +4,7 @@ import {
   Color,
   environment,
   Icon,
+  Keyboard,
   List,
   openExtensionPreferences,
   showToast,
@@ -14,9 +15,17 @@ import { getConfig, isInsecureEndpoint, modelFor } from "./llm";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
-import { PromptList } from "./prompts-view";
-import { KeyStatusSection, ModelsList } from "./models-view";
+import { PromptForm } from "./prompts-view";
+import { PROMPTS, PromptId } from "./prompts";
+import { KeyStatusSection, ModelPicker } from "./models-view";
 import { ui } from "./i18n";
+
+/** The prompts behind each buddy (Translate also writes the dictionary card and the Vocabulary panel). */
+const PROMPTS_OF: Record<Mode, PromptId[]> = {
+  translate: ["translate", "lookup", "vocab"],
+  reply: ["reply"],
+  rewrite: ["rewrite"],
+};
 
 const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = [
   { mode: "translate", title: "Buddy Translate", icon: "buddy-translate.png", hotkey: "⌃⌘T" },
@@ -81,6 +90,26 @@ export function BuddyHome() {
                     target={<LLMView mode={f.mode} text={typed} startedAt={Date.now()} />}
                   />
                 ) : null}
+                <Action.Push
+                  title="Choose Model"
+                  icon={Icon.Stars}
+                  shortcut={{ modifiers: ["cmd"], key: "m" }}
+                  target={<ModelPicker slot={f.mode} title={f.title} />}
+                />
+                {PROMPTS_OF[f.mode].length === 1 ? (
+                  <Action.Push
+                    title="Edit Prompt"
+                    icon={Icon.Pencil}
+                    shortcut={Keyboard.Shortcut.Common.Edit}
+                    target={<PromptForm id={PROMPTS_OF[f.mode][0]} />}
+                  />
+                ) : (
+                  <ActionPanel.Submenu title="Edit Prompt" icon={Icon.Pencil} shortcut={Keyboard.Shortcut.Common.Edit}>
+                    {PROMPTS_OF[f.mode].map((id) => (
+                      <Action.Push key={id} title={PROMPTS[id].title} target={<PromptForm id={id} />} />
+                    ))}
+                  </ActionPanel.Submenu>
+                )}
                 {settingsAction}
               </ActionPanel>
             }
@@ -88,30 +117,6 @@ export function BuddyHome() {
         ))}
       </List.Section>
       <List.Section title={t.settingsSection}>
-        <List.Item
-          title="Models"
-          subtitle={t.modelsSubtitle}
-          icon="buddy-models.png"
-          detail={<List.Item.Detail markdown={t.modelsGuide} />}
-          actions={
-            <ActionPanel>
-              <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
-              {settingsAction}
-            </ActionPanel>
-          }
-        />
-        <List.Item
-          title="Prompts"
-          subtitle={t.promptsSubtitle}
-          icon={{ source: Icon.Text, tintColor: Color.SecondaryText }}
-          detail={<List.Item.Detail markdown={t.promptsGuide} />}
-          actions={
-            <ActionPanel>
-              <Action.Push title="Edit Prompts" icon={Icon.Pencil} target={<PromptList />} />
-              {settingsAction}
-            </ActionPanel>
-          }
-        />
         <List.Item
           title="Settings"
           subtitle={t.settingsSubtitle}
