@@ -61,7 +61,7 @@
     {
       "name": "result",
       "title": "AI Buddy",
-      "description": "Guide, settings, prompts and quick run for all buddies",
+      "description": "Quick run for every buddy, guides, API key check, models and settings",
       "mode": "view",
       "icon": "buddy-home.png"
     }

@@ -85,6 +85,10 @@ export function KeyStatusSection({
             {!status?.ok && !checking && (
               <Action title="Open Settings" icon={Icon.Gear} onAction={openExtensionPreferences} />
             )}
+            {/* Still offered when the check fails: a server without a model list takes a typed model name. */}
+            {!status?.ok && withModels && (
+              <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
+            )}
             <Action
               title="Check Again"
               icon={Icon.ArrowClockwise}
@@ -120,11 +124,7 @@ export function ModelsList() {
         title={title}
         icon={icon}
         subtitle={modelFor(slot)}
-        accessories={[
-          slot === "default" || own
-            ? { tag: { value: "chosen", color: Color.Blue } }
-            : { text: "same as All Commands" },
-        ]}
+        accessories={[own ? { tag: { value: "chosen", color: Color.Blue } } : { text: "same as All Commands" }]}
         actions={
           <ActionPanel>
             <Action.Push

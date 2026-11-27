@@ -24,8 +24,6 @@ const api = {
   environment: {
     supportPath: support,
     assetsPath: support,
-    ownerOrAuthorName: "hoangtran2",
-    extensionName: "ai-buddy",
   },
 };
 // UI components / enums are only touched at import time: a harmless stub for each of them.

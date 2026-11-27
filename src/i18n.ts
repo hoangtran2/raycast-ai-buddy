@@ -66,14 +66,13 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 ### Model and prompt
 In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
   },
-  modelsSubtitle: "A model for each command",
   settingsSubtitle: "Provider, API key, native language, hotkeys",
   settingsGuide: `## ⚙️ Settings
 Press **↵** to open AI Buddy's settings in Raycast:
 
 - **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
 - **API Host** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
-- **API Key** - the chosen provider's key, stored by Raycast (Keychain). The **API Key** row at the top of Home checks it
+- **API Key** - the chosen provider's key, stored by Raycast (Keychain). The **Connection** row at the top of AI Buddy checks it
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Speed** - skip model thinking for faster answers
 - **Hotkey** - assign a hotkey to each command in the right column

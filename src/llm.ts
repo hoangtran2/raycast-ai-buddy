@@ -103,13 +103,14 @@ export class SetupError extends Error {
 }
 
 /** What stops AI Buddy from calling the model with the current Settings, if anything. */
-export function setupProblem(): SetupError | undefined {
-  const { provider, apiKey, baseUrl, model } = getConfig();
+export function setupProblem(model = getConfig().model): SetupError | undefined {
+  const { provider, apiKey, baseUrl } = getConfig();
   if (provider.id === "custom") {
-    if (!baseUrl || !model)
+    if (!baseUrl) return new SetupError("missing-model", "Fill in API Host in Settings (Provider: Custom).");
+    if (!model)
       return new SetupError(
         "missing-model",
-        "AI Buddy is not set up yet: open Settings and fill in API Host and Model (Provider: Custom).",
+        "No model chosen for your server: open AI Buddy → Connection → Choose Models, or ⌘M on a buddy.",
       );
     return undefined; // a local server such as Ollama needs no key
   }
@@ -185,8 +186,8 @@ function httpHint(status: number, provider: Provider): string | undefined {
       return `The API key is not allowed to use this model: check Settings.`;
     case 404:
       return provider.id === "custom"
-        ? "API Host or Model not found: check Settings."
-        : `Model not found at ${provider.name}: the Model field may be for another provider. Leave it empty to use the default.`;
+        ? "API Host or model not found: check API Host in Settings and the model in AI Buddy (Choose Models)."
+        : `Model not found at ${provider.name}: choose another in AI Buddy (⌘M on a buddy, or Connection → Choose Models), or Use Default.`;
     case 429:
       return "Rate limit or quota reached: try again in a moment.";
   }
@@ -253,7 +254,7 @@ export async function* streamChat(
   signal: AbortSignal,
 ): AsyncGenerator<string> {
   const { baseUrl, fastMode } = getConfig();
-  const problem = setupProblem();
+  const problem = setupProblem(model);
   if (problem) throw problem;
   const idle = new AbortController();
   let timer: NodeJS.Timeout | undefined;

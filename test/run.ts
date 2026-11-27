@@ -287,10 +287,8 @@ async function main() {
     check("404 throws", false);
   } catch (e: any) {
     check(
-      "404: hint says Model may be for another provider",
-      e.message.startsWith(
-        "Model not found at Claude: the Model field may be for another provider. Leave it empty to use the default.",
-      ),
+      "404: hint points to choosing another model in AI Buddy",
+      e.message.startsWith("Model not found at Claude: choose another in AI Buddy") && !/Model field/.test(e.message),
       e.message,
     );
   }
@@ -395,6 +393,29 @@ async function main() {
       String(e),
     );
   }
+  // Custom + a model chosen only for one buddy (⌘M), no All Commands model: that buddy still runs.
+  (globalThis as any).__prefs = { provider: "custom", baseUrl: `http://127.0.0.1:${port}/v1`, fastMode: false };
+  setModel("custom", "translate", "only-translate");
+  scenario = "normal";
+  try {
+    check(
+      "custom: per-buddy model is enough to run",
+      (await collect(undefined, modelFor("translate"))) === "Hello world",
+    );
+  } catch (e: any) {
+    check("custom: per-buddy model is enough to run", false, e.message);
+  }
+  try {
+    await collect(undefined, modelFor("reply"));
+    check("custom: buddy without any model → error", false);
+  } catch (e: any) {
+    check(
+      "custom: missing model points to Choose Models, not a Settings field",
+      /Choose Models/.test(e.message) && !/fill in .*Model/.test(e.message),
+      e.message,
+    );
+  }
+  setModel("custom", "translate", undefined);
 
   // ---------- models per command
   (globalThis as any).__prefs = { provider: "openai", apiKey: "k", fastMode: true };
@@ -493,7 +514,7 @@ async function main() {
       "openai/gpt-oss-20b,google/gemini-3.5-flash-lite,qwen/qwen3-32b",
   );
 
-  // ---------- key status (Buddy Home / Buddy Models check the key once per key)
+  // ---------- key status (AI Buddy checks the key once per key)
   (globalThis as any).__prefs = { provider: "openai", apiKey: "k1", fastMode: true };
   check("key status: unknown before a check", keyStatus() === undefined);
   scenario = "models-openai";
