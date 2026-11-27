@@ -254,7 +254,7 @@ function EditableForm(request: LLMRequest) {
           {answer && secondary}
           {llm.error && settingsAction}
           <Action
-            title="Start over"
+            title="Start Over"
             icon={Icon.ArrowClockwise}
             shortcut={Keyboard.Shortcut.Common.Refresh}
             onAction={startOver}
@@ -262,7 +262,7 @@ function EditableForm(request: LLMRequest) {
         </ActionPanel>
       }
     >
-      <Form.Description title={isRewrite ? "📝 Original" : "❓ Question"} text={request.text} />
+      <Form.Description title={isRewrite ? "📝 Original" : "💬 Message"} text={request.text} />
       {llm.error ? (
         <Form.Description title="⚠️ Error" text={llm.error} />
       ) : (

@@ -26,7 +26,7 @@ Or type / paste text in the search bar above and press **↵**.
 ### 🔤 Pronunciation (English side)
 - Word / short phrase: a dictionary card with part of speech (n, v…), IPA, meaning, usage and 3 examples
 - Sentence: **Vocabulary** in the side panel: part of speech, IPA and meaning
-- Listen (⌘L) with the macOS system voice
+- Listen (⌘L, slowly ⌘⇧L) with the macOS system voice
 
 ### In the result
 - **↵** Copy translation · **⌘L** Listen to the English side
@@ -71,15 +71,16 @@ Press **↵** to view and edit each buddy's prompt: role, tone, rules, examples�
 The output format is kept fixed by the code, so edits can't break the screens. The default can always be restored (**⌃X**).
 
 Saved in \`prompts.json\` in the Data Folder.`,
-  settingsSubtitle: "Provider, API key, model, your language, hotkeys",
+  settingsSubtitle: "Provider, API key, model, native language, hotkeys",
   settingsGuide: `## ⚙️ Settings
 Press **↵** to open AI Buddy's settings in Raycast:
 
-- **Provider** - Gemini (free key), OpenAI, Claude, Groq, OpenRouter, or Custom
+- **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
 - **Custom AI URL** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
 - **API Key** - the chosen provider's key, stored by Raycast (Keychain)
 - **Model** - empty = the provider's default model
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
+- **Speed** - skip model thinking for faster answers
 - **Hotkey** - assign a hotkey to each command in the right column
 - **Voice** - the macOS system voice (Accessibility → Read & Speak)
 

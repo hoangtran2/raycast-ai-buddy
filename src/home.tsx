@@ -32,7 +32,7 @@ export function BuddyHome() {
 
   const settingsAction = (
     <Action
-      title="Open Settings (Provider, API Key, Model, Hotkeys)"
+      title="Open Settings"
       icon={Icon.Gear}
       shortcut={{ modifiers: ["cmd", "shift"], key: "," }}
       onAction={openExtensionPreferences}
@@ -44,7 +44,7 @@ export function BuddyHome() {
       isShowingDetail
       filtering={false}
       onSearchTextChange={setText}
-      searchBarPlaceholder="Input text, then pick a buddy and press ↵"
+      searchBarPlaceholder="Type or paste text, then pick a buddy and press ↵"
       navigationTitle="AI Buddy"
     >
       <List.Section

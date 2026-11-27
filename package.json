@@ -2,7 +2,7 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "ai-buddy",
   "title": "AI Buddy",
-  "description": "Translate between English and your language, draft replies and polish English with Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible model",
+  "description": "Translate, draft replies and polish English with AI, in your native language",
   "icon": "buddy.png",
   "author": "hoangtran2",
   "platforms": [
@@ -21,7 +21,7 @@
       "arguments": [
         {
           "name": "text",
-          "placeholder": "Input text",
+          "placeholder": "Text to translate",
           "type": "text",
           "required": false
         }
@@ -36,7 +36,7 @@
       "arguments": [
         {
           "name": "text",
-          "placeholder": "Input question",
+          "placeholder": "Message to reply to",
           "type": "text",
           "required": false
         }
@@ -51,7 +51,7 @@
       "arguments": [
         {
           "name": "text",
-          "placeholder": "Input draft",
+          "placeholder": "English draft",
           "type": "text",
           "required": false
         }
@@ -61,7 +61,7 @@
     {
       "name": "result",
       "title": "Buddy Home",
-      "description": "Home: guide, settings and quick run for Translate / Draft Reply / Polish English",
+      "description": "Guide, settings, prompts and quick run for all buddies",
       "mode": "view",
       "icon": "buddy-home.png"
     }
