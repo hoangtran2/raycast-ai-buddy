@@ -10,10 +10,20 @@ Select a message in any app, press a hotkey, and AI Buddy walks the whole chat l
 
 - **Learn while you work.** Look up a word and get a dictionary card: IPA, meaning, usage and examples you can listen to. Translate a sentence and the hard words come with IPA and meaning on the side. Polish a draft and get short grammar lessons, explained in your native language.
 - **Replies in your words.** Type your idea in your own language (*"ok, but QA must finish first"*) and Buddy Draft Reply writes it in the language of the message, then revises with each new idea.
-- **Fix it right in the chat box.** Turn on **Quick Replace** and Buddy Polish English swaps your selected draft for the polished one in place. ⌘Z undoes it.
+- **Fix it right in the chat box.** Turn on **Quick Replace** and Buddy Polish English swaps your selected draft for the polished one in place. ⌘Z undoes it. Leave it off when you want to see the lessons.
 - **One flow, no reselecting.** **Continue with…** (⌘B) hands a result to the next buddy: translate a message, then draft the reply; translate your sentence into English, then polish it.
 
 All from any app with a selection and a hotkey. Bring your own AI: Google Gemini, OpenAI, Claude, Groq, OpenRouter or a local model, with a different model per buddy and prompts you can edit.
+
+## Learn as you go
+
+Every polished draft comes with the mistakes it fixed and the rule behind each one, in your language:
+
+![Buddy Polish English: the polished draft and its grammar lessons](media/polish-lessons.png)
+
+Every word you look up gets a dictionary card with IPA, usage, common phrases and examples to listen to:
+
+![Buddy Translate: dictionary card with IPA, usage and examples](media/dictionary-card.png)
 
 ## Commands
 
