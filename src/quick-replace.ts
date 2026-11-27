@@ -19,6 +19,10 @@ export async function readPolished(chunks: AsyncIterable<string>, draft: string)
   return splitLessons(cleanOutput(full, draft)).main;
 }
 
+/** The draft needed no fix: same text apart from spacing. */
+export const unchanged = (draft: string, polished: string) =>
+  draft.replace(/\s+/g, " ").trim() === polished.replace(/\s+/g, " ").trim();
+
 /**
  * Polishes the selected draft and pastes the result over it (the draft is still selected in the
  * source app). Returns false when it could not, so the caller opens the usual view instead,
@@ -34,9 +38,14 @@ export async function quickReplace(selected: string): Promise<boolean> {
     const polished = await readPolished(stream, text);
     controller.abort(); // the lessons are not needed
     if (!polished) return false;
-    await Clipboard.paste(polished);
     await toast.hide();
-    await showHUD("Draft polished");
+    // Nothing to fix: leave the chat box (and its undo history) as it is.
+    if (unchanged(text, polished)) {
+      await showHUD("👍 Already good");
+      return true;
+    }
+    await Clipboard.paste(polished);
+    await showHUD("✨ Polished");
     return true;
   } catch {
     await toast.hide();

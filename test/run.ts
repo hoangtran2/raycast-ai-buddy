@@ -25,7 +25,7 @@ import { continueTargets, isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
 import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
-import { quickReplaceOn, readPolished } from "../src/quick-replace";
+import { quickReplaceOn, readPolished, unchanged } from "../src/quick-replace";
 
 let pass = 0,
   fail = 0;
@@ -582,6 +582,9 @@ async function main() {
   globalThis.__prefs = { quickReplace: true };
   check("quick replace: on when ticked in Settings", quickReplaceOn() === true);
   globalThis.__prefs = {};
+
+  check("quick replace: same text up to spacing counts as unchanged", unchanged("Have you  checked the file?\n", "Have you checked the file?"));
+  check("quick replace: a real fix is a change", !unchanged("have you check the file", "Have you checked the file?"));
 
   // ---------- Quick Replace: keep only the polished draft, stop at the lessons
   async function* chunks(parts: string[], seen: string[]) {
