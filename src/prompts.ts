@@ -17,7 +17,7 @@ export const LESSONS_MARKER = "---LESSONS---";
 type PromptDef = {
   title: string;
   icon: string;
-  /** Default instructions for the user's language (Settings → Your Language). */
+  /** Default instructions for the user's language (Settings → Native Language). */
   default: (lang: Language) => string;
   /** Fixed part appended after the instructions. `target` = "English" or the user's language (translate/lookup). */
   contract: (target: string, lang: Language) => string;
@@ -175,7 +175,7 @@ export function saveInstructions(id: PromptId, text: string) {
   writeFileSync(file(), JSON.stringify(custom, null, 2));
 }
 
-/** Default instructions in the user's language (Settings → Your Language). */
+/** Default instructions in the user's language (Settings → Native Language). */
 export const defaultInstructions = (id: PromptId) => PROMPTS[id].default(yourLanguage());
 
 export const getInstructions = (id: PromptId) => loadCustomPrompts()[id] ?? defaultInstructions(id);

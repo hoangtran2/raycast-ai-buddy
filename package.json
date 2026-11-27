@@ -193,8 +193,8 @@
     },
     {
       "name": "mwKey",
-      "title": "Merriam-Webster Key",
-      "description": "Optional. Free key from dictionaryapi.com for more accurate IPA.",
+      "title": "Pronunciation Key (Optional)",
+      "description": "Not needed to use AI Buddy. Adds dictionary-accurate pronunciation (IPA) for English words from Merriam-Webster. Without it, IPA comes from Wiktionary or the AI. Free key: dictionaryapi.com (Learner's Dictionary).",
       "type": "password",
       "required": false
     }

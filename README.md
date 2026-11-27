@@ -21,7 +21,7 @@ Settings (Raycast → Extensions → AI Buddy):
 - **Model**: empty = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
 - **Native Language**: Translate goes English ⇄ it; word meanings and grammar lessons use it (default Vietnamese).
 - **Custom AI URL**: Provider Custom only, your own proxy or a local LLM: any OpenAI-compatible endpoint (Ollama `http://localhost:11434/v1` needs no key). Empty = the installer's shared setup.
-- **Speed** (skip model thinking), **Merriam-Webster Key** (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
+- **Speed** (skip model thinking), **Pronunciation Key** (optional: Merriam-Webster key from dictionaryapi.com for dictionary-accurate IPA; without it IPA comes from Wiktionary or the AI).
 
 Buddy Translate also shows IPA for the English side (whole text if ≤3 words, otherwise up to 5 hard words; source: Merriam-Webster → Wiktionary → AI) and can read it aloud with the macOS system voice from Read & Speak (⌘L, slow ⌘⇧L) or open Cambridge (⌘O).
 
