@@ -9,5 +9,7 @@ DEST=${1:-../ai-buddy-store}
 [ ! -e "$DEST" ] || { echo "$DEST already exists: remove it or pass another folder."; exit 1; }
 mkdir -p "$DEST"
 git archive HEAD | tar -x -C "$DEST" --exclude scripts
-grep -rIl "cliproxy\|buddy.config.json" "$DEST" --exclude-dir=node_modules | grep -v "src/llm.ts" && { echo "Unexpected private reference found above."; exit 1; } || true
+# Safety net: the shared endpoint config and the old proxy host must never reach the Store.
+[ ! -e "$DEST/assets/buddy.config.json" ] || { echo "assets/buddy.config.json is in the copy"; exit 1; }
+if grep -rIl "cliproxy" "$DEST"; then echo "Private host found in the files above."; exit 1; fi
 echo "✓ Store copy in $DEST"
