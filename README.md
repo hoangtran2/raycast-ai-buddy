@@ -4,7 +4,7 @@ Read, reply and write English at work, and learn as you go, in your own language
 
 Select a message in any app, press a hotkey, and AI Buddy walks the whole chat loop with you: **understand** it, **reply** to it, **polish** your English, **send**. Every step teaches you something along the way.
 
-![Quick Replace fixes a draft in place; Translate, then Continue with → Draft Reply from your own idea](media/demo.gif)
+![AI Buddy in action: Quick Replace, Polish with lessons, Translate with vocabulary, Draft Reply from your idea, dictionary card, AI Setup](media/demo.gif)
 
 ## What makes it different
 
