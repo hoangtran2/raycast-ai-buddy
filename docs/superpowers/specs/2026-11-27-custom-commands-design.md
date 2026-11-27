@@ -1,5 +1,9 @@
 # Custom commands: design
 
+> **Status 2026-11-27: removed before the Store release** at Hoang's request (may come back later). The
+> implementation is in git history: commits "feat: custom command storage and prompt" and
+> "feat: Buddy Commands (user-made prompt commands)". The models-per-command part (addendum) stays.
+
 Date: 2026-11-27 · Approved by Hoang (approach A)
 
 ## Intent

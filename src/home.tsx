@@ -15,7 +15,6 @@ import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 import { PromptList } from "./prompts-view";
-import { CommandList } from "./commands";
 import { KeyStatusSection, ModelsList } from "./models-view";
 import { ui } from "./i18n";
 
@@ -97,18 +96,6 @@ export function BuddyHome() {
           actions={
             <ActionPanel>
               <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
-              {settingsAction}
-            </ActionPanel>
-          }
-        />
-        <List.Item
-          title="Custom Commands"
-          subtitle={t.commandsSubtitle}
-          icon="buddy-custom-commands.png"
-          detail={<List.Item.Detail markdown={t.commandsGuide} />}
-          actions={
-            <ActionPanel>
-              <Action.Push title="Open Custom Commands" icon={Icon.List} target={<CommandList />} />
               {settingsAction}
             </ActionPanel>
           }

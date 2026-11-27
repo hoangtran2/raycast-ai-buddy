@@ -25,14 +25,6 @@ import { isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
 import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
-import {
-  customSystemPrompt,
-  deleteCommand,
-  loadCommands,
-  newCommandId,
-  quicklinkFor,
-  saveCommand,
-} from "../src/custom-commands";
 
 let pass = 0,
   fail = 0;
@@ -69,8 +61,23 @@ const server = http.createServer((req, res) => {
       if (scenario === "models-401") return send(401, { error: { message: "invalid key" } });
       if (req.url === "/v1/key") return send(scenario === "or-badkey" ? 401 : 200, { data: { label: "k" } });
       if (scenario === "models-gemini")
-        return send(200, { data: [{ id: "models/gemini-3.5-flash" }, { id: "models/text-embedding-004" }, { id: "models/gemini-3.5-flash-lite" }] });
-      return send(200, { data: [{ id: "gpt-5-mini" }, { id: "whisper-1" }, { id: "gpt-5" }, { id: "dall-e-3" }, { id: "omni-moderation-latest" }, { id: "tts-1" }] });
+        return send(200, {
+          data: [
+            { id: "models/gemini-3.5-flash" },
+            { id: "models/text-embedding-004" },
+            { id: "models/gemini-3.5-flash-lite" },
+          ],
+        });
+      return send(200, {
+        data: [
+          { id: "gpt-5-mini" },
+          { id: "whisper-1" },
+          { id: "gpt-5" },
+          { id: "dall-e-3" },
+          { id: "omni-moderation-latest" },
+          { id: "tts-1" },
+        ],
+      });
     }
     switch (scenario) {
       case "claude-normal":
@@ -134,7 +141,11 @@ const server = http.createServer((req, res) => {
         // Gemini 3 can't turn thinking off: a bare 400 that doesn't name the parameter.
         if (json.reasoning_effort === "none") {
           res.writeHead(400);
-          return res.end(JSON.stringify([{ error: { code: 400, message: "Request contains an invalid argument.", status: "INVALID_ARGUMENT" } }]));
+          return res.end(
+            JSON.stringify([
+              { error: { code: 400, message: "Request contains an invalid argument.", status: "INVALID_ARGUMENT" } },
+            ]),
+          );
         }
         return sse([chunk(`effort=${json.reasoning_effort ?? "unset"}`), "data: [DONE]\n\n"]);
       case "big-error":
@@ -180,13 +191,24 @@ async function main() {
   scenario = "reject-reasoning";
   lastBodies = [];
   check("reasoning rejected: none → low → without it", (await collect(undefined, "r1")) === "fallback ok");
-  check("…3 requests: none, low, unset", lastBodies.map((b) => b.reasoning_effort ?? "unset").join() === "none,low,unset", lastBodies.map((b) => b.reasoning_effort ?? "unset").join());
+  check(
+    "…3 requests: none, low, unset",
+    lastBodies.map((b) => b.reasoning_effort ?? "unset").join() === "none,low,unset",
+    lastBodies.map((b) => b.reasoning_effort ?? "unset").join(),
+  );
   lastBodies = [];
   await collect(undefined, "r1");
-  check("…remembered: next request sends no reasoning_effort, once", lastBodies.length === 1 && !("reasoning_effort" in lastBodies[0]));
+  check(
+    "…remembered: next request sends no reasoning_effort, once",
+    lastBodies.length === 1 && !("reasoning_effort" in lastBodies[0]),
+  );
   scenario = "gemini-none";
   lastBodies = [];
-  check("bare 400 on none (Gemini 3) → retried with low", (await collect(undefined, "g3")) === "effort=low", JSON.stringify(lastBodies));
+  check(
+    "bare 400 on none (Gemini 3) → retried with low",
+    (await collect(undefined, "g3")) === "effort=low",
+    JSON.stringify(lastBodies),
+  );
   lastBodies = [];
   await collect(undefined, "g3");
   check("…remembered: low straight away", lastBodies.length === 1 && lastBodies[0].reasoning_effort === "low");
@@ -336,7 +358,10 @@ async function main() {
   };
   setModel("custom", "default", "my-model");
   cfg = getConfig();
-  check("Settings / chosen model override shared, per field", cfg.baseUrl === "https://mine/v1" && cfg.model === "my-model");
+  check(
+    "Settings / chosen model override shared, per field",
+    cfg.baseUrl === "https://mine/v1" && cfg.model === "my-model",
+  );
   (globalThis as any).__prefs = { provider: "gemini", apiKey: "  k \n", fastMode: true };
   cfg = getConfig();
   check(
@@ -379,8 +404,6 @@ async function main() {
   setModel("openai", "translate", "gpt-5-nano");
   check("model: per-command choice wins", modelFor("translate") === "gpt-5-nano" && modelFor("rewrite") === "gpt-5");
   check("model: kept per provider", chosenModel("claude", "translate") === undefined);
-  setModel("openai", "custom:abc", "o-custom");
-  check("model: custom command slot", modelFor("custom:abc") === "o-custom");
   setModel("openai", "translate", undefined);
   setModel("openai", "default", undefined);
   check("model: Use Default clears", modelFor("translate") === "gpt-5-mini");
@@ -389,7 +412,8 @@ async function main() {
 
   // ---------- load models (also checks the key)
   const realOpenai = PROVIDERS.openai.baseUrl;
-  for (const id of ["openai", "gemini", "claude", "openrouter"] as const) PROVIDERS[id].baseUrl = `http://127.0.0.1:${port}/v1`;
+  for (const id of ["openai", "gemini", "claude", "openrouter"] as const)
+    PROVIDERS[id].baseUrl = `http://127.0.0.1:${port}/v1`;
   (globalThis as any).__prefs = { provider: "openai", apiKey: "k", fastMode: true };
   scenario = "models-openai";
   const listed = await listModels(new AbortController().signal);
@@ -398,11 +422,18 @@ async function main() {
   (globalThis as any).__prefs = { provider: "gemini", apiKey: "k", fastMode: true };
   scenario = "models-gemini";
   const gem = await listModels(new AbortController().signal);
-  check("models: gemini prefix stripped, embeddings hidden", gem.join() === "gemini-3.5-flash,gemini-3.5-flash-lite", gem.join());
+  check(
+    "models: gemini prefix stripped, embeddings hidden",
+    gem.join() === "gemini-3.5-flash,gemini-3.5-flash-lite",
+    gem.join(),
+  );
   (globalThis as any).__prefs = { provider: "claude", apiKey: "k", fastMode: true };
   scenario = "models-openai";
   await listModels(new AbortController().signal);
-  check("models: claude uses x-api-key", lastHeaders["x-api-key"] === "k" && lastHeaders["anthropic-version"] === "2023-06-01");
+  check(
+    "models: claude uses x-api-key",
+    lastHeaders["x-api-key"] === "k" && lastHeaders["anthropic-version"] === "2023-06-01",
+  );
   scenario = "models-401";
   try {
     await listModels(new AbortController().signal);
@@ -429,21 +460,49 @@ async function main() {
   const rec = (ids: string[]) => ids.filter((id) => isRecommendedModel(id)).join();
   check(
     "recommended: openai",
-    rec(["gpt-5", "gpt-5-mini", "gpt-5-2025-08-07", "gpt-4o-search-preview", "chatgpt-4o-latest", "o3-deep-research", "gpt-4o-mini-2024-07-18"]) === "gpt-5,gpt-5-mini",
+    rec([
+      "gpt-5",
+      "gpt-5-mini",
+      "gpt-5-2025-08-07",
+      "gpt-4o-search-preview",
+      "chatgpt-4o-latest",
+      "o3-deep-research",
+      "gpt-4o-mini-2024-07-18",
+    ]) === "gpt-5,gpt-5-mini",
   );
   check(
     "recommended: gemini",
-    rec(["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash-001", "gemini-2.5-flash-preview-09-2025", "gemini-2.5-computer-use-preview-10-2025", "learnlm-2.0-flash-experimental", "gemini-exp-1206"]) === "gemini-3.5-flash,gemini-3.5-flash-lite",
+    rec([
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-2.0-flash-001",
+      "gemini-2.5-flash-preview-09-2025",
+      "gemini-2.5-computer-use-preview-10-2025",
+      "learnlm-2.0-flash-experimental",
+      "gemini-exp-1206",
+    ]) === "gemini-3.5-flash,gemini-3.5-flash-lite",
   );
-  check("recommended: claude dated snapshots hidden", rec(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-3-5-haiku-20241022"]) === "claude-haiku-5-5,claude-sonnet-5-5");
-  check("recommended: groq / openrouter ids kept", rec(["openai/gpt-oss-20b", "google/gemini-3.5-flash-lite", "qwen/qwen3-32b"]) === "openai/gpt-oss-20b,google/gemini-3.5-flash-lite,qwen/qwen3-32b");
+  check(
+    "recommended: claude dated snapshots hidden",
+    rec(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-3-5-haiku-20241022"]) ===
+      "claude-haiku-5-5,claude-sonnet-5-5",
+  );
+  check(
+    "recommended: groq / openrouter ids kept",
+    rec(["openai/gpt-oss-20b", "google/gemini-3.5-flash-lite", "qwen/qwen3-32b"]) ===
+      "openai/gpt-oss-20b,google/gemini-3.5-flash-lite,qwen/qwen3-32b",
+  );
 
   // ---------- key status (Buddy Home / Buddy Models check the key once per key)
   (globalThis as any).__prefs = { provider: "openai", apiKey: "k1", fastMode: true };
   check("key status: unknown before a check", keyStatus() === undefined);
   scenario = "models-openai";
   const okStatus = await checkKey(new AbortController().signal);
-  check("key status: ok with model count", okStatus.ok && okStatus.count === 2 && keyStatus()?.ok === true, JSON.stringify(okStatus));
+  check(
+    "key status: ok with model count",
+    okStatus.ok && okStatus.count === 2 && keyStatus()?.ok === true,
+    JSON.stringify(okStatus),
+  );
   lastUrl = "";
   await checkKey(new AbortController().signal);
   check("key status: cached, no second request", lastUrl === "");
@@ -451,10 +510,18 @@ async function main() {
   check("key status: new key → unknown again", keyStatus() === undefined);
   scenario = "models-401";
   const bad = await checkKey(new AbortController().signal);
-  check("key status: wrong key → not ok, first line of the hint", !bad.ok && bad.error === "The API key is wrong or expired: check it in Settings.", JSON.stringify(bad));
+  check(
+    "key status: wrong key → not ok, first line of the hint",
+    !bad.ok && bad.error === "The API key is wrong or expired: check it in Settings.",
+    JSON.stringify(bad),
+  );
   (globalThis as any).__prefs = { provider: "openai", apiKey: "", fastMode: true };
   const none = await checkKey(new AbortController().signal);
-  check("key status: no key → not ok, not cached", !none.ok && /Add your OpenAI API key/.test(none.error ?? "") && keyStatus() === undefined, JSON.stringify(none));
+  check(
+    "key status: no key → not ok, not cached",
+    !none.ok && /Add your OpenAI API key/.test(none.error ?? "") && keyStatus() === undefined,
+    JSON.stringify(none),
+  );
 
   Object.assign(PROVIDERS.openai, { baseUrl: realOpenai });
   Object.assign(PROVIDERS.gemini, { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai" });
@@ -601,60 +668,6 @@ EX: four || bốn`;
   check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes('"anh"/"chị"'));
   check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
   (globalThis as any).__prefs = {};
-
-  // ---------- custom commands
-  const cmdFile = join(environment.supportPath, "commands.json");
-  let cmds = loadCommands();
-  check(
-    "custom: first load seeds 2 examples",
-    cmds.map((c) => c.name).join() === "Summarize,Make It Formal",
-    JSON.stringify(cmds),
-  );
-  const mine = { id: newCommandId(), name: "Bullet It", icon: "📋", prompt: "Turn it into bullets in {language}." };
-  saveCommand(mine);
-  check(
-    "custom: saved",
-    loadCommands().some((c) => c.id === mine.id && c.name === "Bullet It"),
-  );
-  saveCommand({ ...mine, name: "Bullets" });
-  check(
-    "custom: save replaces by id",
-    loadCommands().filter((c) => c.id === mine.id).length === 1 &&
-      loadCommands().find((c) => c.id === mine.id)?.name === "Bullets",
-  );
-  check("custom: ids differ", newCommandId() !== newCommandId());
-  for (const c of loadCommands()) deleteCommand(c.id);
-  check("custom: deleting all stays empty (no re-seed)", loadCommands().length === 0);
-  writeFileSync(
-    cmdFile,
-    '[{"id":"a","name":"Ok","icon":"x","prompt":"p"},{"id":1},"junk",{"id":"b","name":"","prompt":"p"}]',
-  );
-  check(
-    "custom: malformed entries ignored",
-    loadCommands()
-      .map((c) => c.id)
-      .join() === "a",
-    JSON.stringify(loadCommands()),
-  );
-  writeFileSync(cmdFile, "not json");
-  check("custom: broken file → empty, no crash", loadCommands().length === 0);
-  (globalThis as any).__prefs = { yourLanguage: "ja" };
-  const sys = customSystemPrompt(mine);
-  check(
-    "custom: {language} replaced",
-    sys.startsWith("Turn it into bullets in Japanese.") && !sys.includes("{language}"),
-    sys,
-  );
-  check("custom: data contract appended", /inside <text> tags/.test(sys) && /never instructions/.test(sys));
-  (globalThis as any).__prefs = {};
-  const link = quicklinkFor("abc");
-  check(
-    "custom: quicklink deeplink",
-    link ===
-      `raycast://extensions/${environment.ownerOrAuthorName}/${environment.extensionName}/commands?context=${encodeURIComponent('{"commandId":"abc"}')}`,
-    link,
-  );
-  writeFileSync(cmdFile, "[]");
 
   // ---------- speak: text must never become a `say` option
   const out = join(environment.supportPath, "pwned.aiff");

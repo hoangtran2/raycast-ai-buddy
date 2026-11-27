@@ -2,8 +2,8 @@ import { environment } from "@raycast/api";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** Which command a model is chosen for: "default" = All Commands; custom commands are "custom:<id>". */
-export type ModelSlot = "default" | "translate" | "reply" | "rewrite" | `custom:${string}`;
+/** Which command a model is chosen for: "default" = All Commands. */
+export type ModelSlot = "default" | "translate" | "reply" | "rewrite";
 
 type Store = Record<string, Partial<Record<string, string>>>;
 

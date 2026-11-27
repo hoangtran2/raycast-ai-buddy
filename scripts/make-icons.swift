@@ -18,7 +18,6 @@ let specs = [
   Spec(file: "buddy-translate.png", symbol: "character.bubble.fill", badge: nil), // A/文 → translate
   Spec(file: "buddy-draft-reply.png", symbol: "ellipsis.bubble.fill", badge: nil), // … → drafting a reply
   Spec(file: "buddy-polish.png", symbol: "checkmark.bubble.fill", badge: nil), // ✓ → polished English
-  Spec(file: "buddy-custom-commands.png", symbol: "plus.bubble.fill", badge: nil), // + → your own commands
   Spec(file: "buddy-models.png", symbol: "bubble.left.fill", badge: "cpu"), // chip → AI models
 ]
 

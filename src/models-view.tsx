@@ -11,7 +11,6 @@ import {
   useNavigation,
 } from "@raycast/api";
 import { useEffect, useState } from "react";
-import { loadCommands } from "./custom-commands";
 import { getConfig, isRecommendedModel, listModels, modelFor } from "./llm";
 import { chosenModel, ModelSlot, setModel } from "./model-store";
 import { checkKey, keyStatus, KeyStatus } from "./key-status";
@@ -143,10 +142,7 @@ export function ModelsList() {
     <List navigationTitle={`Models · ${provider.name}`}>
       <KeyStatusSection />
       <List.Section title="All Commands">{row("default", "All Commands", "buddy.png")}</List.Section>
-      <List.Section title="Built-in">{BUILT_IN.map((b) => row(b.slot, b.title, b.icon))}</List.Section>
-      <List.Section title="Custom Commands">
-        {loadCommands().map((c) => row(`custom:${c.id}`, `${c.icon} ${c.name}`, "buddy-custom-commands.png"))}
-      </List.Section>
+      <List.Section title="Commands">{BUILT_IN.map((b) => row(b.slot, b.title, b.icon))}</List.Section>
     </List>
   );
 }
