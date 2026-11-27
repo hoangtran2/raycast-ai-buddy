@@ -21,6 +21,7 @@ import { clearPronunciationCache } from "./pronounce";
 import { PromptForm } from "./prompts-view";
 import { PROMPTS, PromptId } from "./prompts";
 import { KeyStatusSection, ModelPicker } from "./models-view";
+import { AISetup } from "./setup-view";
 import { texts } from "./texts";
 
 /** The prompts behind each buddy (Translate also writes the dictionary card and the Vocabulary panel). */
@@ -62,7 +63,7 @@ export function BuddyHome() {
       onSearchTextChange={setText}
       searchBarPlaceholder="Type or paste text, then pick a buddy and press ↵"
     >
-      {!typed && <KeyStatusSection withModels withDetail onModelsChanged={refresh} />}
+      {!typed && <KeyStatusSection onChanged={refresh} />}
       <List.Section
         title={typed ? t.runWith(`${typed.slice(0, 40)}${typed.length > 40 ? "…" : ""}`) : t.featuresSection}
       >
@@ -157,6 +158,7 @@ export function BuddyHome() {
           actions={
             <ActionPanel>
               {settingsAction}
+              <Action.Push title="AI Setup" icon={Icon.Plug} target={<AISetup onSaved={refresh} />} />
               <Action.ShowInFinder title="Show Data Folder" path={environment.supportPath} />
               <Action
                 title="Clear Dictionary Cache"

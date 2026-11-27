@@ -18,9 +18,16 @@ class Cache {
     this.m.clear();
   }
 }
+const store = new Map();
+const LocalStorage = {
+  getItem: async (k) => store.get(k),
+  setItem: async (k, v) => void store.set(k, String(v)),
+  removeItem: async (k) => void store.delete(k),
+};
 const api = {
   getPreferenceValues: () => globalThis.__prefs,
   Cache,
+  LocalStorage,
   environment: {
     supportPath: support,
     assetsPath: support,

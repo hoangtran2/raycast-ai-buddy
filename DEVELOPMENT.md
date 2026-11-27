@@ -26,6 +26,12 @@ leaves out `test/`, `scripts/`, `.github/`, `LICENSE` and this file, removes the
 test-only `esbuild` dependency, and regenerates the lockfile. Raycast's review asks for exactly this:
 no tests, dev docs or per-extension license inside the extension folder.
 
+## Provider logos
+
+`assets/provider-*.png` come from [LobeHub Icons](https://github.com/lobehub/lobe-icons)
+(`@lobehub/icons-static-png` 2.12.0, MIT), resized to 256 px; `@dark` files are the dark-theme variants
+Raycast picks automatically. The logos remain trademarks of their owners and only identify the provider.
+
 ## Releasing
 
 1. Update `CHANGELOG.md`: one new entry on top, `## [Short Description] - {PR_MERGE_DATE}`.

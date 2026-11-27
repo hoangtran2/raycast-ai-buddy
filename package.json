@@ -114,55 +114,6 @@
   ],
   "preferences": [
     {
-      "name": "provider",
-      "title": "Provider",
-      "description": "The AI service to use.",
-      "type": "dropdown",
-      "required": false,
-      "default": "gemini",
-      "data": [
-        {
-          "title": "Google Gemini",
-          "value": "gemini"
-        },
-        {
-          "title": "OpenAI",
-          "value": "openai"
-        },
-        {
-          "title": "Claude (Anthropic)",
-          "value": "claude"
-        },
-        {
-          "title": "Groq",
-          "value": "groq"
-        },
-        {
-          "title": "OpenRouter",
-          "value": "openrouter"
-        },
-        {
-          "title": "Custom (own proxy / local LLM)",
-          "value": "custom"
-        }
-      ]
-    },
-    {
-      "name": "baseUrl",
-      "title": "API Host (Optional)",
-      "description": "Only for Provider: Custom. The address of your own proxy or local LLM (Ollama, LM Studio), any OpenAI-compatible API. Leave empty for the other providers.",
-      "type": "textfield",
-      "required": false,
-      "placeholder": "http://localhost:11434/v1"
-    },
-    {
-      "name": "apiKey",
-      "title": "API Key",
-      "type": "password",
-      "required": false,
-      "description": "Key for the selected provider. AI Buddy checks it and lets you pick models."
-    },
-    {
       "name": "yourLanguage",
       "title": "Native Language",
       "description": "Pick yours: Buddy Translate translates between English and it. Word meanings and grammar lessons use it too.",

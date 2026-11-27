@@ -26,10 +26,13 @@ Assign hotkeys in Raycast Settings → Extensions → AI Buddy (suggested: ⌃�
 
 ## Setup
 
-1. Open the extension's Settings and pick a **Provider**: Google Gemini, OpenAI, Claude (Anthropic), Groq, OpenRouter, or **Custom** for any OpenAI-compatible server (your own proxy, Ollama, LM Studio).
-2. Paste the provider's **API Key**. For Custom, also fill in **API Host** (for example `http://localhost:11434/v1`; a local server may need no key).
-3. Choose your **Native Language** (12 languages). Translate goes between English and it; meanings and lessons are written in it.
-4. Open **AI Buddy**: the Connection row checks the key. Each provider starts on a fast, low-cost model; to change it, press ↵ on the Connection row (all commands) or ⌘M on a buddy (that buddy only).
+1. Open **AI Buddy** (any buddy opens it the first time). **AI Setup** asks for:
+   - **Provider**: Google Gemini, OpenAI, Claude, Groq, OpenRouter, or **Custom** for any OpenAI-compatible server (your own proxy, Ollama, LM Studio). Custom also asks for its **API Host**, for example `http://localhost:11434/v1`.
+   - **API Key**: checked while you type; the status line says right away whether it works. A local server may need no key.
+   - **Model**: picked from the provider's list, a fast, low-cost one by default.
+2. In Raycast Settings → Extensions → AI Buddy, choose your **Native Language** (12 languages). Translate goes between English and it; meanings and lessons are written in it.
+
+To change the AI later, press ↵ on the **Connection** row at the top of AI Buddy. Each provider keeps its own key, so switching back needs no retyping.
 
 **Speed** (on by default) asks the model to skip its thinking step, which makes answers faster. Turn it off if your model gives poor results.
 
@@ -44,4 +47,4 @@ In **AI Buddy**, on a buddy:
 
 ## Privacy
 
-Text is sent only to the provider you choose, with your own key. Word pronunciations come from Wiktionary via [dictionaryapi.dev](https://dictionaryapi.dev) (only the word is sent), otherwise from your provider. Settings, chosen models and edited prompts stay on your Mac.
+Text is sent only to the provider you choose, with your own key. Word pronunciations come from Wiktionary via [dictionaryapi.dev](https://dictionaryapi.dev) (only the word is sent), otherwise from your provider. Your API keys, settings, chosen models and edited prompts stay on your Mac (keys in Raycast's encrypted local storage).

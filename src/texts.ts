@@ -71,13 +71,12 @@ Turn it on in Settings: expand **AI Buddy**, select **Buddy Polish English**, ti
 ### Model and prompt
 In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
   },
-  settingsSubtitle: "Provider, API key, native language, hotkeys",
+  settingsSubtitle: "Native language, speed, hotkeys",
   settingsGuide: `## ⚙️ Settings
-Press **↵** to open AI Buddy's settings in Raycast:
+**The AI** (provider, API key, model): the **Connection** row at the top → **AI Setup**. It checks the key while you type.
 
-- **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
-- **API Host** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
-- **API Key** - the chosen provider's key, stored securely by Raycast. The **Connection** row at the top of AI Buddy checks it
+Press **↵** here for AI Buddy's settings in Raycast:
+
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Speed** - skip model thinking for faster answers
 - **Reply Language** - under Buddy Draft Reply: match their language, or always English

@@ -1,20 +1,10 @@
-import {
-  Action,
-  ActionPanel,
-  Color,
-  Icon,
-  Keyboard,
-  List,
-  openExtensionPreferences,
-  showToast,
-  Toast,
-  useNavigation,
-} from "@raycast/api";
+import { Action, ActionPanel, Color, Icon, Keyboard, List, showToast, Toast, useNavigation } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import { useEffect, useState } from "react";
 import { getConfig, isRecommendedModel, listModels, modelFor } from "./llm";
 import { chosenModel, ModelSlot, setModel } from "./model-store";
 import { checkKey, keyStatus, KeyStatus } from "./key-status";
+import { AISetup } from "./setup-view";
 
 const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
   { slot: "translate", title: "Buddy Translate", icon: "buddy-translate.png" },
@@ -23,18 +13,10 @@ const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
 ];
 
 /**
- * Connection row at the top of AI Buddy: checks the key once per key (by loading
- * the model list) and shows whether it works. `withModels` adds a Choose Models action (Home).
+ * Connection row at the top of AI Buddy: the provider (with its logo) and whether it answers. Checked
+ * once per key (by loading the model list); ↵ opens AI Setup to change provider, key or model.
  */
-export function KeyStatusSection({
-  withModels = false,
-  withDetail = false,
-  onModelsChanged,
-}: {
-  withModels?: boolean;
-  withDetail?: boolean;
-  onModelsChanged?: () => void;
-}) {
+export function KeyStatusSection({ onChanged }: { onChanged?: () => void }) {
   const { provider } = getConfig();
   const [status, setStatus] = useState<KeyStatus | undefined>(keyStatus);
   const [checking, setChecking] = useState(status === undefined);
@@ -53,67 +35,52 @@ export function KeyStatusSection({
     return () => controller.abort();
   }, []);
 
-  const subtitle = checking
-    ? "Checking the API key…"
-    : status?.ok
-      ? `API key works · ${status.count} models`
-      : (status?.error ?? "API key not checked");
-  const icon = checking
+  const subtitle = checking ? "Checking…" : status?.ok ? `Connected · ${status.count} models` : (status?.error ?? "");
+  const state = checking
     ? { source: Icon.CircleProgress, tintColor: Color.SecondaryText }
     : status?.ok
       ? { source: Icon.CheckCircle, tintColor: Color.Green }
       : { source: Icon.XMarkCircle, tintColor: Color.Red };
-  const detail = withDetail ? (
+  const detail = (
     <List.Item.Detail
       markdown={
-        status?.ok
-          ? `## ✓ API key works\n\n**${provider.name}** · ${status.count} models available.\n\nPress **↵** to choose a model for all commands, or **⌘M** on a buddy for that one.`
-          : `## ${checking ? "Checking the API key…" : "✗ API key problem"}\n\n${status?.error ?? ""}\n\nOpen **Settings** (⌘⇧,) to fix the Provider or the API Key, then **Check Again** (⌘R).`
+        checking
+          ? `## Checking ${provider.name}…`
+          : status?.ok
+            ? `## ✓ Connected\n\n**${provider.name}** · ${status.count} models available.\n\nPress **↵** to change the provider, key or model in **AI Setup**. **⌘M** on a buddy picks a model just for it.`
+            : `## ✗ Not connected\n\n${status?.error ?? ""}\n\nPress **↵** to fix it in **AI Setup**.`
       }
     />
-  ) : undefined;
+  );
+  const afterSetup = () => {
+    setStatus(keyStatus());
+    run(false); // AI Setup remembered its check, so this is instant
+    onChanged?.();
+  };
 
   return (
     <List.Section title="Connection">
       <List.Item
         title={provider.name}
         subtitle={subtitle}
-        icon={icon}
+        icon={provider.icon}
+        accessories={[{ icon: state }]}
         detail={detail}
         actions={
           <ActionPanel>
-            {status?.ok && withModels && (
-              <Action.Push
-                title="Choose Models"
-                icon={Icon.Stars}
-                target={<ModelsList onChanged={onModelsChanged} />}
-              />
-            )}
-            {!status?.ok && !checking && (
-              <Action title="Open Settings" icon={Icon.Gear} onAction={openExtensionPreferences} />
-            )}
-            {/* Still offered when the check fails: a server without a model list takes a typed model name. */}
-            {!status?.ok && withModels && (
-              <Action.Push
-                title="Choose Models"
-                icon={Icon.Stars}
-                target={<ModelsList onChanged={onModelsChanged} />}
-              />
-            )}
+            <Action.Push title="AI Setup" icon={Icon.Plug} target={<AISetup onSaved={afterSetup} />} />
+            <Action.Push
+              title="Choose Models"
+              icon={Icon.Stars}
+              shortcut={{ modifiers: ["cmd"], key: "m" }}
+              target={<ModelsList onChanged={onChanged} />}
+            />
             <Action
               title="Check Again"
               icon={Icon.ArrowClockwise}
               shortcut={Keyboard.Shortcut.Common.Refresh}
               onAction={() => run(true)}
             />
-            {status?.ok && (
-              <Action
-                title="Open Settings"
-                icon={Icon.Gear}
-                shortcut={{ modifiers: ["cmd", "shift"], key: "," }}
-                onAction={openExtensionPreferences}
-              />
-            )}
           </ActionPanel>
         }
       />

@@ -1,4 +1,5 @@
 import { getPreferenceValues } from "@raycast/api";
+import { Connection, connection } from "./connection";
 import { chosenModel, ModelSlot } from "./model-store";
 import { Protocol, Provider, providerOf } from "./providers";
 
@@ -11,23 +12,29 @@ export type Prefs = {
 };
 
 /**
- * Settings → the endpoint to call. A preset provider brings its own host and default model; Custom
- * takes the API Host from Settings. `model` is the All Commands model: the one chosen in AI Buddy
- * (Connection → Choose Models), else the provider's default (none for Custom).
+ * The endpoint to call for a connection (AI Setup). A preset provider brings its own host and default
+ * model; Custom takes the API Host. `model` is the All Commands model: the one chosen in AI Buddy,
+ * else the provider's default (none for Custom).
  */
-export function getConfig(): Prefs {
+export function configFor(conn: Connection | undefined): Prefs {
   // Partial: a value may be missing (new install, or a setting added after the user saved theirs).
   const prefs = getPreferenceValues<Partial<Preferences>>();
-  const provider = providerOf(prefs.provider);
+  const provider = providerOf(conn?.provider);
   const chosen = chosenModel(provider.id, "default");
   const base = {
     provider,
-    apiKey: prefs.apiKey?.trim() ?? "",
+    apiKey: conn?.keys[provider.id]?.trim() ?? "",
     fastMode: prefs.fastMode ?? true,
   };
   if (provider.id !== "custom") return { ...base, baseUrl: provider.baseUrl, model: chosen || provider.defaultModel };
-  return { ...base, baseUrl: prefs.baseUrl?.trim() ?? "", model: chosen ?? "" };
+  return { ...base, baseUrl: conn?.host.trim() ?? "", model: chosen ?? "" };
 }
+
+/** The saved connection's endpoint (call loadConnection() first in a command). */
+export const getConfig = (): Prefs => configFor(connection());
+
+/** AI Setup has been saved at least once. */
+export const isSetUp = (): boolean => connection() !== undefined;
 
 /** The model for one command: its own choice, else the All Commands one. */
 export const modelFor = (slot: ModelSlot): string => chosenModel(getConfig().provider.id, slot) || getConfig().model;
@@ -74,10 +81,10 @@ export class SetupError extends Error {
 }
 
 /** What stops AI Buddy from calling the model with the current Settings, if anything. */
-export function setupProblem(model = getConfig().model): SetupError | undefined {
-  const { provider, apiKey, baseUrl } = getConfig();
+export function setupProblem(model = getConfig().model, cfg = getConfig()): SetupError | undefined {
+  const { provider, apiKey, baseUrl } = cfg;
   if (provider.id === "custom") {
-    if (!baseUrl) return new SetupError("missing-model", "Fill in API Host in Settings (Provider: Custom).");
+    if (!baseUrl) return new SetupError("missing-model", "Fill in API Host in AI Buddy → AI Setup.");
     if (!model)
       return new SetupError(
         "missing-model",
@@ -85,14 +92,14 @@ export function setupProblem(model = getConfig().model): SetupError | undefined 
       );
     return undefined; // a local server such as Ollama needs no key
   }
-  if (!apiKey) return new SetupError("missing-key", `Add your ${provider.name} API key in Settings → API Key.`);
+  if (!apiKey) return new SetupError("missing-key", `Add your ${provider.name} API key in AI Buddy → AI Setup.`);
   return undefined;
 }
 
 /** A failed HTTP response as a readable error: a hint for known statuses, then the (trimmed) body. */
-function httpError(res: Response, body: string, where: string): Error {
+function httpError(res: Response, body: string, where: string, provider = getConfig().provider): Error {
   const detail = body.length > MAX_ERROR_BODY ? `${body.slice(0, MAX_ERROR_BODY)}…` : body;
-  const known = httpHint(effectiveStatus(res.status, body), getConfig().provider);
+  const known = httpHint(effectiveStatus(res.status, body), provider);
   const hint = known ? `${known}\n\n` : "";
   return new Error(`${hint}${res.status} ${res.statusText} (${where})\n\n${detail}`);
 }
@@ -115,11 +122,11 @@ export function isRecommendedModel(id: string): boolean {
  * The provider's models, for AI Buddy's model picker. It also checks the API key: a wrong key throws the
  * same hint as a chat request. OpenRouter lists models without a key, so its key is checked first.
  */
-export async function listModels(signal: AbortSignal): Promise<string[]> {
-  const problem = setupProblem();
+export async function listModels(signal: AbortSignal, cfg = getConfig()): Promise<string[]> {
+  const problem = setupProblem(cfg.model, cfg);
   if (problem?.kind === "missing-key") throw problem;
-  const { provider, apiKey, baseUrl } = getConfig();
-  if (!baseUrl) throw new SetupError("missing-model", "Fill in API Host in Settings first (Provider: Custom).");
+  const { provider, apiKey, baseUrl } = cfg;
+  if (!baseUrl) throw new SetupError("missing-model", "Fill in API Host first (Provider: Custom).");
   const root = baseUrl.replace(/\/+$/, "");
   const headers: Record<string, string> =
     provider.protocol === "anthropic"
@@ -130,7 +137,7 @@ export async function listModels(signal: AbortSignal): Promise<string[]> {
   const get = async (path: string) => {
     const res = await fetch(`${root}${path}`, { headers, signal });
     const body = await res.text();
-    if (!res.ok) throw httpError(res, body, `${provider.name} @ ${baseUrl}`);
+    if (!res.ok) throw httpError(res, body, `${provider.name} @ ${baseUrl}`, provider);
     return body;
   };
   if (provider.id === "openrouter") await get("/key");
@@ -152,12 +159,12 @@ function effectiveStatus(status: number, body: string): number {
 function httpHint(status: number, provider: Provider): string | undefined {
   switch (status) {
     case 401:
-      return `The API key is wrong or expired: check it in Settings.`;
+      return `The API key is wrong or expired: check it in AI Buddy → AI Setup.`;
     case 403:
-      return `The API key is not allowed to use this model: check Settings.`;
+      return `The API key is not allowed to use this model: check AI Buddy → AI Setup.`;
     case 404:
       return provider.id === "custom"
-        ? "API Host or model not found: check API Host in Settings and the model in AI Buddy (Choose Models)."
+        ? "API Host or model not found: check API Host in AI Setup and the model in AI Buddy (Choose Models)."
         : `Model not found at ${provider.name}: choose another in AI Buddy (⌘M on a buddy, or Connection → Choose Models), or Use Default.`;
     case 429:
       return "Rate limit or quota reached: try again in a moment.";

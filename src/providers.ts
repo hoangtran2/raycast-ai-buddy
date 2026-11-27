@@ -1,3 +1,5 @@
+import { Icon, Image } from "@raycast/api";
+
 export type ProviderId = "gemini" | "openai" | "claude" | "groq" | "openrouter" | "custom";
 
 /** "openai" = OpenAI-compatible /chat/completions; "anthropic" = Claude Messages API. */
@@ -6,15 +8,21 @@ export type Protocol = "openai" | "anthropic";
 export type Provider = {
   id: ProviderId;
   name: string;
+  /** Logo in assets/ (with an @dark variant where the logo is black or white), or a Raycast icon. */
+  icon: Image.ImageLike;
+  /** What AI Setup says before a key is entered. */
+  keyHint: string;
   baseUrl: string;
   defaultModel: string;
   protocol: Protocol;
 };
 
-/** In the order of the Provider dropdown in Settings. Custom takes Base URL and Model from Settings. */
+/** In the order of the Provider dropdown in AI Setup. Custom takes its API Host there. */
 export const PROVIDERS: Record<ProviderId, Provider> = {
   gemini: {
     id: "gemini",
+    icon: "provider-gemini.png",
+    keyHint: "Paste your Gemini API key (from Google AI Studio).",
     name: "Google Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     defaultModel: "gemini-3.5-flash-lite",
@@ -22,6 +30,8 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   },
   openai: {
     id: "openai",
+    icon: "provider-openai.png",
+    keyHint: "Paste your OpenAI API key.",
     name: "OpenAI",
     baseUrl: "https://api.openai.com/v1",
     defaultModel: "gpt-5-mini",
@@ -29,6 +39,8 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   },
   claude: {
     id: "claude",
+    icon: "provider-claude.png",
+    keyHint: "Paste your Anthropic API key.",
     name: "Claude",
     baseUrl: "https://api.anthropic.com/v1",
     defaultModel: "claude-haiku-5-5",
@@ -36,6 +48,8 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   },
   groq: {
     id: "groq",
+    icon: "provider-groq.png",
+    keyHint: "Paste your Groq API key.",
     name: "Groq",
     baseUrl: "https://api.groq.com/openai/v1",
     defaultModel: "openai/gpt-oss-20b",
@@ -43,15 +57,25 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   },
   openrouter: {
     id: "openrouter",
+    icon: "provider-openrouter.png",
+    keyHint: "Paste your OpenRouter API key.",
     name: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
     defaultModel: "google/gemini-3.5-flash-lite",
     protocol: "openai",
   },
-  custom: { id: "custom", name: "Custom", baseUrl: "", defaultModel: "", protocol: "openai" },
+  custom: {
+    id: "custom",
+    name: "Custom",
+    icon: Icon.Network,
+    keyHint: "Your server's key, if it needs one (a local Ollama or LM Studio doesn't).",
+    baseUrl: "",
+    defaultModel: "",
+    protocol: "openai",
+  },
 };
 
-/** The provider for a Settings value; unknown or missing falls back to Gemini (the default). */
+/** The provider for a saved value; unknown or missing falls back to Gemini (the default). */
 export function providerOf(id: string | undefined): Provider {
   return id && id in PROVIDERS ? PROVIDERS[id as ProviderId] : PROVIDERS.gemini;
 }

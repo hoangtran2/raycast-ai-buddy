@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { environment } from "@raycast/api";
 import {
   clipInput,
+  configFor,
   dataBlock,
   getConfig,
   isInsecureEndpoint,
@@ -18,6 +19,7 @@ import {
   streamChat,
 } from "../src/llm";
 import { chosenModel, setModel } from "../src/model-store";
+import { connection, loadConnection, saveConnection, setCurrentConnection } from "../src/connection";
 import { checkKey, keyStatus } from "../src/key-status";
 import { PROVIDERS } from "../src/providers";
 import { LANGUAGES, isNative, languageOf, translationTarget } from "../src/language";
@@ -29,6 +31,16 @@ import { quickReplaceOn, readPolished, unchanged } from "../src/quick-replace";
 
 let pass = 0,
   fail = 0;
+// The AI connection now comes from AI Setup (LocalStorage), Settings keep Speed and Native Language:
+// setup() sets both from one object, like the old Settings did.
+type Setup = { provider?: string; apiKey?: string; baseUrl?: string; fastMode?: boolean };
+let last: Setup = {};
+const setup = (p: Setup) => {
+  last = p;
+  (globalThis as any).__prefs = { fastMode: p.fastMode };
+  const provider = (p.provider ?? "gemini") as any;
+  setCurrentConnection({ provider, host: p.baseUrl ?? "", keys: { [provider]: p.apiKey ?? "" } });
+};
 const check = (name: string, ok: boolean, info = "") => {
   ok ? pass++ : fail++;
   console.log(`${ok ? "✅" : "❌"} ${name}${ok ? "" : `  ${info}`}`);
@@ -167,13 +179,13 @@ async function collect(signal = new AbortController().signal, model = "m") {
 async function main() {
   await new Promise<void>((r) => server.listen(0, r));
   const port = (server.address() as any).port;
-  (globalThis as any).__prefs = {
+  setup({
     provider: "custom",
     baseUrl: `http://127.0.0.1:${port}/v1/`,
     apiKey: "k",
     model: "m",
     fastMode: true,
-  };
+  });
   setModel("custom", "default", "m");
 
   // ---------- LLM client
@@ -181,10 +193,10 @@ async function main() {
   check("SSE: skips keep-alive + malformed chunks", (await collect()) === "Hello world");
   check("fastMode sends reasoning_effort", lastBodies.at(-1).reasoning_effort === "none");
   check("key sent as Bearer", lastHeaders.authorization === "Bearer k");
-  (globalThis as any).__prefs.apiKey = "";
+  setup({ ...last, apiKey: "" });
   await collect();
   check("custom without key (Ollama): no Authorization header", lastHeaders.authorization === undefined);
-  (globalThis as any).__prefs.apiKey = "k";
+  setup({ ...last, apiKey: "k" });
 
   scenario = "no-trailing-newline";
   check("SSE: last event without newline parsed", (await collect()) === "AB");
@@ -230,7 +242,7 @@ async function main() {
     check("stream error event throws", /quota exceeded/.test(e.message));
   }
 
-  (globalThis as any).__prefs.baseUrl = "http://127.0.0.1:1/v1";
+  setup({ ...last, baseUrl: "http://127.0.0.1:1/v1" });
   try {
     await collect();
     check("unreachable endpoint throws", false);
@@ -240,7 +252,7 @@ async function main() {
 
   // ---------- Claude (Anthropic Messages API)
   PROVIDERS.claude.baseUrl = `http://127.0.0.1:${port}/v1`;
-  (globalThis as any).__prefs = { provider: "claude", apiKey: "k", fastMode: true };
+  setup({ provider: "claude", apiKey: "k", fastMode: true });
   setModel("claude", "default", "m");
   scenario = "claude-normal";
   check("claude: text deltas joined", (await collect()) === "Xin chào");
@@ -298,7 +310,7 @@ async function main() {
   const realUrls = { gemini: PROVIDERS.gemini.baseUrl, openrouter: PROVIDERS.openrouter.baseUrl };
   PROVIDERS.gemini.baseUrl = `http://127.0.0.1:${port}/v1`;
   PROVIDERS.openrouter.baseUrl = `http://127.0.0.1:${port}/v1`;
-  (globalThis as any).__prefs = { provider: "gemini", apiKey: "bad", fastMode: false };
+  setup({ provider: "gemini", apiKey: "bad", fastMode: false });
   scenario = "gemini-400-key";
   try {
     await collect();
@@ -306,7 +318,7 @@ async function main() {
   } catch (e: any) {
     check("gemini 400 'API key not valid' → key hint", e.message.startsWith("The API key is wrong"), e.message);
   }
-  (globalThis as any).__prefs = { provider: "openrouter", apiKey: "k", fastMode: false };
+  setup({ provider: "openrouter", apiKey: "k", fastMode: false });
   setModel("openrouter", "default", "gpt-5-mini");
   scenario = "or-400-model";
   try {
@@ -319,7 +331,7 @@ async function main() {
   Object.assign(PROVIDERS.openrouter, { baseUrl: realUrls.openrouter });
 
   // ---------- setup problems (before any request)
-  (globalThis as any).__prefs = { provider: "gemini", apiKey: "", fastMode: true };
+  setup({ provider: "gemini", apiKey: "", fastMode: true });
   lastBodies = [];
   try {
     await collect();
@@ -334,7 +346,7 @@ async function main() {
   }
   check("…no request sent", lastBodies.length === 0);
   check("setupProblem() reports it", setupProblem()?.kind === "missing-key");
-  (globalThis as any).__prefs.apiKey = "k";
+  setup({ ...last, apiKey: "k" });
   check("setupProblem() clear with a key", setupProblem() === undefined);
 
   // ---------- Custom takes only what Settings say (an old installer config file is ignored)
@@ -342,23 +354,23 @@ async function main() {
     join(environment.assetsPath, "buddy.config.json"),
     JSON.stringify({ baseUrl: "https://shared/v1", model: "shared-model" }),
   );
-  (globalThis as any).__prefs = { provider: "custom", baseUrl: "", apiKey: "", fastMode: true };
+  setup({ provider: "custom", baseUrl: "", apiKey: "", fastMode: true });
   setModel("custom", "default", undefined);
   let cfg = getConfig();
   check("custom: empty Settings → no host, no model", cfg.baseUrl === "" && cfg.model === "", JSON.stringify(cfg));
-  (globalThis as any).__prefs = {
+  setup({
     provider: "custom",
     baseUrl: "https://mine/v1",
     apiKey: "",
     fastMode: true,
-  };
+  });
   setModel("custom", "default", "my-model");
   cfg = getConfig();
   check(
     "custom: API Host from Settings, model chosen in AI Buddy",
     cfg.baseUrl === "https://mine/v1" && cfg.model === "my-model",
   );
-  (globalThis as any).__prefs = { provider: "gemini", apiKey: "  k \n", fastMode: true };
+  setup({ provider: "gemini", apiKey: "  k \n", fastMode: true });
   cfg = getConfig();
   check(
     "gemini preset: URL + default model",
@@ -366,19 +378,19 @@ async function main() {
     JSON.stringify(cfg),
   );
   check("key trimmed", cfg.apiKey === "k");
-  (globalThis as any).__prefs = { provider: "claude", apiKey: "k", fastMode: true };
+  setup({ provider: "claude", apiKey: "k", fastMode: true });
   setModel("claude", "default", "claude-sonnet-5-5");
   cfg = getConfig();
   check("model override kept", cfg.model === "claude-sonnet-5-5" && cfg.provider.protocol === "anthropic");
-  (globalThis as any).__prefs = { provider: "openai", apiKey: "k", fastMode: true };
+  setup({ provider: "openai", apiKey: "k", fastMode: true });
   check(
     "openai preset: URL + default model",
     getConfig().baseUrl === "https://api.openai.com/v1" && getConfig().model === "gpt-5-mini",
   );
-  (globalThis as any).__prefs = { apiKey: "k", fastMode: true };
+  setup({ apiKey: "k", fastMode: true });
   check("missing provider → gemini", getConfig().provider.id === "gemini");
   check("provider table complete", Object.keys(PROVIDERS).join() === "gemini,openai,claude,groq,openrouter,custom");
-  (globalThis as any).__prefs = { provider: "custom", fastMode: true };
+  setup({ provider: "custom", fastMode: true });
   setModel("custom", "default", undefined);
   try {
     await collect();
@@ -391,7 +403,7 @@ async function main() {
     );
   }
   // Custom + a model chosen only for one buddy (⌘M), no All Commands model: that buddy still runs.
-  (globalThis as any).__prefs = { provider: "custom", baseUrl: `http://127.0.0.1:${port}/v1`, fastMode: false };
+  setup({ provider: "custom", baseUrl: `http://127.0.0.1:${port}/v1`, fastMode: false });
   setModel("custom", "translate", "only-translate");
   scenario = "normal";
   try {
@@ -415,7 +427,7 @@ async function main() {
   setModel("custom", "translate", undefined);
 
   // ---------- models per command
-  (globalThis as any).__prefs = { provider: "openai", apiKey: "k", fastMode: true };
+  setup({ provider: "openai", apiKey: "k", fastMode: true });
   check("model: nothing chosen → provider default", modelFor("reply") === "gpt-5-mini");
   setModel("openai", "default", "gpt-5");
   check("model: All Commands choice applies", modelFor("reply") === "gpt-5" && getConfig().model === "gpt-5");
@@ -432,12 +444,12 @@ async function main() {
   const realOpenai = PROVIDERS.openai.baseUrl;
   for (const id of ["openai", "gemini", "claude", "openrouter"] as const)
     PROVIDERS[id].baseUrl = `http://127.0.0.1:${port}/v1`;
-  (globalThis as any).__prefs = { provider: "openai", apiKey: "k", fastMode: true };
+  setup({ provider: "openai", apiKey: "k", fastMode: true });
   scenario = "models-openai";
   const listed = await listModels(new AbortController().signal);
   check("models: chat models only, sorted", listed.join() === "gpt-5,gpt-5-mini", listed.join());
   check("models: GET /v1/models with Bearer", lastUrl === "/v1/models" && lastHeaders.authorization === "Bearer k");
-  (globalThis as any).__prefs = { provider: "gemini", apiKey: "k", fastMode: true };
+  setup({ provider: "gemini", apiKey: "k", fastMode: true });
   scenario = "models-gemini";
   const gem = await listModels(new AbortController().signal);
   check(
@@ -445,7 +457,7 @@ async function main() {
     gem.join() === "gemini-3.5-flash,gemini-3.5-flash-lite",
     gem.join(),
   );
-  (globalThis as any).__prefs = { provider: "claude", apiKey: "k", fastMode: true };
+  setup({ provider: "claude", apiKey: "k", fastMode: true });
   scenario = "models-openai";
   await listModels(new AbortController().signal);
   check(
@@ -459,7 +471,7 @@ async function main() {
   } catch (e: any) {
     check("models: bad key → key hint", e.message.startsWith("The API key is wrong"), e.message);
   }
-  (globalThis as any).__prefs = { provider: "openrouter", apiKey: "bad", fastMode: true };
+  setup({ provider: "openrouter", apiKey: "bad", fastMode: true });
   scenario = "or-badkey";
   try {
     await listModels(new AbortController().signal);
@@ -467,7 +479,7 @@ async function main() {
   } catch (e: any) {
     check("models: openrouter key checked via /key", e.message.startsWith("The API key is wrong"), e.message);
   }
-  (globalThis as any).__prefs = { provider: "gemini", apiKey: "", fastMode: true };
+  setup({ provider: "gemini", apiKey: "", fastMode: true });
   try {
     await listModels(new AbortController().signal);
     check("models: no key throws", false);
@@ -512,7 +524,7 @@ async function main() {
   );
 
   // ---------- key status (AI Buddy checks the key once per key)
-  (globalThis as any).__prefs = { provider: "openai", apiKey: "k1", fastMode: true };
+  setup({ provider: "openai", apiKey: "k1", fastMode: true });
   check("key status: unknown before a check", keyStatus() === undefined);
   scenario = "models-openai";
   const okStatus = await checkKey(new AbortController().signal);
@@ -524,16 +536,16 @@ async function main() {
   lastUrl = "";
   await checkKey(new AbortController().signal);
   check("key status: cached, no second request", lastUrl === "");
-  (globalThis as any).__prefs = { provider: "openai", apiKey: "k2", fastMode: true };
+  setup({ provider: "openai", apiKey: "k2", fastMode: true });
   check("key status: new key → unknown again", keyStatus() === undefined);
   scenario = "models-401";
   const bad = await checkKey(new AbortController().signal);
   check(
     "key status: wrong key → not ok, first line of the hint",
-    !bad.ok && bad.error === "The API key is wrong or expired: check it in Settings.",
+    !bad.ok && bad.error === "The API key is wrong or expired: check it in AI Buddy → AI Setup.",
     JSON.stringify(bad),
   );
-  (globalThis as any).__prefs = { provider: "openai", apiKey: "", fastMode: true };
+  setup({ provider: "openai", apiKey: "", fastMode: true });
   const none = await checkKey(new AbortController().signal);
   check(
     "key status: no key → not ok, not cached",
@@ -572,6 +584,21 @@ async function main() {
     "continue: nothing to continue with an empty answer",
     continueTargets({ mode: "reply", input: "msg", output: "  ", toEnglish: false, isLookup: false }).length === 0,
   );
+  // ---------- AI Setup: saved connection, one key per provider
+  setCurrentConnection(undefined);
+  check("setup: nothing saved → not set up, Gemini without key", !connection() && getConfig().provider.id === "gemini" && getConfig().apiKey === "");
+  await saveConnection({ provider: "claude", host: "", keys: { claude: " ck ", gemini: "gk" } });
+  setCurrentConnection(undefined);
+  await loadConnection();
+  check("setup: saved connection loads back, key trimmed", getConfig().provider.id === "claude" && getConfig().apiKey === "ck");
+  await saveConnection({ ...connection()!, provider: "gemini" });
+  check("setup: switching provider keeps each key", getConfig().apiKey === "gk" && connection()!.keys.claude === " ck ");
+  await saveConnection({ provider: "custom", host: " http://localhost:11434/v1 ", keys: {} });
+  check("setup: Custom uses its API Host, no key needed", getConfig().baseUrl === "http://localhost:11434/v1" && getConfig().apiKey === "");
+  const draft = configFor({ provider: "openai", host: "", keys: { openai: "draft" } });
+  check("setup: a draft config (AI Setup before saving) leaves the saved one alone", draft.apiKey === "draft" && getConfig().provider.id === "custom");
+  setup(last);
+
   // ---------- Quick Replace on/off: a Raycast setting, off unless ticked
   globalThis.__prefs = {};
   check("quick replace: off by default", quickReplaceOn() === false);

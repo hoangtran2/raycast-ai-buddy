@@ -1,6 +1,6 @@
 import { Cache } from "@raycast/api";
 import { createHash } from "node:crypto";
-import { getConfig, listModels, SetupError } from "./llm";
+import { getConfig, listModels, Prefs, SetupError } from "./llm";
 
 /** Result of checking the API key by loading the provider's models. */
 export type KeyStatus = { ok: boolean; count?: number; error?: string };
@@ -8,8 +8,8 @@ export type KeyStatus = { ok: boolean; count?: number; error?: string };
 const cache = new Cache({ namespace: "key-status" });
 
 /** One entry per provider + host + key (hashed: the key itself is never stored here). */
-function fingerprint(): string {
-  const { provider, baseUrl, apiKey } = getConfig();
+function fingerprint(cfg: Prefs = getConfig()): string {
+  const { provider, baseUrl, apiKey } = cfg;
   return createHash("sha256").update(`${provider.id}|${baseUrl}|${apiKey}`).digest("hex").slice(0, 16);
 }
 
@@ -43,4 +43,9 @@ export async function checkKey(signal: AbortSignal, force = false): Promise<KeyS
     if (!(e instanceof SetupError) && /^The API key/.test(message)) cache.set(fingerprint(), JSON.stringify(status));
     return status;
   }
+}
+
+/** AI Setup already checked this connection while you typed: no need to check it again on save. */
+export function rememberStatus(cfg: Prefs, status: KeyStatus) {
+  cache.set(fingerprint(cfg), JSON.stringify(status));
 }

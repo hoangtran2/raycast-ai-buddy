@@ -1,15 +1,4 @@
-import {
-  Action,
-  ActionPanel,
-  Detail,
-  Form,
-  Icon,
-  Keyboard,
-  openExtensionPreferences,
-  showToast,
-  Toast,
-  useNavigation,
-} from "@raycast/api";
+import { Action, ActionPanel, Detail, Form, Icon, Keyboard, showToast, Toast, useNavigation } from "@raycast/api";
 import { showFailureToast } from "@raycast/utils";
 import { useEffect, useMemo, useState } from "react";
 import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, modelFor, streamChat } from "./llm";
@@ -18,6 +7,7 @@ import { texts } from "./texts";
 import { isNative, translationTarget, yourLanguage } from "./language";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
 import { runDraftReply } from "./launch";
+import { AISetup } from "./setup-view";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
@@ -80,14 +70,8 @@ export const stripImages = (markdown: string) =>
     .replace(/!\[[^\]]*\]\[[^\]]*\]/g, "")
     .replace(/<img\b[^>]*>/gi, "");
 
-const settingsAction = (
-  <Action
-    title="Open Settings"
-    icon={Icon.Gear}
-    shortcut={{ modifiers: ["cmd", "shift"], key: "," }}
-    onAction={openExtensionPreferences}
-  />
-);
+// On an error: the provider, key or model is the usual cause. Fix it, come back, then ⌘R.
+const settingsAction = <Action.Push title="AI Setup" icon={Icon.Plug} target={<AISetup />} />;
 
 const BUDDIES: Record<Mode, { title: string; icon: string }> = {
   translate: { title: "Buddy Translate", icon: "buddy-translate.png" },
