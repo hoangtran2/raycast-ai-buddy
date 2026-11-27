@@ -12,7 +12,7 @@ import {
 } from "@raycast/api";
 import { useEffect, useState } from "react";
 import { loadCommands } from "./custom-commands";
-import { getConfig, listModels, modelFor } from "./llm";
+import { getConfig, isRecommendedModel, listModels, modelFor } from "./llm";
 import { chosenModel, ModelSlot, setModel } from "./model-store";
 import { checkKey, keyStatus, KeyStatus } from "./key-status";
 
@@ -52,10 +52,10 @@ export function KeyStatusSection({
   }, []);
 
   const subtitle = checking
-    ? "Checking…"
+    ? "Checking the API key…"
     : status?.ok
-      ? `${provider.name} · works · ${status.count} models`
-      : `${provider.name} · ${status?.error ?? "not checked"}`;
+      ? `API key works · ${status.count} models`
+      : (status?.error ?? "API key not checked");
   const icon = checking
     ? { source: Icon.CircleProgress, tintColor: Color.SecondaryText }
     : status?.ok
@@ -72,9 +72,9 @@ export function KeyStatusSection({
   ) : undefined;
 
   return (
-    <List.Section title="API Key">
+    <List.Section title="Connection">
       <List.Item
-        title="API Key"
+        title={provider.name}
         subtitle={subtitle}
         icon={icon}
         detail={detail}
@@ -161,6 +161,7 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
   const [models, setModels] = useState<string[]>();
   const [error, setError] = useState<string>();
   const [typed, setTyped] = useState("");
+  const [view, setView] = useState<"recommended" | "all">("recommended");
   const current = chosenModel(provider.id, slot);
 
   useEffect(() => {
@@ -196,6 +197,9 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
       ? `Provider default (${provider.defaultModel || allCommands || "none"})`
       : `Same as All Commands (${allCommands})`;
   const name = typed.trim();
+  // Recommended by default; typing searches every model.
+  const shown =
+    view === "all" || name ? (models ?? []) : (models ?? []).filter((m) => isRecommendedModel(m) || m === current);
 
   return (
     <List
@@ -203,6 +207,12 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
       navigationTitle={`Model · ${title}`}
       searchBarPlaceholder="Search models, or type a model name"
       onSearchTextChange={setTyped}
+      searchBarAccessory={
+        <List.Dropdown tooltip="Which models" value={view} onChange={(v) => setView(v as "recommended" | "all")}>
+          <List.Dropdown.Item title="Recommended" value="recommended" />
+          <List.Dropdown.Item title={`All Models${models ? ` (${models.length})` : ""}`} value="all" />
+        </List.Dropdown>
+      }
     >
       <List.Item
         title={fallback}
@@ -214,7 +224,7 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
         }
       />
       {error && <List.Item title="Could not load models" subtitle={error.split("\n")[0]} icon={Icon.Warning} />}
-      {(models ?? []).map((m) => (
+      {shown.map((m) => (
         <List.Item
           key={m}
           title={m}

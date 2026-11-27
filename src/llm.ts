@@ -129,6 +129,17 @@ function httpError(res: Response, body: string, where: string): Error {
 const NOT_CHAT = /embed|whisper|tts|dall-e|imagen|image|moderation|transcribe|audio|realtime|veo|aqa/i;
 
 /**
+ * Worth showing first in the model picker: drops dated snapshots (2025-08-07, 20241022, -001, 1206),
+ * previews, experimental and "latest" aliases, and specialty models (search, deep research, computer use,
+ * LearnLM). Everything stays available under All Models.
+ */
+export function isRecommendedModel(id: string): boolean {
+  const name = id.toLowerCase();
+  if (/\d{4}-\d{2}-\d{2}|\d{8}|-\d{3,4}$|-\d{2}-\d{4}$/.test(name)) return false;
+  return !/preview|experimental|-exp\b|\bexp-|latest|search|deep-research|computer-use|learnlm/.test(name);
+}
+
+/**
  * The provider's models, for Buddy Home → Models. It also checks the API key: a wrong key throws the
  * same hint as a chat request. OpenRouter lists models without a key, so its key is checked first.
  */

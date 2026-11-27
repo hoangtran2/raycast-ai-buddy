@@ -9,6 +9,7 @@ import {
   dataBlock,
   getConfig,
   isInsecureEndpoint,
+  isRecommendedModel,
   listModels,
   MAX_INPUT_CHARS,
   modelFor,
@@ -424,6 +425,19 @@ async function main() {
   } catch (e: any) {
     check("models: no key → SetupError", e instanceof SetupError, String(e));
   }
+  // ---------- recommended models (the picker hides snapshots, previews and specialty models by default)
+  const rec = (ids: string[]) => ids.filter((id) => isRecommendedModel(id)).join();
+  check(
+    "recommended: openai",
+    rec(["gpt-5", "gpt-5-mini", "gpt-5-2025-08-07", "gpt-4o-search-preview", "chatgpt-4o-latest", "o3-deep-research", "gpt-4o-mini-2024-07-18"]) === "gpt-5,gpt-5-mini",
+  );
+  check(
+    "recommended: gemini",
+    rec(["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash-001", "gemini-2.5-flash-preview-09-2025", "gemini-2.5-computer-use-preview-10-2025", "learnlm-2.0-flash-experimental", "gemini-exp-1206"]) === "gemini-3.5-flash,gemini-3.5-flash-lite",
+  );
+  check("recommended: claude dated snapshots hidden", rec(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-3-5-haiku-20241022"]) === "claude-haiku-5-5,claude-sonnet-5-5");
+  check("recommended: groq / openrouter ids kept", rec(["openai/gpt-oss-20b", "google/gemini-3.5-flash-lite", "qwen/qwen3-32b"]) === "openai/gpt-oss-20b,google/gemini-3.5-flash-lite,qwen/qwen3-32b");
+
   // ---------- key status (Buddy Home / Buddy Models check the key once per key)
   (globalThis as any).__prefs = { provider: "openai", apiKey: "k1", fastMode: true };
   check("key status: unknown before a check", keyStatus() === undefined);
