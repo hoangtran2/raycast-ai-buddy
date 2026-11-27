@@ -16,7 +16,8 @@ import {
   setupProblem,
   streamChat,
 } from "../src/llm";
-import { chosenModel, setModel } from "../src/models";
+import { chosenModel, setModel } from "../src/model-store";
+import { checkKey, keyStatus } from "../src/key-status";
 import { PROVIDERS } from "../src/providers";
 import { LANGUAGES, isNative, languageOf, translationTarget } from "../src/language";
 import { isVietnamese, stripImages } from "../src/llm-view";
@@ -423,6 +424,24 @@ async function main() {
   } catch (e: any) {
     check("models: no key → SetupError", e instanceof SetupError, String(e));
   }
+  // ---------- key status (Buddy Home / Buddy Models check the key once per key)
+  (globalThis as any).__prefs = { provider: "openai", apiKey: "k1", fastMode: true };
+  check("key status: unknown before a check", keyStatus() === undefined);
+  scenario = "models-openai";
+  const okStatus = await checkKey(new AbortController().signal);
+  check("key status: ok with model count", okStatus.ok && okStatus.count === 2 && keyStatus()?.ok === true, JSON.stringify(okStatus));
+  lastUrl = "";
+  await checkKey(new AbortController().signal);
+  check("key status: cached, no second request", lastUrl === "");
+  (globalThis as any).__prefs = { provider: "openai", apiKey: "k2", fastMode: true };
+  check("key status: new key → unknown again", keyStatus() === undefined);
+  scenario = "models-401";
+  const bad = await checkKey(new AbortController().signal);
+  check("key status: wrong key → not ok, first line of the hint", !bad.ok && bad.error === "The API key is wrong or expired: check it in Settings.", JSON.stringify(bad));
+  (globalThis as any).__prefs = { provider: "openai", apiKey: "", fastMode: true };
+  const none = await checkKey(new AbortController().signal);
+  check("key status: no key → not ok, not cached", !none.ok && /Add your OpenAI API key/.test(none.error ?? "") && keyStatus() === undefined, JSON.stringify(none));
+
   Object.assign(PROVIDERS.openai, { baseUrl: realOpenai });
   Object.assign(PROVIDERS.gemini, { baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai" });
   Object.assign(PROVIDERS.claude, { baseUrl: "https://api.anthropic.com/v1" });

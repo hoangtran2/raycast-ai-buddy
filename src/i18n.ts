@@ -60,7 +60,7 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
   },
   modelsSubtitle: "A model for each command",
   modelsGuide: `## 🧠 Models
-Choose the AI model for all commands, or a different one for each command (built-in and custom).
+Choose the AI model for all commands, or a different one for each command (built-in and custom). Also as **Buddy Models** in Raycast.
 
 1. Press **↵**, pick **All Commands** or a command
 2. The provider's models load: this also checks your **API key** ✓
@@ -99,7 +99,7 @@ Press **↵** to open AI Buddy's settings in Raycast:
 
 - **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
 - **API Host** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
-- **API Key** - the chosen provider's key, stored by Raycast (Keychain)
+- **API Key** - the chosen provider's key, stored by Raycast (Keychain). The **API Key** row at the top of Home checks it
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Speed** - skip model thinking for faster answers
 - **Hotkey** - assign a hotkey to each command in the right column

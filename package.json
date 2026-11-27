@@ -66,6 +66,13 @@
       "icon": "buddy.png"
     },
     {
+      "name": "models",
+      "title": "Buddy Models",
+      "description": "Check your API key and choose the AI model for all commands or for each one",
+      "mode": "view",
+      "icon": "buddy.png"
+    },
+    {
       "name": "result",
       "title": "Buddy Home",
       "description": "Guide, settings, prompts and quick run for all buddies",
@@ -121,7 +128,7 @@
       "title": "API Key",
       "type": "password",
       "required": false,
-      "description": "Key for the selected provider."
+      "description": "Key for the selected provider. Then open Buddy Models (or Buddy Home) to check it and pick models."
     },
     {
       "name": "yourLanguage",

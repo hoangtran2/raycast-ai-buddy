@@ -1,7 +1,7 @@
 import { environment, getPreferenceValues } from "@raycast/api";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { chosenModel, ModelSlot } from "./models";
+import { chosenModel, ModelSlot } from "./model-store";
 import { Protocol, Provider, providerOf } from "./providers";
 
 export type Prefs = {

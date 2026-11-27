@@ -16,7 +16,7 @@ import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 import { PromptList } from "./prompts-view";
 import { CommandList } from "./commands";
-import { ModelsList } from "./models-view";
+import { KeyStatusSection, ModelsList } from "./models-view";
 import { ui } from "./i18n";
 
 const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = [
@@ -49,6 +49,7 @@ export function BuddyHome() {
       searchBarPlaceholder="Type or paste text, then pick a buddy and press ↵"
       navigationTitle="AI Buddy"
     >
+      {!typed && <KeyStatusSection withModels withDetail />}
       <List.Section
         title={typed ? t.runWith(`${typed.slice(0, 40)}${typed.length > 40 ? "…" : ""}`) : t.featuresSection}
       >

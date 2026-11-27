@@ -1,8 +1,20 @@
-import { Action, ActionPanel, Color, Icon, List, showToast, Toast, useNavigation } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  Color,
+  Icon,
+  Keyboard,
+  List,
+  openExtensionPreferences,
+  showToast,
+  Toast,
+  useNavigation,
+} from "@raycast/api";
 import { useEffect, useState } from "react";
 import { loadCommands } from "./custom-commands";
 import { getConfig, listModels, modelFor } from "./llm";
-import { chosenModel, ModelSlot, setModel } from "./models";
+import { chosenModel, ModelSlot, setModel } from "./model-store";
+import { checkKey, keyStatus, KeyStatus } from "./key-status";
 
 const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
   { slot: "translate", title: "Buddy Translate", icon: "buddy-translate.png" },
@@ -10,7 +22,92 @@ const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
   { slot: "rewrite", title: "Buddy Polish English", icon: "buddy-polish.png" },
 ];
 
-/** Buddy Home → Models: the model of each command, for the current provider. */
+/**
+ * "API Key" row at the top of Buddy Home and Buddy Models: checks the key once per key (by loading
+ * the model list) and shows whether it works. `withModels` adds a Choose Models action (Home).
+ */
+export function KeyStatusSection({
+  withModels = false,
+  withDetail = false,
+}: {
+  withModels?: boolean;
+  withDetail?: boolean;
+}) {
+  const { provider } = getConfig();
+  const [status, setStatus] = useState<KeyStatus | undefined>(keyStatus);
+  const [checking, setChecking] = useState(status === undefined);
+
+  const run = (force: boolean) => {
+    const controller = new AbortController();
+    setChecking(true);
+    checkKey(controller.signal, force)
+      .then((s) => !controller.signal.aborted && setStatus(s))
+      .finally(() => !controller.signal.aborted && setChecking(false));
+    return controller;
+  };
+  useEffect(() => {
+    if (status) return;
+    const controller = run(false);
+    return () => controller.abort();
+  }, []);
+
+  const subtitle = checking
+    ? "Checking…"
+    : status?.ok
+      ? `${provider.name} · works · ${status.count} models`
+      : `${provider.name} · ${status?.error ?? "not checked"}`;
+  const icon = checking
+    ? { source: Icon.CircleProgress, tintColor: Color.SecondaryText }
+    : status?.ok
+      ? { source: Icon.CheckCircle, tintColor: Color.Green }
+      : { source: Icon.XMarkCircle, tintColor: Color.Red };
+  const detail = withDetail ? (
+    <List.Item.Detail
+      markdown={
+        status?.ok
+          ? `## ✓ API key works\n\n**${provider.name}** · ${status.count} models available.\n\nPick a model for all commands or for each one in **Models**.`
+          : `## ${checking ? "Checking the API key…" : "✗ API key problem"}\n\n${status?.error ?? ""}\n\nOpen **Settings** (⌘⇧,) to fix the Provider or the API Key, then **Check Again** (⌘R).`
+      }
+    />
+  ) : undefined;
+
+  return (
+    <List.Section title="API Key">
+      <List.Item
+        title="API Key"
+        subtitle={subtitle}
+        icon={icon}
+        detail={detail}
+        actions={
+          <ActionPanel>
+            {status?.ok && withModels && (
+              <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
+            )}
+            {!status?.ok && !checking && (
+              <Action title="Open Settings" icon={Icon.Gear} onAction={openExtensionPreferences} />
+            )}
+            <Action
+              title="Check Again"
+              icon={Icon.ArrowClockwise}
+              shortcut={Keyboard.Shortcut.Common.Refresh}
+              onAction={() => run(true)}
+            />
+            {status?.ok && (
+              <Action
+                title="Open Settings"
+                icon={Icon.Gear}
+                shortcut={{ modifiers: ["cmd", "shift"], key: "," }}
+                onAction={openExtensionPreferences}
+              />
+            )}
+          </ActionPanel>
+        }
+      />
+    </List.Section>
+  );
+}
+
+/** Buddy Models (and Buddy Home → Models): the model of each command, for the current provider. */
 export function ModelsList() {
   const [, setVersion] = useState(0);
   const refresh = () => setVersion((v) => v + 1);
@@ -44,6 +141,7 @@ export function ModelsList() {
 
   return (
     <List navigationTitle={`Models · ${provider.name}`}>
+      <KeyStatusSection />
       <List.Section title="All Commands">{row("default", "All Commands", "buddy.png")}</List.Section>
       <List.Section title="Built-in">{BUILT_IN.map((b) => row(b.slot, b.title, b.icon))}</List.Section>
       <List.Section title="Custom Commands">
