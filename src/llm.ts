@@ -1,7 +1,7 @@
 import { environment, getPreferenceValues } from "@raycast/api";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Provider, providerOf } from "./providers";
+import { Protocol, Provider, providerOf } from "./providers";
 
 export type Prefs = {
   provider: Provider;
@@ -95,8 +95,23 @@ const HTTP_HINTS: Record<number, string> = {
 };
 
 function request(model: string, system: string, user: string, signal: AbortSignal, fast: boolean) {
-  const { baseUrl, apiKey } = getConfig();
-  return fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+  const { baseUrl, apiKey, provider } = getConfig();
+  const root = baseUrl.replace(/\/+$/, "");
+  if (provider.protocol === "anthropic")
+    return fetch(`${root}/messages`, {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "anthropic-version": ANTHROPIC_VERSION, "Content-Type": "application/json" },
+      // No thinking parameter: Claude answers directly unless extended thinking is asked for.
+      body: JSON.stringify({
+        model,
+        max_tokens: 4096,
+        stream: true,
+        system,
+        messages: [{ role: "user", content: user }],
+      }),
+      signal,
+    });
+  return fetch(`${root}/chat/completions`, {
     method: "POST",
     headers: { ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}), "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -113,7 +128,22 @@ function request(model: string, system: string, user: string, signal: AbortSigna
   });
 }
 
-/** Streams the answer of an OpenAI-compatible /chat/completions endpoint. */
+const ANTHROPIC_VERSION = "2023-06-01";
+
+/** Text of one SSE `data:` payload, or "end" at the end of the stream. Throws on an error event. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function readEvent(protocol: Protocol, event: Record<string, any>, model: string): string | "end" {
+  if (protocol === "anthropic") {
+    if (event.type === "error")
+      throw new Error(`Stream error (${model}): ${event.error?.message ?? JSON.stringify(event.error)}`);
+    if (event.type === "message_stop") return "end";
+    return event.type === "content_block_delta" && event.delta?.type === "text_delta" ? (event.delta.text ?? "") : "";
+  }
+  if (event.error) throw new Error(`Stream error (${model}): ${event.error.message ?? JSON.stringify(event.error)}`);
+  return event.choices?.[0]?.delta?.content ?? "";
+}
+
+/** Streams the answer: OpenAI-compatible /chat/completions, or the Claude Messages API. */
 export async function* streamChat(
   model: string,
   system: string,
@@ -163,11 +193,12 @@ async function* stream(
     throw new Error(`${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
   }
 
+  const { protocol } = getConfig().provider;
   const decoder = new TextDecoder();
   let buffer = "";
   // Returns true at the end of the stream.
   function* parse(line: string): Generator<string, boolean> {
-    if (!line.startsWith("data:")) return false;
+    if (!line.startsWith("data:")) return false; // also skips Anthropic's "event:" lines: the JSON carries the type
     const data = line.slice(5).trim();
     if (data === "[DONE]") return true;
     let event;
@@ -176,9 +207,9 @@ async function* stream(
     } catch {
       return false; // skip a malformed / keep-alive chunk instead of failing the whole answer
     }
-    if (event.error) throw new Error(`Stream error (${model}): ${event.error.message ?? JSON.stringify(event.error)}`);
-    const delta = event.choices?.[0]?.delta?.content;
-    if (delta) yield delta;
+    const text = readEvent(protocol, event, model);
+    if (text === "end") return true;
+    if (text) yield text;
     return false;
   }
   for await (const bytes of res.body) {

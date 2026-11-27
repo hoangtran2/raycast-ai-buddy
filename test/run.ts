@@ -36,7 +36,33 @@ const server = http.createServer((req, res) => {
       res.end(events.join(""));
     };
     const chunk = (t: string) => `data: ${JSON.stringify({ choices: [{ delta: { content: t } }] })}\n\n`;
+    const ev = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+    const text = (t: string) => ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } });
     switch (scenario) {
+      case "claude-normal":
+        return sse([
+          ev("message_start", { message: { id: "m" } }),
+          ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } }),
+          text("Xin"),
+          ev("ping", {}),
+          text(" chào"),
+          ev("content_block_stop", { index: 0 }),
+          ev("message_delta", { delta: { stop_reason: "end_turn" } }),
+          ev("message_stop", {}),
+        ]);
+      case "claude-split": {
+        res.writeHead(200, { "Content-Type": "text/event-stream" });
+        const all = text("a") + text("b") + ev("message_stop", {});
+        const cut = all.indexOf("text_delta") + 4;
+        res.write(all.slice(0, cut));
+        setTimeout(() => res.end(all.slice(cut)), 20);
+        return;
+      }
+      case "claude-error":
+        return sse([text("part"), ev("error", { error: { type: "overloaded_error", message: "Overloaded" } })]);
+      case "claude-401":
+        res.writeHead(401);
+        return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }));
       case "normal":
         return sse([chunk("Hello"), ": keep-alive\n\n", "data: {broken json\n\n", chunk(" world"), "data: [DONE]\n\n"]);
       case "no-trailing-newline":
@@ -113,6 +139,36 @@ async function main() {
     check("unreachable endpoint throws", false);
   } catch {
     check("unreachable endpoint throws (no hang)", true);
+  }
+
+  // ---------- Claude (Anthropic Messages API)
+  PROVIDERS.claude.baseUrl = `http://127.0.0.1:${port}/v1`;
+  (globalThis as any).__prefs = { provider: "claude", apiKey: "k", model: "m", fastMode: true };
+  scenario = "claude-normal";
+  check("claude: text deltas joined", (await collect()) === "Xin chào");
+  check("claude: POST /v1/messages", lastUrl === "/v1/messages", lastUrl);
+  check("claude: headers", lastHeaders["x-api-key"] === "k" && lastHeaders["anthropic-version"] === "2023-06-01" && !lastHeaders.authorization);
+  const cb = lastBodies.at(-1);
+  check(
+    "claude: body",
+    cb.system === "sys" && cb.messages[0].role === "user" && cb.messages[0].content === "user" && cb.max_tokens === 4096 && cb.stream === true && !("reasoning_effort" in cb),
+    JSON.stringify(cb),
+  );
+  scenario = "claude-split";
+  check("claude: event split across chunks", (await collect()) === "ab");
+  scenario = "claude-error";
+  try {
+    await collect();
+    check("claude: error event throws", false);
+  } catch (e: any) {
+    check("claude: error event throws", /Overloaded/.test(e.message), e.message);
+  }
+  scenario = "claude-401";
+  try {
+    await collect();
+    check("claude: 401 throws", false);
+  } catch (e: any) {
+    check("claude: 401 throws with key hint", e.message.startsWith("The API key is wrong") && /401/.test(e.message), e.message);
   }
 
   // ---------- shared config (installer) vs Settings
