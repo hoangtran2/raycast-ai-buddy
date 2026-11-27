@@ -466,7 +466,7 @@ function ResultDetail(request: LLMRequest) {
     : "";
   const result = safeResult || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
 
-  // Sentence: translation first and prominent, the original quoted underneath, vocabulary on the side.
+  // Sentence: the original quoted on top (as in Draft Reply / Polish English), the translation streams below.
   const quoted = request.text
     .split("\n")
     .map((l) => `> ${l}`)
@@ -475,7 +475,7 @@ function ResultDetail(request: LLMRequest) {
     ? `## ⚠️ Error\n\n\`\`\`\n${llm.error}\n\`\`\``
     : isLookup
       ? card
-      : `${result}\n\n---\n\n${quoted}`;
+      : `${quoted}\n\n---\n\n${result}`;
 
   const metadata = !llm.error && !isLookup && (
     <Detail.Metadata>
