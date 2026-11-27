@@ -60,7 +60,7 @@
     },
     {
       "name": "result",
-      "title": "Buddy Home",
+      "title": "AI Buddy",
       "description": "Guide, settings, prompts and quick run for all buddies",
       "mode": "view",
       "icon": "buddy-home.png"
@@ -114,7 +114,7 @@
       "title": "API Key",
       "type": "password",
       "required": false,
-      "description": "Key for the selected provider. Buddy Home checks it and lets you pick models."
+      "description": "Key for the selected provider. AI Buddy checks it and lets you pick models."
     },
     {
       "name": "yourLanguage",

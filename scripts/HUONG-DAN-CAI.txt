@@ -22,9 +22,9 @@ nhà phát triển, vào System Settings → Privacy & Security, kéo xuống b�
 
 Lần đầu dùng
 ------------
-1. Mở Raycast (thường là ⌥ + Space hoặc ⌘ + Space), gõ "Buddy Home", Enter.
+1. Mở Raycast (thường là ⌥ + Space hoặc ⌘ + Space), gõ "AI Buddy", Enter.
 2. Raycast hỏi API Key: dán key đã được gửi, bấm Continue.
-3. Ngôn ngữ dịch mặc định là tiếng Việt (đổi ở Buddy Home → Settings → Native Language).
+3. Ngôn ngữ dịch mặc định là tiếng Việt (đổi ở AI Buddy → Settings → Native Language).
 
 Gán phím tắt (nên làm)
 ----------------------
@@ -43,5 +43,5 @@ Nhận file zip mới và làm lại phần "Cài đặt". Phím tắt và API k
 
 Gặp lỗi
 -------
-- Báo lỗi 401 / key sai: Buddy Home → Settings, dán lại API key.
+- Báo lỗi 401 / key sai: AI Buddy → Settings, dán lại API key.
 - Lỗi khác: chụp màn hình gửi người gửi file này.

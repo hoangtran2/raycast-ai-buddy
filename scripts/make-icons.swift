@@ -12,7 +12,7 @@ let top = rgb(0x8B5CF6), bottom = rgb(0x4F46E5), brand = rgb(0x6D28D9), size = 5
 
 struct Spec { let file: String; let symbol: String; let badge: String? }
 let specs = [
-  // Brand mark (extension + Buddy Home): a chat bubble with AI sparkles inside.
+  // Brand mark (extension + AI Buddy): a chat bubble with AI sparkles inside.
   Spec(file: "buddy.png", symbol: "bubble.left.fill", badge: "sparkles"),
   Spec(file: "buddy-home.png", symbol: "bubble.left.fill", badge: "sparkles"),
   Spec(file: "buddy-translate.png", symbol: "character.bubble.fill", badge: nil), // A/文 → translate

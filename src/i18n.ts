@@ -33,7 +33,7 @@ Or type / paste text in the search bar above and press **↵**.
 - **⌘⇧V** Paste in app · **⌘O** Open Cambridge · **⌘R** Translate again
 
 ### Model and prompt
-In Buddy Home, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
+In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
     reply: `## ↩️ Buddy Draft Reply
 Suggests a reply to a message, in the language of that message.
 
@@ -48,7 +48,7 @@ Suggests a reply to a message, in the language of that message.
 - **⌘R** Start over
 
 ### Model and prompt
-In Buddy Home, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
+In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
     rewrite: `## ✏️ Buddy Polish English
 Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: the mistakes fixed and the grammar rules behind them.
 
@@ -64,7 +64,7 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 - **⌘R** Start over
 
 ### Model and prompt
-In Buddy Home, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
+In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
   },
   modelsSubtitle: "A model for each command",
   settingsSubtitle: "Provider, API key, native language, hotkeys",

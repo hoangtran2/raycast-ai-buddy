@@ -62,7 +62,7 @@ printf "\n\033[1;32m✓ AI Buddy is installed.\033[0m\n"
 cat <<'EOF'
 
 Next, in Raycast:
-  1. Type "Buddy Home" and press Enter: Raycast asks for your API key the first time.
+  1. Type "AI Buddy" and press Enter: Raycast asks for your API key the first time.
   2. Optional hotkeys: Raycast Settings → Extensions → AI Buddy →
      Buddy Translate ⌃⌘T · Buddy Draft Reply ⌃⌘R · Buddy Polish English ⌃⌘E
 

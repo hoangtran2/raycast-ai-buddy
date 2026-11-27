@@ -22,7 +22,7 @@ const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
 ];
 
 /**
- * Connection row at the top of Buddy Home: checks the key once per key (by loading
+ * Connection row at the top of AI Buddy: checks the key once per key (by loading
  * the model list) and shows whether it works. `withModels` adds a Choose Models action (Home).
  */
 export function KeyStatusSection({
@@ -106,7 +106,7 @@ export function KeyStatusSection({
   );
 }
 
-/** Buddy Home → Connection → Choose Models: the model of each command, for the current provider. */
+/** AI Buddy → Connection → Choose Models: the model of each command, for the current provider. */
 export function ModelsList() {
   const [, setVersion] = useState(0);
   const refresh = () => setVersion((v) => v + 1);

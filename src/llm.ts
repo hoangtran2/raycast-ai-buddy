@@ -35,7 +35,7 @@ function sharedConfig(): Shared {
 /**
  * Settings → the endpoint to call. A preset provider brings its own host and default model; Custom
  * takes the API Host from Settings, falling back to the installer's shared setup, so a family member
- * only enters their API key. `model` is the All Commands model: the one chosen in Buddy Home → Models,
+ * only enters their API key. `model` is the All Commands model: the one chosen in AI Buddy (Connection → Choose Models),
  * else the shared one (Custom), else the provider's default.
  */
 export function getConfig(): Prefs {
@@ -140,7 +140,7 @@ export function isRecommendedModel(id: string): boolean {
 }
 
 /**
- * The provider's models, for Buddy Home → Models. It also checks the API key: a wrong key throws the
+ * The provider's models, for AI Buddy's model picker. It also checks the API key: a wrong key throws the
  * same hint as a chat request. OpenRouter lists models without a key, so its key is checked first.
  */
 export async function listModels(signal: AbortSignal): Promise<string[]> {
