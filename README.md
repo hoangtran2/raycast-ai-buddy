@@ -1,6 +1,6 @@
 # AI Buddy (Raycast extension)
 
-Raycast extension for daily chat work between Vietnamese and English, backed by any OpenAI-compatible LLM endpoint (OpenAI, OpenRouter, Ollama, LiteLLM…). macOS only (uses the system voice and the selected text).
+Raycast extension for daily chat work between Vietnamese and English, backed by Google Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint (Ollama, LiteLLM…). macOS only (uses the system voice and the selected text).
 
 | Command | Default hotkey | What it does |
 |---|---|---|
@@ -9,7 +9,18 @@ Raycast extension for daily chat work between Vietnamese and English, backed by 
 | Buddy Polish English | ⌃⌘E | Polishes an English draft and lists grammar lessons |
 | Buddy Home | – | Guide, settings, quick run; also the result view opened by the commands above |
 
-Settings (Raycast → Extensions → AI Buddy): API Key (required), Base URL and Model (empty = shared setup from the installer), Speed (skip model thinking), Merriam-Webster Key (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
+## Setup
+
+1. Open **Buddy Home**. Without a key it shows **Get a free Gemini key**: press ↵, sign in with Google, create a key (free, no card).
+2. Press ⌘⇧, (Open Settings) and paste it into **API Key**. Done.
+
+Settings (Raycast → Extensions → AI Buddy):
+
+- **Provider**: Google Gemini (default, free key at aistudio.google.com/apikey), OpenAI, Claude, Groq, OpenRouter, or Custom.
+- **API Key**: the chosen provider's key.
+- **Model**: empty = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
+- **Base URL**: Custom only, any OpenAI-compatible endpoint (Ollama `http://localhost:11434/v1` needs no key). Empty = the installer's shared setup.
+- **Speed** (skip model thinking), **Merriam-Webster Key** (optional, free Learner's Dictionary key from dictionaryapi.com; IPA only).
 
 Buddy Translate also shows IPA for the English side (whole text if ≤3 words, otherwise up to 5 hard words; source: Merriam-Webster → Wiktionary → AI) and can read it aloud with the macOS system voice from Read & Speak (⌘L, slow ⌘⇧L) or open Cambridge (⌘O).
 
@@ -22,7 +33,7 @@ Prompts: every buddy's instructions can be edited in Buddy Home → Prompts (sav
 3. On their Mac (Raycast installed), following `HUONG-DAN-CAI.txt` in the zip: unzip, then in Terminal type `bash ` and drag in **Install AI Buddy.command** (avoids the Gatekeeper block on downloaded scripts; double-click also works after System Settings → Privacy & Security → Open Anyway). It downloads Node.js into `~/.ai-buddy` if needed, installs to `~/.ai-buddy/app` and loads AI Buddy into Raycast. On first launch Raycast asks for their own API key (Merriam-Webster key optional, in Settings).
 4. Updates: `npm run share` again and send the new zip and run the installer again; hotkeys and settings are kept.
 
-Settings typed in Raycast always win over the shared setup, field by field.
+The family zip sets Provider to Custom, so the shared Base URL and Model apply; settings typed in Raycast win over them, field by field.
 
 ## Develop
 

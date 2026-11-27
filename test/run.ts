@@ -4,7 +4,7 @@ import http from "node:http";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { environment } from "@raycast/api";
-import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, streamChat } from "../src/llm";
+import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, SetupError, setupProblem, streamChat } from "../src/llm";
 import { PROVIDERS } from "../src/providers";
 import { isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
@@ -60,6 +60,9 @@ const server = http.createServer((req, res) => {
       }
       case "claude-error":
         return sse([text("part"), ev("error", { error: { type: "overloaded_error", message: "Overloaded" } })]);
+      case "claude-404":
+        res.writeHead(404);
+        return res.end(JSON.stringify({ type: "error", error: { type: "not_found_error", message: "model: gpt-5-mini" } }));
       case "claude-401":
         res.writeHead(401);
         return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }));
@@ -171,6 +174,30 @@ async function main() {
     check("claude: 401 throws with key hint", e.message.startsWith("The API key is wrong") && /401/.test(e.message), e.message);
   }
 
+  scenario = "claude-404";
+  (globalThis as any).__prefs.model = "gpt-5-mini";
+  try {
+    await collect();
+    check("404 throws", false);
+  } catch (e: any) {
+    check("404: hint says Model may be for another provider", e.message.startsWith("Model not found at Claude: the Model field may be for another provider. Leave it empty to use the default."), e.message);
+  }
+
+  // ---------- setup problems (before any request)
+  (globalThis as any).__prefs = { provider: "gemini", apiKey: "", fastMode: true };
+  lastBodies = [];
+  try {
+    await collect();
+    check("missing key throws", false);
+  } catch (e: any) {
+    check("missing key → SetupError missing-key", e instanceof SetupError && e.kind === "missing-key", String(e));
+    check("…names the provider and the key page", /Google Gemini/.test(e.message) && /aistudio\.google\.com\/apikey/.test(e.message), e.message);
+  }
+  check("…no request sent", lastBodies.length === 0);
+  check("setupProblem() reports it", setupProblem()?.kind === "missing-key");
+  (globalThis as any).__prefs.apiKey = "k";
+  check("setupProblem() clear with a key", setupProblem() === undefined);
+
   // ---------- shared config (installer) vs Settings
   writeFileSync(
     join(environment.assetsPath, "buddy.config.json"),
@@ -214,9 +241,9 @@ async function main() {
   (globalThis as any).__prefs = { provider: "custom", fastMode: true };
   try {
     await collect();
-    check("not set up → clear error", false);
+    check("custom not set up → error", false);
   } catch (e: any) {
-    check("not set up → clear error", /not set up/.test(e.message));
+    check("custom without URL/model → SetupError missing-model", e instanceof SetupError && e.kind === "missing-model", String(e));
   }
 
   // ---------- prompt-injection hardening

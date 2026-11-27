@@ -10,7 +10,8 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState } from "react";
-import { getConfig, isInsecureEndpoint } from "./llm";
+import { getConfig, isInsecureEndpoint, setupProblem } from "./llm";
+import { KeyActions } from "./setup-actions";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
@@ -24,7 +25,9 @@ const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = 
 ];
 
 export function BuddyHome() {
-  const { baseUrl, model } = getConfig();
+  const { baseUrl, model, provider } = getConfig();
+  const needsKey = setupProblem()?.kind === "missing-key";
+  const free = provider.id === "gemini";
   const t = ui();
   const [text, setText] = useState("");
   const typed = text.trim();
@@ -32,7 +35,7 @@ export function BuddyHome() {
 
   const settingsAction = (
     <Action
-      title="Open Settings (Language, API Key, Model, Hotkeys)"
+      title="Open Settings (Provider, API Key, Model, Hotkeys)"
       icon={Icon.Gear}
       shortcut={{ modifiers: ["cmd", "shift"], key: "," }}
       onAction={openExtensionPreferences}
@@ -47,6 +50,21 @@ export function BuddyHome() {
       searchBarPlaceholder="Input text, then pick a buddy and press ↵"
       navigationTitle="AI Buddy"
     >
+      {needsKey && (
+        <List.Section title={t.setupSection}>
+          <List.Item
+            title={t.setupTitle(provider.name, free)}
+            subtitle={t.setupSubtitle}
+            icon={{ source: Icon.Key, tintColor: Color.Orange }}
+            detail={<List.Item.Detail markdown={t.setupGuide(provider.name, free)} />}
+            actions={
+              <ActionPanel>
+                <KeyActions provider={provider} />
+              </ActionPanel>
+            }
+          />
+        </List.Section>
+      )}
       <List.Section
         title={typed ? t.runWith(`${typed.slice(0, 40)}${typed.length > 40 ? "…" : ""}`) : t.featuresSection}
       >
@@ -108,7 +126,8 @@ export function BuddyHome() {
               metadata={
                 <List.Item.Detail.Metadata>
                   <List.Item.Detail.Metadata.Label title="Model" text={model} />
-                  <List.Item.Detail.Metadata.Label title="Endpoint" text={host} />
+                  <List.Item.Detail.Metadata.Label title="Provider" text={provider.name} />
+                  {provider.id === "custom" && <List.Item.Detail.Metadata.Label title="Endpoint" text={host} />}
                   {isInsecureEndpoint(baseUrl) && (
                     <List.Item.Detail.Metadata.TagList title="">
                       <List.Item.Detail.Metadata.TagList.Item text={t.insecureShort} color={Color.Red} />

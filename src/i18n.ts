@@ -79,13 +79,27 @@ Nhấn **↵** để xem và sửa prompt của từng buddy: vai trò, giọng 
 Phần định dạng output được code giữ cố định, nên sửa thoải mái không làm hỏng giao diện. Bản mặc định luôn khôi phục được (**⌃X**).
 
 Lưu ở \`prompts.json\` trong Data Folder.`,
-  settingsSubtitle: "Ngôn ngữ, API key, model, hotkey",
+  setupSection: "Bắt đầu",
+  setupTitle: (provider: string, free: boolean): string =>
+    free ? "Lấy key Gemini miễn phí" : `Thêm API key ${provider}`,
+  setupSubtitle: "Cần 1 phút, chỉ làm một lần",
+  setupGuide: (provider: string, free: boolean): string => `## 🔑 Cài đặt AI Buddy
+AI Buddy cần một API key của **${provider}** để chạy.${free ? " Key Gemini **miễn phí**, không cần thẻ." : ""}
+
+1. Nhấn **↵** để mở trang tạo key${free ? " (đăng nhập Google)" : ""}
+2. Tạo key rồi **copy**
+3. Nhấn **⌘⇧,** (Open Settings) → dán vào **API Key**
+
+Muốn dùng OpenAI, Claude, Groq, OpenRouter hay server riêng? Đổi **Provider** trong Settings.`,
+  getKey: (provider: string, free: boolean): string => (free ? "Get a Free Gemini Key" : `Get a ${provider} Key`),
+  settingsSubtitle: "Provider, API key, model, ngôn ngữ, hotkey",
   settingsGuide: `## ⚙️ Settings
 Nhấn **↵** để mở trang cài đặt của AI Buddy trong Raycast:
 
-- **Base URL** - endpoint OpenAI-compatible (cliproxy, Ollama…)
-- **API Key** - lưu trong Raycast (Keychain)
-- **Model** - đổi model không cần sửa code
+- **Provider** - Gemini (key miễn phí), OpenAI, Claude, Groq, OpenRouter, hoặc Custom
+- **API Key** - key của provider đã chọn, lưu trong Raycast (Keychain)
+- **Model** - để trống = model mặc định của provider
+- **Base URL** - chỉ dùng với Custom: endpoint OpenAI-compatible (Ollama, LiteLLM…)
 - **Language** - ngôn ngữ giao diện: Tiếng Việt / English
 - **Hotkey** - gán phím tắt cho từng lệnh ở cột bên phải
 - **Giọng đọc** - theo System voice của macOS (Accessibility → Read & Speak)
@@ -200,13 +214,26 @@ Press **↵** to view and edit each buddy's prompt: role, tone, pronoun rules, e
 The output format is kept fixed by the code, so edits can't break the screens. The default can always be restored (**⌃X**).
 
 Saved in \`prompts.json\` in the Data Folder.`,
-  settingsSubtitle: "Language, API key, model, hotkeys",
+  setupSection: "Get started",
+  setupTitle: (provider, free) => (free ? "Get a free Gemini key" : `Add your ${provider} API key`),
+  setupSubtitle: "Takes a minute, only once",
+  setupGuide: (provider, free) => `## 🔑 Set up AI Buddy
+AI Buddy needs a **${provider}** API key.${free ? " Gemini keys are **free**, no card needed." : ""}
+
+1. Press **↵** to open the key page${free ? " (sign in with Google)" : ""}
+2. Create a key and **copy** it
+3. Press **⌘⇧,** (Open Settings) → paste it into **API Key**
+
+Prefer OpenAI, Claude, Groq, OpenRouter or your own server? Change **Provider** in Settings.`,
+  getKey: (provider, free) => (free ? "Get a Free Gemini Key" : `Get a ${provider} Key`),
+  settingsSubtitle: "Provider, API key, model, language, hotkeys",
   settingsGuide: `## ⚙️ Settings
 Press **↵** to open AI Buddy's settings in Raycast:
 
-- **Base URL** - OpenAI-compatible endpoint (cliproxy, Ollama…)
-- **API Key** - stored by Raycast (Keychain)
-- **Model** - switch models without code changes
+- **Provider** - Gemini (free key), OpenAI, Claude, Groq, OpenRouter, or Custom
+- **API Key** - the chosen provider's key, stored by Raycast (Keychain)
+- **Model** - empty = the provider's default model
+- **Base URL** - Custom only: an OpenAI-compatible endpoint (Ollama, LiteLLM…)
 - **Language** - interface language: Tiếng Việt / English
 - **Hotkey** - assign a hotkey to each command in the right column
 - **Voice** - the macOS system voice (Accessibility → Read & Speak)

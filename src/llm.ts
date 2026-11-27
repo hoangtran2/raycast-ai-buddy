@@ -87,12 +87,51 @@ export function isInsecureEndpoint(baseUrl: string): boolean {
   }
 }
 
-const HTTP_HINTS: Record<number, string> = {
-  401: "The API key is wrong or expired: check it in Settings.",
-  403: "The API key is not allowed to use this model: check Settings.",
-  404: "Base URL or model not found: check Settings.",
-  429: "Rate limit or quota reached: try again in a moment.",
-};
+/** Settings are missing something, found before any request: the UI offers "get a key" / "open settings". */
+export class SetupError extends Error {
+  constructor(
+    readonly kind: "missing-key" | "missing-model",
+    message: string,
+  ) {
+    super(message);
+    this.name = "SetupError";
+  }
+}
+
+/** What stops AI Buddy from calling the model with the current Settings, if anything. */
+export function setupProblem(): SetupError | undefined {
+  const { provider, apiKey, baseUrl, model } = getConfig();
+  if (provider.id === "custom") {
+    if (!baseUrl || !model)
+      return new SetupError(
+        "missing-model",
+        "AI Buddy is not set up yet: open Settings and fill in Base URL and Model (Provider: Custom).",
+      );
+    return undefined; // a local server such as Ollama needs no key
+  }
+  if (!apiKey)
+    return new SetupError(
+      "missing-key",
+      `Add your ${provider.name} API key in Settings → API Key.\n\nGet one here: ${provider.keyUrl}`,
+    );
+  return undefined;
+}
+
+function httpHint(status: number, provider: Provider): string | undefined {
+  const getKey = provider.keyUrl ? ` Get a key: ${provider.keyUrl}` : "";
+  switch (status) {
+    case 401:
+      return `The API key is wrong or expired: check it in Settings.${getKey}`;
+    case 403:
+      return `The API key is not allowed to use this model: check Settings.${getKey}`;
+    case 404:
+      return provider.id === "custom"
+        ? "Base URL or model not found: check Settings."
+        : `Model not found at ${provider.name}: the Model field may be for another provider. Leave it empty to use the default.`;
+    case 429:
+      return "Rate limit or quota reached: try again in a moment.";
+  }
+}
 
 function request(model: string, system: string, user: string, signal: AbortSignal, fast: boolean) {
   const { baseUrl, apiKey, provider } = getConfig();
@@ -151,8 +190,8 @@ export async function* streamChat(
   signal: AbortSignal,
 ): AsyncGenerator<string> {
   const { baseUrl, fastMode } = getConfig();
-  if (!baseUrl || !model)
-    throw new Error("AI Buddy is not set up yet: open Buddy Home → Settings and fill in Base URL, API Key and Model.");
+  const problem = setupProblem();
+  if (problem) throw problem;
   const idle = new AbortController();
   let timer: NodeJS.Timeout | undefined;
   const bump = () => {
@@ -189,7 +228,8 @@ async function* stream(
   }
   if (!res.ok || !res.body) {
     const detail = body.length > MAX_ERROR_BODY ? `${body.slice(0, MAX_ERROR_BODY)}…` : body;
-    const hint = HTTP_HINTS[res.status] ? `${HTTP_HINTS[res.status]}\n\n` : "";
+    const known = httpHint(res.status, getConfig().provider);
+    const hint = known ? `${known}\n\n` : "";
     throw new Error(`${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
   }
 

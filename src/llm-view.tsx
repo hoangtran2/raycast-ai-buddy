@@ -10,7 +10,8 @@ import {
   Toast,
 } from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
-import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, streamChat } from "./llm";
+import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, SetupError, streamChat } from "./llm";
+import { KeyActions } from "./setup-actions";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
@@ -122,6 +123,7 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
   const { model } = getConfig();
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string>();
+  const [needsKey, setNeedsKey] = useState(false);
   const [totalMs, setTotalMs] = useState<number>();
   const [run, setRun] = useState<Run>({ id: 0, at: startedAt, idea: "", previous: "" });
   // Read once per request (custom prompts come from a file), not on every loading tick.
@@ -162,7 +164,11 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
         }
         if (cacheable && full.trim()) setCachedLookup(text, system, full);
       } catch (e) {
-        if (!controller.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+        if (!controller.signal.aborted) {
+          const message = e instanceof Error ? e.message : String(e);
+          setNeedsKey(e instanceof SetupError ? e.kind === "missing-key" : /^The API key /.test(message));
+          setError(message);
+        }
       } finally {
         if (!controller.signal.aborted) setTotalMs(Date.now() - run.at);
       }
@@ -188,6 +194,7 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     result,
     lessons,
     error,
+    needsKey,
     isLoading,
     isRevision: run.previous !== "",
     regenerate,
@@ -262,7 +269,7 @@ function EditableForm(request: LLMRequest) {
           {hasIdea && <Action title="Apply Idea" icon={Icon.Wand} onAction={revise} />}
           {answer && primary}
           {answer && secondary}
-          {llm.error && settingsAction}
+          {llm.error && (llm.needsKey ? <KeyActions provider={getConfig().provider} /> : settingsAction)}
           <Action
             title="Start over"
             icon={Icon.ArrowClockwise}
@@ -450,7 +457,7 @@ function ResultDetail(request: LLMRequest) {
       actions={
         <ActionPanel>
           {/* One rule everywhere: Enter copies, ⌘L listens. */}
-          {llm.error && settingsAction}
+          {llm.error && (llm.needsKey ? <KeyActions provider={getConfig().provider} /> : settingsAction)}
           {copyText && <Action.CopyToClipboard content={copyText} />}
           {english && (
             <Action
