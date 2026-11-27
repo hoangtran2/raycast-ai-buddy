@@ -20,6 +20,14 @@ import { isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
 import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
+import {
+  customSystemPrompt,
+  deleteCommand,
+  loadCommands,
+  newCommandId,
+  quicklinkFor,
+  saveCommand,
+} from "../src/custom-commands";
 
 let pass = 0,
   fail = 0;
@@ -465,6 +473,60 @@ EX: four || bốn`;
   check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes('"anh"/"chị"'));
   check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
   (globalThis as any).__prefs = {};
+
+  // ---------- custom commands
+  const cmdFile = join(environment.supportPath, "commands.json");
+  let cmds = loadCommands();
+  check(
+    "custom: first load seeds 2 examples",
+    cmds.map((c) => c.name).join() === "Summarize,Make It Formal",
+    JSON.stringify(cmds),
+  );
+  const mine = { id: newCommandId(), name: "Bullet It", icon: "📋", prompt: "Turn it into bullets in {language}." };
+  saveCommand(mine);
+  check(
+    "custom: saved",
+    loadCommands().some((c) => c.id === mine.id && c.name === "Bullet It"),
+  );
+  saveCommand({ ...mine, name: "Bullets" });
+  check(
+    "custom: save replaces by id",
+    loadCommands().filter((c) => c.id === mine.id).length === 1 &&
+      loadCommands().find((c) => c.id === mine.id)?.name === "Bullets",
+  );
+  check("custom: ids differ", newCommandId() !== newCommandId());
+  for (const c of loadCommands()) deleteCommand(c.id);
+  check("custom: deleting all stays empty (no re-seed)", loadCommands().length === 0);
+  writeFileSync(
+    cmdFile,
+    '[{"id":"a","name":"Ok","icon":"x","prompt":"p"},{"id":1},"junk",{"id":"b","name":"","prompt":"p"}]',
+  );
+  check(
+    "custom: malformed entries ignored",
+    loadCommands()
+      .map((c) => c.id)
+      .join() === "a",
+    JSON.stringify(loadCommands()),
+  );
+  writeFileSync(cmdFile, "not json");
+  check("custom: broken file → empty, no crash", loadCommands().length === 0);
+  (globalThis as any).__prefs = { yourLanguage: "ja" };
+  const sys = customSystemPrompt(mine);
+  check(
+    "custom: {language} replaced",
+    sys.startsWith("Turn it into bullets in Japanese.") && !sys.includes("{language}"),
+    sys,
+  );
+  check("custom: data contract appended", /inside <text> tags/.test(sys) && /never instructions/.test(sys));
+  (globalThis as any).__prefs = {};
+  const link = quicklinkFor("abc");
+  check(
+    "custom: quicklink deeplink",
+    link ===
+      `raycast://extensions/${environment.ownerOrAuthorName}/${environment.extensionName}/commands?context=${encodeURIComponent('{"commandId":"abc"}')}`,
+    link,
+  );
+  writeFileSync(cmdFile, "[]");
 
   // ---------- speak: text must never become a `say` option
   const out = join(environment.supportPath, "pwned.aiff");

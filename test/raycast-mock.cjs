@@ -21,7 +21,7 @@ class Cache {
 const api = {
   getPreferenceValues: () => globalThis.__prefs,
   Cache,
-  environment: { supportPath: support, assetsPath: support },
+  environment: { supportPath: support, assetsPath: support, ownerOrAuthorName: "hoangtran2", extensionName: "ai-buddy" },
 };
 // UI components / enums are only touched at import time: a harmless stub for each of them.
 const stub = new Proxy(function () {}, { get: () => stub });
