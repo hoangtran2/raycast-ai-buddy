@@ -96,10 +96,6 @@ export class SetupError extends Error {
     super(message);
     this.name = "SetupError";
   }
-
-  get needsKey(): boolean {
-    return this.kind === "missing-key";
-  }
 }
 
 /** What stops AI Buddy from calling the model with the current Settings, if anything. */
@@ -113,23 +109,8 @@ export function setupProblem(): SetupError | undefined {
       );
     return undefined; // a local server such as Ollama needs no key
   }
-  if (!apiKey)
-    return new SetupError(
-      "missing-key",
-      `Add your ${provider.name} API key in Settings → API Key.\n\nGet one here: ${provider.keyUrl}`,
-    );
+  if (!apiKey) return new SetupError("missing-key", `Add your ${provider.name} API key in Settings → API Key.`);
   return undefined;
-}
-
-/** An HTTP error from the provider; `needsKey` = the key is missing, wrong or not allowed. */
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly needsKey: boolean,
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
 }
 
 /** Some providers answer a bad key or model with a plain 400 (Gemini: "API key not valid", OpenRouter: "not a valid model ID"). */
@@ -141,12 +122,11 @@ function effectiveStatus(status: number, body: string): number {
 }
 
 function httpHint(status: number, provider: Provider): string | undefined {
-  const getKey = provider.keyUrl ? ` Get a key: ${provider.keyUrl}` : "";
   switch (status) {
     case 401:
-      return `The API key is wrong or expired: check it in Settings.${getKey}`;
+      return `The API key is wrong or expired: check it in Settings.`;
     case 403:
-      return `The API key is not allowed to use this model: check Settings.${getKey}`;
+      return `The API key is not allowed to use this model: check Settings.`;
     case 404:
       return provider.id === "custom"
         ? "Custom AI URL or Model not found: check Settings."
@@ -254,10 +234,7 @@ async function* stream(
     const status = effectiveStatus(res.status, body);
     const known = httpHint(status, getConfig().provider);
     const hint = known ? `${known}\n\n` : "";
-    throw new ApiError(
-      `${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`,
-      status === 401 || status === 403,
-    );
+    throw new Error(`${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
   }
 
   const { protocol } = getConfig().provider;

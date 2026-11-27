@@ -8,8 +8,6 @@ export type Provider = {
   name: string;
   baseUrl: string;
   defaultModel: string;
-  /** Where to create an API key. */
-  keyUrl?: string;
   protocol: Protocol;
 };
 
@@ -20,7 +18,6 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     name: "Google Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     defaultModel: "gemini-3.5-flash-lite",
-    keyUrl: "https://aistudio.google.com/apikey",
     protocol: "openai",
   },
   openai: {
@@ -28,7 +25,6 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     name: "OpenAI",
     baseUrl: "https://api.openai.com/v1",
     defaultModel: "gpt-5-mini",
-    keyUrl: "https://platform.openai.com/api-keys",
     protocol: "openai",
   },
   claude: {
@@ -36,7 +32,6 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     name: "Claude",
     baseUrl: "https://api.anthropic.com/v1",
     defaultModel: "claude-haiku-5-5",
-    keyUrl: "https://platform.claude.com/settings/keys",
     protocol: "anthropic",
   },
   groq: {
@@ -44,7 +39,6 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     name: "Groq",
     baseUrl: "https://api.groq.com/openai/v1",
     defaultModel: "openai/gpt-oss-20b",
-    keyUrl: "https://console.groq.com/keys",
     protocol: "openai",
   },
   openrouter: {
@@ -52,7 +46,6 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
     name: "OpenRouter",
     baseUrl: "https://openrouter.ai/api/v1",
     defaultModel: "google/gemini-3.5-flash-lite",
-    keyUrl: "https://openrouter.ai/settings/keys",
     protocol: "openai",
   },
   custom: { id: "custom", name: "Custom", baseUrl: "", defaultModel: "", protocol: "openai" },

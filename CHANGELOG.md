@@ -6,4 +6,4 @@
 - Buddy Draft Reply: reply drafts with idea-based revisions
 - Buddy Polish English: polished English plus grammar lessons
 - Buddy Home: guide, quick run, settings and editable prompts
-- Providers: Google Gemini (free key, default), OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint; Buddy Home guides you to a key
+- Providers: Google Gemini (free key, default), OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible endpoint (own proxy, local LLM)

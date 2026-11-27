@@ -11,12 +11,11 @@ Raycast extension for daily chat work between English and your language (Vietnam
 
 ## Setup
 
-1. Open **Buddy Home**. Without a key it shows **Get a free Gemini key**: press ↵, sign in with Google, create a key (free, no card).
-2. Press ⌘⇧, (Open Settings) and paste it into **API Key**. Done.
+Pick a **Provider** in Settings and paste its **API Key**. Gemini is the default and has a free key.
 
 Settings (Raycast → Extensions → AI Buddy):
 
-- **Provider**: Google Gemini (default, free key at aistudio.google.com/apikey), OpenAI, Claude, Groq, OpenRouter, or Custom.
+- **Provider**: Google Gemini (default, free key), OpenAI, Claude, Groq, OpenRouter, or Custom.
 - **API Key**: the chosen provider's key.
 - **Model**: empty = the provider's default (Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-5-mini`, Claude `claude-haiku-5-5`, Groq `openai/gpt-oss-20b`, OpenRouter `google/gemini-3.5-flash-lite`).
 - **Native Language**: Translate goes English ⇄ it; word meanings and grammar lessons use it (default Vietnamese).

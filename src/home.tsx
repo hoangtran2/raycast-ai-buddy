@@ -10,8 +10,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState } from "react";
-import { getConfig, isInsecureEndpoint, setupProblem } from "./llm";
-import { KeyActions } from "./setup-actions";
+import { getConfig, isInsecureEndpoint } from "./llm";
 import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
@@ -26,8 +25,6 @@ const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = 
 
 export function BuddyHome() {
   const { baseUrl, model, provider } = getConfig();
-  const needsKey = setupProblem()?.kind === "missing-key";
-  const free = provider.id === "gemini";
   const t = ui();
   const [text, setText] = useState("");
   const typed = text.trim();
@@ -50,21 +47,6 @@ export function BuddyHome() {
       searchBarPlaceholder="Input text, then pick a buddy and press ↵"
       navigationTitle="AI Buddy"
     >
-      {needsKey && (
-        <List.Section title={t.setupSection}>
-          <List.Item
-            title={t.setupTitle(provider.name, free)}
-            subtitle={t.setupSubtitle}
-            icon={{ source: Icon.Key, tintColor: Color.Orange }}
-            detail={<List.Item.Detail markdown={t.setupGuide(provider.name, free)} />}
-            actions={
-              <ActionPanel>
-                <KeyActions provider={provider} />
-              </ActionPanel>
-            }
-          />
-        </List.Section>
-      )}
       <List.Section
         title={typed ? t.runWith(`${typed.slice(0, 40)}${typed.length > 40 ? "…" : ""}`) : t.featuresSection}
       >

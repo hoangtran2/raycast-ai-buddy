@@ -242,8 +242,8 @@ async function main() {
     check("gemini bad key throws", false);
   } catch (e: any) {
     check(
-      "gemini 400 'API key not valid' → key hint + needsKey",
-      e.message.startsWith("The API key is wrong") && e.needsKey === true,
+      "gemini 400 'API key not valid' → key hint",
+      e.message.startsWith("The API key is wrong"),
       e.message,
     );
   }
@@ -255,16 +255,9 @@ async function main() {
   } catch (e: any) {
     check(
       "400 invalid model → Model field hint",
-      e.message.startsWith("Model not found at OpenRouter") && e.needsKey === false,
+      e.message.startsWith("Model not found at OpenRouter"),
       e.message,
     );
-  }
-  scenario = "claude-401";
-  (globalThis as any).__prefs = { provider: "claude", apiKey: "k", model: "m", fastMode: true };
-  try {
-    await collect();
-  } catch (e: any) {
-    check("401 → needsKey", e.needsKey === true);
   }
   Object.assign(PROVIDERS.gemini, { baseUrl: realUrls.gemini });
   Object.assign(PROVIDERS.openrouter, { baseUrl: realUrls.openrouter });
@@ -278,8 +271,8 @@ async function main() {
   } catch (e: any) {
     check("missing key → SetupError missing-key", e instanceof SetupError && e.kind === "missing-key", String(e));
     check(
-      "…names the provider and the key page",
-      /Google Gemini/.test(e.message) && /aistudio\.google\.com\/apikey/.test(e.message),
+      "…names the provider, no link",
+      /Add your Google Gemini API key/.test(e.message) && !/https?:/.test(e.message),
       e.message,
     );
   }

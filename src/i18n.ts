@@ -71,19 +71,6 @@ Press **↵** to view and edit each buddy's prompt: role, tone, rules, examples�
 The output format is kept fixed by the code, so edits can't break the screens. The default can always be restored (**⌃X**).
 
 Saved in \`prompts.json\` in the Data Folder.`,
-  setupSection: "Get started",
-  setupTitle: (provider: string, free: boolean): string =>
-    free ? "Get a free Gemini key" : `Add your ${provider} API key`,
-  setupSubtitle: "Takes a minute, only once",
-  setupGuide: (provider: string, free: boolean): string => `## 🔑 Set up AI Buddy
-AI Buddy needs a **${provider}** API key.${free ? " Gemini keys are **free**, no card needed." : ""}
-
-1. Press **↵** to open the key page${free ? " (sign in with Google)" : ""}
-2. Create a key and **copy** it
-3. Press **⌘⇧,** (Open Settings) → paste it into **API Key**
-
-Prefer OpenAI, Claude, Groq, OpenRouter or your own server? Change **Provider** in Settings.`,
-  getKey: (provider: string, free: boolean): string => (free ? "Get a Free Gemini Key" : `Get a ${provider} Key`),
   settingsSubtitle: "Provider, API key, model, your language, hotkeys",
   settingsGuide: `## ⚙️ Settings
 Press **↵** to open AI Buddy's settings in Raycast:

@@ -114,7 +114,7 @@
       "title": "API Key",
       "type": "password",
       "required": false,
-      "description": "Key for the selected provider. Buddy Home links to where to get one."
+      "description": "Key for the selected provider."
     },
     {
       "name": "model",
