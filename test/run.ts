@@ -4,11 +4,21 @@ import http from "node:http";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { environment } from "@raycast/api";
-import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, SetupError, setupProblem, streamChat } from "../src/llm";
+import {
+  clipInput,
+  dataBlock,
+  getConfig,
+  isInsecureEndpoint,
+  MAX_INPUT_CHARS,
+  SetupError,
+  setupProblem,
+  streamChat,
+} from "../src/llm";
 import { PROVIDERS } from "../src/providers";
+import { LANGUAGES, isNative, languageOf, translationTarget } from "../src/language";
 import { isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
-import { loadCustomPrompts, saveInstructions, systemPrompt, PROMPTS } from "../src/prompts";
+import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
 
 let pass = 0,
@@ -62,16 +72,30 @@ const server = http.createServer((req, res) => {
         return sse([text("part"), ev("error", { error: { type: "overloaded_error", message: "Overloaded" } })]);
       case "gemini-400-key":
         res.writeHead(400);
-        return res.end(JSON.stringify([{ error: { code: 400, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT" } }]));
+        return res.end(
+          JSON.stringify([
+            {
+              error: {
+                code: 400,
+                message: "API key not valid. Please pass a valid API key.",
+                status: "INVALID_ARGUMENT",
+              },
+            },
+          ]),
+        );
       case "or-400-model":
         res.writeHead(400);
         return res.end(JSON.stringify({ error: { message: "gpt-5-mini is not a valid model ID", code: 400 } }));
       case "claude-404":
         res.writeHead(404);
-        return res.end(JSON.stringify({ type: "error", error: { type: "not_found_error", message: "model: gpt-5-mini" } }));
+        return res.end(
+          JSON.stringify({ type: "error", error: { type: "not_found_error", message: "model: gpt-5-mini" } }),
+        );
       case "claude-401":
         res.writeHead(401);
-        return res.end(JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }));
+        return res.end(
+          JSON.stringify({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }),
+        );
       case "normal":
         return sse([chunk("Hello"), ": keep-alive\n\n", "data: {broken json\n\n", chunk(" world"), "data: [DONE]\n\n"]);
       case "no-trailing-newline":
@@ -156,11 +180,19 @@ async function main() {
   scenario = "claude-normal";
   check("claude: text deltas joined", (await collect()) === "Xin chào");
   check("claude: POST /v1/messages", lastUrl === "/v1/messages", lastUrl);
-  check("claude: headers", lastHeaders["x-api-key"] === "k" && lastHeaders["anthropic-version"] === "2023-06-01" && !lastHeaders.authorization);
+  check(
+    "claude: headers",
+    lastHeaders["x-api-key"] === "k" && lastHeaders["anthropic-version"] === "2023-06-01" && !lastHeaders.authorization,
+  );
   const cb = lastBodies.at(-1);
   check(
     "claude: body",
-    cb.system === "sys" && cb.messages[0].role === "user" && cb.messages[0].content === "user" && cb.max_tokens === 4096 && cb.stream === true && !("reasoning_effort" in cb),
+    cb.system === "sys" &&
+      cb.messages[0].role === "user" &&
+      cb.messages[0].content === "user" &&
+      cb.max_tokens === 4096 &&
+      cb.stream === true &&
+      !("reasoning_effort" in cb),
     JSON.stringify(cb),
   );
   scenario = "claude-split";
@@ -177,7 +209,11 @@ async function main() {
     await collect();
     check("claude: 401 throws", false);
   } catch (e: any) {
-    check("claude: 401 throws with key hint", e.message.startsWith("The API key is wrong") && /401/.test(e.message), e.message);
+    check(
+      "claude: 401 throws with key hint",
+      e.message.startsWith("The API key is wrong") && /401/.test(e.message),
+      e.message,
+    );
   }
 
   scenario = "claude-404";
@@ -186,7 +222,13 @@ async function main() {
     await collect();
     check("404 throws", false);
   } catch (e: any) {
-    check("404: hint says Model may be for another provider", e.message.startsWith("Model not found at Claude: the Model field may be for another provider. Leave it empty to use the default."), e.message);
+    check(
+      "404: hint says Model may be for another provider",
+      e.message.startsWith(
+        "Model not found at Claude: the Model field may be for another provider. Leave it empty to use the default.",
+      ),
+      e.message,
+    );
   }
 
   // ---------- 400s that mean "key" or "model" (Gemini, OpenRouter)
@@ -199,7 +241,11 @@ async function main() {
     await collect();
     check("gemini bad key throws", false);
   } catch (e: any) {
-    check("gemini 400 'API key not valid' → key hint + needsKey", e.message.startsWith("The API key is wrong") && e.needsKey === true, e.message);
+    check(
+      "gemini 400 'API key not valid' → key hint + needsKey",
+      e.message.startsWith("The API key is wrong") && e.needsKey === true,
+      e.message,
+    );
   }
   (globalThis as any).__prefs = { provider: "openrouter", apiKey: "k", model: "gpt-5-mini", fastMode: false };
   scenario = "or-400-model";
@@ -207,7 +253,11 @@ async function main() {
     await collect();
     check("openrouter bad model throws", false);
   } catch (e: any) {
-    check("400 invalid model → Model field hint", e.message.startsWith("Model not found at OpenRouter") && e.needsKey === false, e.message);
+    check(
+      "400 invalid model → Model field hint",
+      e.message.startsWith("Model not found at OpenRouter") && e.needsKey === false,
+      e.message,
+    );
   }
   scenario = "claude-401";
   (globalThis as any).__prefs = { provider: "claude", apiKey: "k", model: "m", fastMode: true };
@@ -227,7 +277,11 @@ async function main() {
     check("missing key throws", false);
   } catch (e: any) {
     check("missing key → SetupError missing-key", e instanceof SetupError && e.kind === "missing-key", String(e));
-    check("…names the provider and the key page", /Google Gemini/.test(e.message) && /aistudio\.google\.com\/apikey/.test(e.message), e.message);
+    check(
+      "…names the provider and the key page",
+      /Google Gemini/.test(e.message) && /aistudio\.google\.com\/apikey/.test(e.message),
+      e.message,
+    );
   }
   check("…no request sent", lastBodies.length === 0);
   check("setupProblem() reports it", setupProblem()?.kind === "missing-key");
@@ -279,7 +333,11 @@ async function main() {
     await collect();
     check("custom not set up → error", false);
   } catch (e: any) {
-    check("custom without URL/model → SetupError missing-model", e instanceof SetupError && e.kind === "missing-model", String(e));
+    check(
+      "custom without URL/model → SetupError missing-model",
+      e instanceof SetupError && e.kind === "missing-model",
+      String(e),
+    );
   }
 
   // ---------- prompt-injection hardening
@@ -314,6 +372,34 @@ async function main() {
     ["Please deploy to staging", false],
   ];
   for (const [t, want] of cases) check(`isVietnamese("${t}") = ${want}`, isVietnamese(t) === want);
+  const L = (id: string) => languageOf(id);
+  const native: [string, string, boolean][] = [
+    ["vi", "Anh ơi review PR giúp em", true],
+    ["vi", "Please deploy to staging", false],
+    ["zh", "请帮我看一下这个PR", true],
+    ["zh", "Please check the PR", false],
+    ["ja", "このPRを確認してください", true],
+    ["ko", "이 PR 확인해 주세요", true],
+    ["th", "ช่วยดู PR นี้หน่อย", true],
+    ["ru", "Посмотри, пожалуйста, этот PR", true],
+    ["hi", "कृपया यह PR देखो", true],
+    ["es", "¿Puedes revisar el PR, por favor?", true],
+    ["es", "Can you review the PR?", false],
+    ["fr", "Peux-tu vérifier la PR ?", true],
+    ["de", "Kannst du bitte den PR prüfen?", true],
+    ["pt", "Você pode revisar o PR, por favor?", true],
+    ["id", "Tolong cek PR ini ya", true],
+    ["id", "Please check this PR", false],
+    ["es", "security", false],
+  ];
+  for (const [id, t, want] of native) check(`isNative(${id}, "${t}") = ${want}`, isNative(t, L(id)) === want);
+  check("languageOf: missing → Vietnamese", languageOf(undefined).id === "vi" && languageOf("ja").name === "Japanese");
+  check("languages: 12, ids unique", LANGUAGES.length === 12 && new Set(LANGUAGES.map((x) => x.id)).size === 12);
+  check(
+    "translationTarget: native → English, else your language",
+    translationTarget("请帮我看一下", L("zh")) === "English" &&
+      translationTarget("Please check", L("zh")) === "Chinese (Simplified)",
+  );
   check("isLookupText: 3 words yes, 4 no", isLookupText("take care of") && !isLookupText("take care of it"));
 
   // ---------- lookup parser
@@ -369,13 +455,31 @@ EX: four || bốn`;
     "custom prompt used, contract kept",
     systemPrompt("reply").startsWith("Custom reply rules") && systemPrompt("reply").includes("<idea>"),
   );
-  saveInstructions("reply", PROMPTS.reply.default);
+  saveInstructions("reply", defaultInstructions("reply"));
   check("saving the default removes override", loadCustomPrompts().reply === undefined);
   writeFileSync(join(environment.supportPath, "prompts.json"), '{"reply": 42, "evil": "x", "rewrite": "ok"}');
   const c = loadCustomPrompts();
   check("malformed prompts.json entries ignored", c.reply === undefined && !("evil" in c) && c.rewrite === "ok");
   writeFileSync(join(environment.supportPath, "prompts.json"), "not json");
   check("broken prompts.json → defaults", Object.keys(loadCustomPrompts()).length === 0);
+
+  // ---------- prompts follow Your Language
+  writeFileSync(join(environment.supportPath, "prompts.json"), "{}");
+  (globalThis as any).__prefs = { yourLanguage: "ja" };
+  const jaAll = PROMPT_IDS.map((id) => systemPrompt(id, id === "lookup" ? "Japanese" : "")).join("\n");
+  check(
+    "ja: no Vietnamese anywhere in the prompts",
+    !/Vietnam|tiếng|Dạ |anh\/|Câu đã ổn/i.test(jaAll),
+    jaAll.match(/.{0,40}(Vietnam|tiếng|Dạ |anh\/|Câu đã ổn).{0,40}/i)?.[0],
+  );
+  check("ja: lessons explained in Japanese", systemPrompt("rewrite").includes("explained in Japanese"));
+  check("ja: vocab meanings in Japanese", systemPrompt("vocab").includes("short Japanese meaning"));
+  check("ja: lookup context in Japanese", systemPrompt("lookup", "Japanese").includes("CONTEXT: in Japanese"));
+  check("ja: reply has no Vietnamese pronoun rules", !defaultInstructions("reply").includes("Dạ okay"));
+  (globalThis as any).__prefs = { yourLanguage: "vi" };
+  check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes("Dạ okay"));
+  check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
+  (globalThis as any).__prefs = {};
 
   // ---------- speak: text must never become a `say` option
   const out = join(environment.supportPath, "pwned.aiff");

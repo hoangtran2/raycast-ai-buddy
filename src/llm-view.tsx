@@ -23,6 +23,7 @@ import {
 import { KeyActions } from "./setup-actions";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
+import { isNative, languageOf, translationTarget, yourLanguage } from "./language";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
@@ -30,24 +31,9 @@ export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
 export type LLMRequest = { mode: Mode; text: string; startedAt: number };
 
-const VIETNAMESE_DIACRITICS = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
-// Common words of Vietnamese typed without diacritics (avoiding ones that are also common English words).
-const VIETNAMESE_PLAIN_WORDS = new Set(
-  (
-    "ai co ko k khong hok vo vao o tren duoi nhe nha oi anh em chi minh dc duoc roi chua gi sao nao la cua cho voi " +
-    "va thi nhung neu khi de lam phai xong di den ve nay kia hom mai sang chieu toi giup nho luon lien het dang se " +
-    "da bi cung con ban biet thay muon hoi tra loi gui xem coi nua thoi vay nhi"
-  ).split(" "),
-);
-
 /** Vietnamese with or without diacritics, possibly mixed with English work terms. */
-export function isVietnamese(text: string): boolean {
-  if (VIETNAMESE_DIACRITICS.test(text)) return true;
-  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
-  const hits = words.filter((w) => VIETNAMESE_PLAIN_WORDS.has(w)).length;
-  // Need several hits, so an English sentence with a Vietnamese name or two stays English.
-  return hits >= 3 || (hits >= 2 && hits / words.length >= 0.25) || (words.length <= 3 && hits / words.length >= 0.5);
-}
+export const isVietnamese = (text: string): boolean => isNative(text, languageOf("vi"));
+
 /** The one placeholder used everywhere something is still on its way. */
 const LOADING = "⏳ Loading…";
 
@@ -63,8 +49,9 @@ function splitLessons(output: string): { main: string; lessons: string } {
 
 function buildPrompt(mode: Mode, text: string): { title: string; system: string } {
   if (mode === "translate") {
-    const target = isVietnamese(text) ? "English" : "Vietnamese";
-    const title = target === "English" ? "🇬🇧 EN" : "🇻🇳 VI";
+    const lang = yourLanguage();
+    const target = translationTarget(text, lang);
+    const title = target === "English" ? "🇬🇧 English" : `${lang.flag} ${lang.name}`;
     // A word or short phrase is a dictionary lookup: meanings, usage and examples in one streamed answer.
     return { title, system: systemPrompt(isLookupText(text) ? "lookup" : "translate", target) };
   }
@@ -385,7 +372,8 @@ async function play(action: () => Promise<void>) {
 function ResultDetail(request: LLMRequest) {
   const t = ui();
   const llm = useLLM(request);
-  const toEnglish = isVietnamese(request.text);
+  const lang = yourLanguage();
+  const toEnglish = isNative(request.text, lang);
   // A word / short phrase in either language is a dictionary lookup (same rule as the translate prompt).
   const isLookup = isLookupText(request.text);
   const safeResult = stripImages(llm.result);
@@ -438,7 +426,10 @@ function ResultDetail(request: LLMRequest) {
 
   const metadata = !llm.error && !isLookup && (
     <Detail.Metadata>
-      <Detail.Metadata.Label title={t.direction} text={toEnglish ? t.toEnglish : t.toVietnamese} />
+      <Detail.Metadata.Label
+        title={t.direction}
+        text={toEnglish ? `${lang.name} → English` : `English → ${lang.name}`}
+      />
       <Detail.Metadata.Separator />
       {pron.items.length > 0 ? (
         <>

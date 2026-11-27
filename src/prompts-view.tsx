@@ -13,7 +13,16 @@ import {
 } from "@raycast/api";
 import { useState } from "react";
 import { ui } from "./i18n";
-import { loadCustomPrompts, PROMPT_IDS, PromptId, PROMPTS, saveInstructions } from "./prompts";
+import {
+  contractText,
+  defaultInstructions,
+  loadCustomPrompts,
+  PROMPT_IDS,
+  PromptId,
+  PROMPTS,
+  saveInstructions,
+} from "./prompts";
+import { yourLanguage } from "./language";
 
 const fence = (text: string) => "```\n" + text + "\n```";
 
@@ -28,7 +37,7 @@ export function PromptList() {
       {PROMPT_IDS.map((id) => {
         const def = PROMPTS[id];
         const edited = custom[id] !== undefined;
-        const instructions = custom[id] ?? def.default;
+        const instructions = custom[id] ?? defaultInstructions(id);
         return (
           <List.Item
             key={id}
@@ -42,7 +51,7 @@ export function PromptList() {
 ${fence(instructions)}
 ### 🔒 ${t.fixedPart}
 _${t.fixedPartNote}_
-${fence(def.contract(id === "translate" || id === "lookup" ? "<English | Vietnamese>" : ""))}`}
+${fence(contractText(id, id === "translate" || id === "lookup" ? `<English | ${yourLanguage().name}>` : ""))}`}
               />
             }
             actions={
@@ -80,7 +89,7 @@ function PromptForm({ id, onSaved }: { id: PromptId; onSaved: () => void }) {
   const { pop } = useNavigation();
   const t = ui();
   const def = PROMPTS[id];
-  const [text, setText] = useState(loadCustomPrompts()[id] ?? def.default);
+  const [text, setText] = useState(loadCustomPrompts()[id] ?? defaultInstructions(id));
 
   return (
     <Form
@@ -101,7 +110,7 @@ function PromptForm({ id, onSaved }: { id: PromptId; onSaved: () => void }) {
             title="Fill in Default"
             icon={Icon.ArrowCounterClockwise}
             shortcut={{ modifiers: ["ctrl"], key: "x" }}
-            onAction={() => setText(def.default)}
+            onAction={() => setText(defaultInstructions(id))}
           />
         </ActionPanel>
       }
