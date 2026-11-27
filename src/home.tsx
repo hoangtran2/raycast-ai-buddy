@@ -15,6 +15,7 @@ import { LLMView, Mode } from "./llm-view";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 import { PromptList } from "./prompts-view";
+import { CommandList } from "./commands";
 import { ui } from "./i18n";
 
 const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = [
@@ -86,6 +87,18 @@ export function BuddyHome() {
         ))}
       </List.Section>
       <List.Section title={t.settingsSection}>
+        <List.Item
+          title="My Commands"
+          subtitle={t.commandsSubtitle}
+          icon={{ source: Icon.Stars, tintColor: Color.SecondaryText }}
+          detail={<List.Item.Detail markdown={t.commandsGuide} />}
+          actions={
+            <ActionPanel>
+              <Action.Push title="Open My Commands" icon={Icon.List} target={<CommandList />} />
+              {settingsAction}
+            </ActionPanel>
+          }
+        />
         <List.Item
           title="Prompts"
           subtitle={t.promptsSubtitle}

@@ -58,6 +58,19 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 - **⌘⇧C** Copy
 - **⌘R** Start over`,
   },
+  commandsSubtitle: "Your own AI commands",
+  commandsGuide: `## ✨ My Commands
+Make your own AI commands: a name and a prompt, run on the selected text. Also as **Buddy Commands** in Raycast.
+
+### How to use
+1. Press **↵** → **Create Command** (⌘N): name, icon and what the AI should do
+2. Select text in any app, open Buddy Commands, pick the command and press **↵**
+3. Hotkey: on a command, **⌘K → Create Quicklink**, then give the Quicklink a hotkey in Raycast
+
+Write \`{language}\` in a prompt for your Native Language (${lang} now). Two examples to start: Summarize and Make It Formal.
+
+### In the result
+- **↵** Copy · **⌘⇧V** Paste in the active app · **⌘R** Regenerate`,
   promptsSubtitle: "Customize each buddy's prompt",
   promptsGuide: `## ✍️ Prompts
 Press **↵** to view and edit each buddy's prompt: role, tone, rules, examples…

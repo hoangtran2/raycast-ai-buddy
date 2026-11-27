@@ -59,6 +59,13 @@
       "icon": "buddy-polish.png"
     },
     {
+      "name": "commands",
+      "title": "Buddy Commands",
+      "description": "Create your own AI commands with your own prompts and run them on the selected text",
+      "mode": "view",
+      "icon": "buddy.png"
+    },
+    {
       "name": "result",
       "title": "Buddy Home",
       "description": "Guide, settings, prompts and quick run for all buddies",

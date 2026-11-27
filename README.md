@@ -7,6 +7,7 @@ Raycast extension for daily chat work between English and your language (Vietnam
 | Buddy Translate | ⌃⌘T | English ⇄ your language, for the selected / typed text |
 | Buddy Draft Reply | ⌃⌘R | Drafts a reply for the selected messages; refine with an idea |
 | Buddy Polish English | ⌃⌘E | Polishes an English draft and lists grammar lessons |
+| Buddy Commands | – | Your own AI commands: a name + a prompt, run on the selected text; a hotkey each via ⌘K → Create Quicklink |
 | Buddy Home | – | Guide, settings, quick run; also the result view opened by the commands above |
 
 ## Setup

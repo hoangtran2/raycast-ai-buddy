@@ -15,11 +15,13 @@ import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./l
 import { ui } from "./i18n";
 import { isNative, languageOf, translationTarget, yourLanguage } from "./language";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
+import { CustomCommand, customSystemPrompt } from "./custom-commands";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
-export type LLMRequest = { mode: Mode; text: string; startedAt: number };
+/** `custom` = a command the user made in Buddy Commands (its prompt in `custom`). */
+export type LLMRequest = { mode: Mode | "custom"; text: string; startedAt: number; custom?: CustomCommand };
 
 /** Vietnamese with or without diacritics, possibly mixed with English work terms. */
 export const isVietnamese = (text: string): boolean => isNative(text, languageOf("vi"));
@@ -37,7 +39,9 @@ function splitLessons(output: string): { main: string; lessons: string } {
   return { main: output.slice(0, at).trim(), lessons: output.slice(at + LESSONS_MARKER.length).trim() };
 }
 
-function buildPrompt(mode: Mode, text: string): { title: string; system: string } {
+function buildPrompt(mode: Mode | "custom", text: string, custom?: CustomCommand): { title: string; system: string } {
+  if (mode === "custom" && custom)
+    return { title: `${custom.icon} ${custom.name}`, system: customSystemPrompt(custom) };
   if (mode === "translate") {
     const lang = yourLanguage();
     const target = translationTarget(text, lang);
@@ -105,14 +109,14 @@ type Run = { id: number; at: number; idea: string; previous: string };
  * Streams one LLM answer. Re-runs on a new selection, or via regenerate(idea, previous):
  * with `previous` the model revises that version instead of starting from scratch.
  */
-function useLLM({ mode, text, startedAt }: LLMRequest) {
+function useLLM({ mode, text, startedAt, custom }: LLMRequest) {
   const { model } = getConfig();
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string>();
   const [totalMs, setTotalMs] = useState<number>();
   const [run, setRun] = useState<Run>({ id: 0, at: startedAt, idea: "", previous: "" });
   // Read once per request (custom prompts come from a file), not on every loading tick.
-  const { title, system } = useMemo(() => buildPrompt(mode, text), [mode, text]);
+  const { title, system } = useMemo(() => buildPrompt(mode, text, custom), [mode, text, custom]);
 
   // A new selection starts a fresh run (Raycast may reuse this view).
   useEffect(() => {
@@ -254,7 +258,7 @@ function EditableForm(request: LLMRequest) {
           {answer && secondary}
           {llm.error && settingsAction}
           <Action
-            title="Start Over"
+            title="Start over"
             icon={Icon.ArrowClockwise}
             shortcut={Keyboard.Shortcut.Common.Refresh}
             onAction={startOver}
@@ -491,6 +495,41 @@ function ResultDetail(request: LLMRequest) {
   );
 }
 
+/** A user-made command (Buddy Commands): the answer as markdown; ↵ copies, ⌘⇧V pastes over the selection. */
+function CustomResult(request: LLMRequest) {
+  const llm = useLLM(request);
+  const answer = stripImages(llm.result);
+  const markdown = llm.error
+    ? `## ⚠️ Error\n\n\`\`\`\n${llm.error}\n\`\`\``
+    : answer || (llm.isLoading ? llm.pending : "_No answer._");
+  return (
+    <Detail
+      isLoading={llm.isLoading}
+      navigationTitle={`${llm.title} · ${llm.navigationTitle}`}
+      markdown={markdown}
+      actions={
+        <ActionPanel>
+          {llm.error && settingsAction}
+          {answer && <Action.CopyToClipboard content={answer} />}
+          {answer && (
+            <Action.Paste
+              title="Paste in Active App"
+              content={answer}
+              shortcut={{ modifiers: ["cmd", "shift"], key: "v" }}
+            />
+          )}
+          <Action
+            title="Regenerate"
+            icon={Icon.ArrowClockwise}
+            shortcut={Keyboard.Shortcut.Common.Refresh}
+            onAction={() => llm.regenerate()}
+          />
+        </ActionPanel>
+      }
+    />
+  );
+}
+
 export function LLMView(request: LLMRequest) {
   const { text, clipped } = clipInput(request.text);
   // Warnings, once per request: an oversized input was cut, or the endpoint is unencrypted.
@@ -509,5 +548,6 @@ export function LLMView(request: LLMRequest) {
   }, [request.text, request.startedAt]);
 
   const clippedRequest = { ...request, text };
+  if (request.mode === "custom") return <CustomResult {...clippedRequest} />;
   return request.mode === "translate" ? <ResultDetail {...clippedRequest} /> : <EditableForm {...clippedRequest} />;
 }
