@@ -197,6 +197,15 @@
       "type": "checkbox",
       "default": true,
       "required": false
+    },
+    {
+      "name": "quickReplace",
+      "title": "Polish English",
+      "label": "Quick Replace: replace the draft right away (no lessons)",
+      "description": "The Buddy Polish English hotkey pastes the polished draft over the selection, without the result view and lessons. Undo with ⌘Z in the app.",
+      "type": "checkbox",
+      "default": false,
+      "required": false
     }
   ],
   "dependencies": {

@@ -60,7 +60,7 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 4. **↵** replaces the selected draft with the new version
 
 ### ⚡ Quick Replace
-**⌘⇧R** here turns it on or off. When on, the hotkey replaces the selected draft right away: no result view, no lessons. **⌘Z** in the app undoes it.
+Turn it on in **Settings → Polish English** (**⌘⇧R** here opens it). When on, the hotkey replaces the selected draft right away: no result view, no lessons. **⌘Z** in the app undoes it.
 
 ### In the result
 - **↵** Replace draft (or apply the idea while typing one)

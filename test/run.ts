@@ -18,7 +18,6 @@ import {
   streamChat,
 } from "../src/llm";
 import { chosenModel, setModel } from "../src/model-store";
-import { quickReplaceOn, setQuickReplace } from "../src/options";
 import { checkKey, keyStatus } from "../src/key-status";
 import { PROVIDERS } from "../src/providers";
 import { LANGUAGES, isNative, languageOf, translationTarget } from "../src/language";
@@ -26,7 +25,7 @@ import { continueTargets, isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
 import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
-import { readPolished } from "../src/quick-replace";
+import { quickReplaceOn, readPolished } from "../src/quick-replace";
 
 let pass = 0,
   fail = 0;
@@ -577,12 +576,12 @@ async function main() {
     "continue: nothing to continue with an empty answer",
     continueTargets({ mode: "reply", input: "msg", output: "  ", toEnglish: false, isLookup: false }).length === 0,
   );
-  // ---------- Quick Replace on/off: saved by AI Buddy, off until turned on
-  check("options: Quick Replace starts off", quickReplaceOn() === false);
-  setQuickReplace(true);
-  check("options: Quick Replace turned on is remembered", quickReplaceOn() === true);
-  setQuickReplace(false);
-  check("options: Quick Replace turned off again", quickReplaceOn() === false);
+  // ---------- Quick Replace on/off: a Raycast setting, off unless ticked
+  globalThis.__prefs = {};
+  check("quick replace: off by default", quickReplaceOn() === false);
+  globalThis.__prefs = { quickReplace: true };
+  check("quick replace: on when ticked in Settings", quickReplaceOn() === true);
+  globalThis.__prefs = {};
 
   // ---------- Quick Replace: keep only the polished draft, stop at the lessons
   async function* chunks(parts: string[], seen: string[]) {

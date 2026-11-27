@@ -1,7 +1,10 @@
-import { Clipboard, closeMainWindow, showHUD, showToast, Toast } from "@raycast/api";
+import { Clipboard, closeMainWindow, getPreferenceValues, showHUD, showToast, Toast } from "@raycast/api";
 import { clipInput, dataBlock, modelFor, streamChat } from "./llm";
 import { cleanOutput, splitLessons } from "./llm-view";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
+
+/** Settings → Polish English → Quick Replace: the hotkey replaces the selected draft right away. */
+export const quickReplaceOn = () => getPreferenceValues<{ quickReplace?: boolean }>().quickReplace === true;
 
 /** Reads the answer until the lessons start (not shown here, so not waited for); returns the polished draft. */
 export async function readPolished(chunks: AsyncIterable<string>, draft: string): Promise<string> {
