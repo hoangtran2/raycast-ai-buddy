@@ -2,7 +2,7 @@ import type { Mode } from "./llm-view";
 import { yourLanguage } from "./language";
 import type { PromptId } from "./prompts";
 
-/** The app's own labels and guides (English); `lang` = Settings → Your Language. */
+/** The app's own labels and guides (English); `lang` = Settings → Native Language. */
 const strings = (lang: string) => ({
   featuresSection: "Buddies",
   runWith: (text: string): string => `Run with: "${text}"`,
@@ -89,10 +89,10 @@ Prefer OpenAI, Claude, Groq, OpenRouter or your own server? Change **Provider** 
 Press **↵** to open AI Buddy's settings in Raycast:
 
 - **Provider** - Gemini (free key), OpenAI, Claude, Groq, OpenRouter, or Custom
+- **Custom AI URL** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
 - **API Key** - the chosen provider's key, stored by Raycast (Keychain)
 - **Model** - empty = the provider's default model
-- **Your Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
-- **Custom Base URL** - Provider Custom only: an OpenAI-compatible endpoint (Ollama, LiteLLM…)
+- **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Hotkey** - assign a hotkey to each command in the right column
 - **Voice** - the macOS system voice (Accessibility → Read & Speak)
 
@@ -131,7 +131,7 @@ Suggested hotkeys: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E
   examples: "Examples",
   listenHint: (keys: string): string => `${keys} to listen to each one`,
   clipped: (max: string): string => `Text too long: only the first ${max} characters are sent`,
-  insecure: "Base URL uses http://: the API key and your text are sent unencrypted",
+  insecure: "Custom AI URL uses http://: the API key and your text are sent unencrypted",
   insecureShort: "⚠️ http, not encrypted",
 });
 

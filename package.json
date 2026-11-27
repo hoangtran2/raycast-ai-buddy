@@ -96,10 +96,18 @@
           "value": "openrouter"
         },
         {
-          "title": "Custom (OpenAI-compatible)",
+          "title": "Custom (own proxy / local LLM)",
           "value": "custom"
         }
       ]
+    },
+    {
+      "name": "baseUrl",
+      "title": "Custom AI URL",
+      "description": "Only for Provider: Custom. Your own proxy or a local LLM (Ollama, LM Studio): any OpenAI-compatible URL.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "http://localhost:11434/v1"
     },
     {
       "name": "apiKey",
@@ -118,8 +126,8 @@
     },
     {
       "name": "yourLanguage",
-      "title": "Your Language",
-      "description": "Buddy Translate translates between English and this language. Word meanings and grammar lessons use it too.",
+      "title": "Native Language",
+      "description": "Buddy Translate translates between English and your native language. Word meanings and grammar lessons use it too.",
       "type": "dropdown",
       "required": false,
       "default": "vi",
@@ -189,14 +197,6 @@
       "description": "Optional. Free key from dictionaryapi.com for more accurate IPA.",
       "type": "password",
       "required": false
-    },
-    {
-      "name": "baseUrl",
-      "title": "Custom Base URL",
-      "description": "Only for Provider: Custom. Any OpenAI-compatible endpoint, e.g. Ollama.",
-      "type": "textfield",
-      "required": false,
-      "placeholder": "https://…/v1"
     }
   ],
   "dependencies": {

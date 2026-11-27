@@ -1,6 +1,6 @@
 import { getPreferenceValues } from "@raycast/api";
 
-/** The user's own language (Settings → Your Language): Translate goes English ⇄ it; meanings and lessons use it. */
+/** The user's own language (Settings → Native Language): Translate goes English ⇄ it; meanings and lessons use it. */
 export type Language = {
   id: string;
   /** English name, used in prompts and labels. */
@@ -80,7 +80,7 @@ export const LANGUAGES: Language[] = [
 /** The language for a Settings value; unknown or missing falls back to Vietnamese (the default). */
 export const languageOf = (id: string | undefined): Language => LANGUAGES.find((l) => l.id === id) ?? LANGUAGES[0];
 
-/** Settings → Your Language. */
+/** Settings → Native Language. */
 export const yourLanguage = (): Language => languageOf(getPreferenceValues<{ yourLanguage?: string }>().yourLanguage);
 
 /** Is the text in the user's language (rather than English)? Mixed text with English work terms counts as theirs. */
