@@ -39,6 +39,7 @@ In **AI Buddy**, on a buddy:
 
 - **⌘M** chooses its model.
 - **⌘E** edits its prompt (tone, style, extra rules). The output format the extension needs is added automatically.
+- **Reply Language** is under the Buddy Draft Reply command in Settings: *Match their language* (default) or *Always English*.
 - **Quick Replace** (off by default) is under the Buddy Polish English command in Settings; ⌘⇧R on that buddy opens Settings.
 
 ## Privacy

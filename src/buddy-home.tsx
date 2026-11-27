@@ -15,6 +15,7 @@ import {
 import { useState } from "react";
 import { getConfig, isInsecureEndpoint, modelFor } from "./llm";
 import { LLMView, Mode } from "./llm-view";
+import { runDraftReply } from "./launch";
 import { clearLookupCache } from "./lookup";
 import { clearPronunciationCache } from "./pronounce";
 import { PromptForm } from "./prompts-view";
@@ -87,7 +88,10 @@ export function BuddyHome() {
             }
             actions={
               <ActionPanel>
-                {typed ? (
+                {typed && f.mode === "reply" ? (
+                  // Through its own command, so its Reply Language setting applies.
+                  <Action title={`Run ${f.title}`} icon={Icon.Play} onAction={() => runDraftReply(typed)} />
+                ) : typed ? (
                   <Action.Push
                     title={`Run ${f.title}`}
                     icon={Icon.Play}

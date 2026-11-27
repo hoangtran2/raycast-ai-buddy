@@ -17,11 +17,14 @@ import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./l
 import { texts } from "./texts";
 import { isNative, translationTarget, yourLanguage } from "./language";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
+import { runDraftReply } from "./launch";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
+/** Buddy Draft Reply → Reply Language (a setting of that command, read when it runs). */
+export type ReplyLanguage = "match" | "english";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
-export type LLMRequest = { mode: Mode; text: string; startedAt: number };
+export type LLMRequest = { mode: Mode; text: string; startedAt: number; replyLanguage?: ReplyLanguage };
 
 /** The one placeholder used everywhere something is still on its way. */
 /** One short, friendly word while the answer is on its way (Raycast's top bar shows the progress). */
@@ -42,7 +45,7 @@ export function splitLessons(output: string): { main: string; lessons: string } 
   return { main: output.slice(0, at).trim(), lessons: output.slice(at + LESSONS_MARKER.length).trim() };
 }
 
-function buildPrompt(mode: Mode, text: string): { title: string; system: string } {
+function buildPrompt(mode: Mode, text: string, replyLanguage?: ReplyLanguage): { title: string; system: string } {
   if (mode === "translate") {
     const lang = yourLanguage();
     const target = translationTarget(text, lang);
@@ -52,7 +55,7 @@ function buildPrompt(mode: Mode, text: string): { title: string; system: string 
   }
   return mode === "rewrite"
     ? { title: "✨ Polished", system: systemPrompt("rewrite") }
-    : { title: "💬 Reply", system: systemPrompt("reply") };
+    : { title: "💬 Reply", system: systemPrompt("reply", replyLanguage === "english" ? "English" : "") };
 }
 
 const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -128,7 +131,12 @@ function ContinueWith({ targets }: { targets: { mode: Mode; text: string }[] }) 
           key={c.mode}
           title={BUDDIES[c.mode].title}
           icon={BUDDIES[c.mode].icon}
-          onAction={() => push(<LLMView mode={c.mode} text={c.text} startedAt={Date.now()} />)}
+          onAction={() =>
+            // Draft Reply goes through its own command, which reads its Reply Language setting.
+            c.mode === "reply"
+              ? runDraftReply(c.text)
+              : push(<LLMView mode={c.mode} text={c.text} startedAt={Date.now()} />)
+          }
         />
       ))}
     </ActionPanel.Submenu>
@@ -160,14 +168,14 @@ type Run = { id: number; at: number; idea: string; previous: string };
  * Streams one LLM answer. Re-runs on a new selection, or via regenerate(idea, previous):
  * with `previous` the model revises that version instead of starting from scratch.
  */
-function useLLM({ mode, text, startedAt }: LLMRequest) {
+function useLLM({ mode, text, startedAt, replyLanguage }: LLMRequest) {
   const model = modelFor(mode);
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string>();
   const [totalMs, setTotalMs] = useState<number>();
   const [run, setRun] = useState<Run>({ id: 0, at: startedAt, idea: "", previous: "" });
   // Read once per request (custom prompts come from a file), not on every loading tick.
-  const { title, system } = useMemo(() => buildPrompt(mode, text), [mode, text]);
+  const { title, system } = useMemo(() => buildPrompt(mode, text, replyLanguage), [mode, text, replyLanguage]);
 
   // A new selection starts a fresh run (Raycast may reuse this view).
   useEffect(() => {

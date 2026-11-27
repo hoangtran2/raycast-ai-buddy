@@ -36,7 +36,7 @@ Or type / paste text in the search bar above and press **↵**.
 ### Model and prompt
 In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
     reply: `## ↩️ Buddy Draft Reply
-Suggests a reply to a message, in the language of that message.
+Suggests a reply to a message, in the language of that message. To always reply in English: Settings → expand **AI Buddy** → **Buddy Draft Reply** → **Reply Language**.
 
 ### How to use
 1. Select the message (or the last few, for context)
@@ -80,6 +80,7 @@ Press **↵** to open AI Buddy's settings in Raycast:
 - **API Key** - the chosen provider's key, stored securely by Raycast. The **Connection** row at the top of AI Buddy checks it
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Speed** - skip model thinking for faster answers
+- **Reply Language** - under Buddy Draft Reply: match their language, or always English
 - **Quick Replace** - under Buddy Polish English: the hotkey replaces the draft in the chat box right away
 - **Hotkey** - assign a hotkey to each command in the right column
 - **Voice** - the macOS system voice (Accessibility → Read & Speak)

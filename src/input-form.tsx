@@ -1,6 +1,6 @@
 import { Action, ActionPanel, Clipboard, Form, useNavigation } from "@raycast/api";
 import { useEffect, useRef, useState } from "react";
-import { LLMView, Mode } from "./llm-view";
+import { LLMView, Mode, ReplyLanguage } from "./llm-view";
 
 const LABELS: Record<Mode, { title: string; action: string; field: string; placeholder: string; icon: string }> = {
   translate: {
@@ -30,7 +30,7 @@ const LABELS: Record<Mode, { title: string; action: string; field: string; place
  * Shown when a command runs with nothing typed and nothing selected: type the text, then run.
  * Starts with the clipboard text, so copy → run → ⌘↵ works too.
  */
-export function InputForm({ mode }: { mode: Mode }) {
+export function InputForm({ mode, replyLanguage }: { mode: Mode; replyLanguage?: ReplyLanguage }) {
   const { push } = useNavigation();
   const [error, setError] = useState<string>();
   const [text, setText] = useState("");
@@ -59,7 +59,7 @@ export function InputForm({ mode }: { mode: Mode }) {
             icon={label.icon}
             onSubmit={() => {
               if (!text.trim()) return setError("Please input some text");
-              push(<LLMView mode={mode} text={text.trim()} startedAt={Date.now()} />);
+              push(<LLMView mode={mode} text={text.trim()} startedAt={Date.now()} replyLanguage={replyLanguage} />);
             }}
           />
         </ActionPanel>

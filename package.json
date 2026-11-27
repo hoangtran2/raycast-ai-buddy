@@ -56,7 +56,27 @@
           "required": false
         }
       ],
-      "icon": "buddy-draft-reply.png"
+      "icon": "buddy-draft-reply.png",
+      "preferences": [
+        {
+          "name": "replyLanguage",
+          "title": "Reply Language",
+          "description": "Match their language: reply in the language they wrote in.",
+          "type": "dropdown",
+          "default": "match",
+          "required": false,
+          "data": [
+            {
+              "title": "Match their language",
+              "value": "match"
+            },
+            {
+              "title": "Always English",
+              "value": "english"
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "rewrite",

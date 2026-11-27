@@ -743,6 +743,10 @@ EX: four || bốn`;
   check("ja: lookup context in Japanese", systemPrompt("lookup", "Japanese").includes("CONTEXT: in Japanese"));
   check("ja: reply has no Vietnamese pronoun rules", !defaultInstructions("reply").includes("anh"));
   (globalThis as any).__prefs = { yourLanguage: "vi" };
+  check(
+    "reply language: Always English adds an English-only rule",
+    /reply in English/i.test(systemPrompt("reply", "English")) && !/reply in English/i.test(systemPrompt("reply")),
+  );
   check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes('"anh"/"chị"'));
   check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
   (globalThis as any).__prefs = {};
