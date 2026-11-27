@@ -110,8 +110,8 @@
     },
     {
       "name": "baseUrl",
-      "title": "Custom AI URL",
-      "description": "Only for Provider: Custom. Your own proxy or a local LLM (Ollama, LM Studio): any OpenAI-compatible URL.",
+      "title": "API Host (Optional)",
+      "description": "Only for Provider: Custom. The address of your own proxy or local LLM (Ollama, LM Studio), any OpenAI-compatible API. Leave empty for the other providers.",
       "type": "textfield",
       "required": false,
       "placeholder": "http://localhost:11434/v1"

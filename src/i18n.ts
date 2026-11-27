@@ -89,7 +89,7 @@ Saved in \`prompts.json\` in the Data Folder.`,
 Press **↵** to open AI Buddy's settings in Raycast:
 
 - **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
-- **Custom AI URL** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
+- **API Host** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
 - **API Key** - the chosen provider's key, stored by Raycast (Keychain)
 - **Model** - empty = the provider's default model
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
@@ -130,7 +130,7 @@ Suggested hotkeys: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E
   examples: "Examples",
   listenHint: (keys: string): string => `${keys} to listen to each one`,
   clipped: (max: string): string => `Text too long: only the first ${max} characters are sent`,
-  insecure: "Custom AI URL uses http://: the API key and your text are sent unencrypted",
+  insecure: "API Host uses http://: the API key and your text are sent unencrypted",
   insecureShort: "⚠️ http, not encrypted",
 });
 

@@ -106,7 +106,7 @@ export function setupProblem(): SetupError | undefined {
     if (!baseUrl || !model)
       return new SetupError(
         "missing-model",
-        "AI Buddy is not set up yet: open Settings and fill in Custom AI URL and Model (Provider: Custom).",
+        "AI Buddy is not set up yet: open Settings and fill in API Host and Model (Provider: Custom).",
       );
     return undefined; // a local server such as Ollama needs no key
   }
@@ -130,7 +130,7 @@ function httpHint(status: number, provider: Provider): string | undefined {
       return `The API key is not allowed to use this model: check Settings.`;
     case 404:
       return provider.id === "custom"
-        ? "Custom AI URL or Model not found: check Settings."
+        ? "API Host or Model not found: check Settings."
         : `Model not found at ${provider.name}: the Model field may be for another provider. Leave it empty to use the default.`;
     case 429:
       return "Rate limit or quota reached: try again in a moment.";
