@@ -60,7 +60,7 @@ Rewrites an English draft into correct, natural English. Plus **📘 Lessons**: 
 4. **↵** replaces the selected draft with the new version
 
 ### ⚡ Quick Replace
-Turn it on in Settings: expand **AI Buddy**, select **Buddy Polish English**, tick **After Polishing** (**⌘⇧R** here opens Settings). When on, the hotkey replaces the selected draft right away: no result view, no lessons. **⌘Z** in the app undoes it.
+Turn it on in Settings: expand **AI Buddy**, select **Buddy Polish English**, tick **Quick Replace** (**⌘⇧R** here opens Settings). When on, the hotkey replaces the selected draft right away: no result view, no lessons. **⌘Z** in the app undoes it.
 
 ### In the result
 - **↵** Replace draft (or apply the idea while typing one)
