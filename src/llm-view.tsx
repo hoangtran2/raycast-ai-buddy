@@ -10,7 +10,16 @@ import {
   Toast,
 } from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
-import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, SetupError, streamChat } from "./llm";
+import {
+  ApiError,
+  clipInput,
+  dataBlock,
+  getConfig,
+  isInsecureEndpoint,
+  MAX_INPUT_CHARS,
+  SetupError,
+  streamChat,
+} from "./llm";
 import { KeyActions } from "./setup-actions";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
@@ -166,7 +175,7 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
       } catch (e) {
         if (!controller.signal.aborted) {
           const message = e instanceof Error ? e.message : String(e);
-          setNeedsKey(e instanceof SetupError ? e.kind === "missing-key" : /^The API key /.test(message));
+          setNeedsKey(e instanceof SetupError || e instanceof ApiError ? e.needsKey : false);
           setError(message);
         }
       } finally {

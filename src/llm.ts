@@ -96,6 +96,10 @@ export class SetupError extends Error {
     super(message);
     this.name = "SetupError";
   }
+
+  get needsKey(): boolean {
+    return this.kind === "missing-key";
+  }
 }
 
 /** What stops AI Buddy from calling the model with the current Settings, if anything. */
@@ -115,6 +119,25 @@ export function setupProblem(): SetupError | undefined {
       `Add your ${provider.name} API key in Settings → API Key.\n\nGet one here: ${provider.keyUrl}`,
     );
   return undefined;
+}
+
+/** An HTTP error from the provider; `needsKey` = the key is missing, wrong or not allowed. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly needsKey: boolean,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/** Some providers answer a bad key or model with a plain 400 (Gemini: "API key not valid", OpenRouter: "not a valid model ID"). */
+function effectiveStatus(status: number, body: string): number {
+  if (status !== 400) return status;
+  if (/api[ _-]?key/i.test(body)) return 401;
+  if (/model/i.test(body)) return 404;
+  return status;
 }
 
 function httpHint(status: number, provider: Provider): string | undefined {
@@ -228,9 +251,13 @@ async function* stream(
   }
   if (!res.ok || !res.body) {
     const detail = body.length > MAX_ERROR_BODY ? `${body.slice(0, MAX_ERROR_BODY)}…` : body;
-    const known = httpHint(res.status, getConfig().provider);
+    const status = effectiveStatus(res.status, body);
+    const known = httpHint(status, getConfig().provider);
     const hint = known ? `${known}\n\n` : "";
-    throw new Error(`${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`);
+    throw new ApiError(
+      `${hint}${res.status} ${res.statusText} (${model} @ ${baseUrl})\n\n${detail}`,
+      status === 401 || status === 403,
+    );
   }
 
   const { protocol } = getConfig().provider;

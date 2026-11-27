@@ -60,6 +60,12 @@ const server = http.createServer((req, res) => {
       }
       case "claude-error":
         return sse([text("part"), ev("error", { error: { type: "overloaded_error", message: "Overloaded" } })]);
+      case "gemini-400-key":
+        res.writeHead(400);
+        return res.end(JSON.stringify([{ error: { code: 400, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT" } }]));
+      case "or-400-model":
+        res.writeHead(400);
+        return res.end(JSON.stringify({ error: { message: "gpt-5-mini is not a valid model ID", code: 400 } }));
       case "claude-404":
         res.writeHead(404);
         return res.end(JSON.stringify({ type: "error", error: { type: "not_found_error", message: "model: gpt-5-mini" } }));
@@ -182,6 +188,36 @@ async function main() {
   } catch (e: any) {
     check("404: hint says Model may be for another provider", e.message.startsWith("Model not found at Claude: the Model field may be for another provider. Leave it empty to use the default."), e.message);
   }
+
+  // ---------- 400s that mean "key" or "model" (Gemini, OpenRouter)
+  const realUrls = { gemini: PROVIDERS.gemini.baseUrl, openrouter: PROVIDERS.openrouter.baseUrl };
+  PROVIDERS.gemini.baseUrl = `http://127.0.0.1:${port}/v1`;
+  PROVIDERS.openrouter.baseUrl = `http://127.0.0.1:${port}/v1`;
+  (globalThis as any).__prefs = { provider: "gemini", apiKey: "bad", fastMode: false };
+  scenario = "gemini-400-key";
+  try {
+    await collect();
+    check("gemini bad key throws", false);
+  } catch (e: any) {
+    check("gemini 400 'API key not valid' → key hint + needsKey", e.message.startsWith("The API key is wrong") && e.needsKey === true, e.message);
+  }
+  (globalThis as any).__prefs = { provider: "openrouter", apiKey: "k", model: "gpt-5-mini", fastMode: false };
+  scenario = "or-400-model";
+  try {
+    await collect();
+    check("openrouter bad model throws", false);
+  } catch (e: any) {
+    check("400 invalid model → Model field hint", e.message.startsWith("Model not found at OpenRouter") && e.needsKey === false, e.message);
+  }
+  scenario = "claude-401";
+  (globalThis as any).__prefs = { provider: "claude", apiKey: "k", model: "m", fastMode: true };
+  try {
+    await collect();
+  } catch (e: any) {
+    check("401 → needsKey", e.needsKey === true);
+  }
+  Object.assign(PROVIDERS.gemini, { baseUrl: realUrls.gemini });
+  Object.assign(PROVIDERS.openrouter, { baseUrl: realUrls.openrouter });
 
   // ---------- setup problems (before any request)
   (globalThis as any).__prefs = { provider: "gemini", apiKey: "", fastMode: true };

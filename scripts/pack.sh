@@ -27,6 +27,9 @@ const by = (n) => j.preferences.find((x) => x.name === n);
 if (!by("provider") || !by("apiKey")) { console.error("pack: provider / apiKey preference not found"); process.exit(1); }
 by("provider").default = "custom";
 by("apiKey").required = true;
+// Raycast keys a local extension by author + name: keep the author family installs were made with,
+// so re-running the installer updates AI Buddy in place (key, hotkeys) instead of adding a second copy.
+j.author = "hoang_tran";
 fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\n");' "$OUT/app/package.json"
 cp scripts/install.sh "$OUT/Install AI Buddy.command"
 chmod +x "$OUT/Install AI Buddy.command"
