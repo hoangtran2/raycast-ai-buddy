@@ -1,6 +1,4 @@
-import { environment, getPreferenceValues } from "@raycast/api";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { getPreferenceValues } from "@raycast/api";
 import { chosenModel, ModelSlot } from "./model-store";
 import { Protocol, Provider, providerOf } from "./providers";
 
@@ -19,22 +17,10 @@ type RawPrefs = Partial<{
   fastMode: boolean;
 }>;
 
-type Shared = Partial<Pick<Prefs, "baseUrl" | "model">>; // keys are never shared: each user enters their own
-
-/** Shared endpoint + model bundled by the installer (assets/buddy.config.json); missing = {}. */
-function sharedConfig(): Shared {
-  try {
-    return JSON.parse(readFileSync(join(environment.assetsPath, "buddy.config.json"), "utf8"));
-  } catch {
-    return {};
-  }
-}
-
 /**
  * Settings → the endpoint to call. A preset provider brings its own host and default model; Custom
- * takes the API Host from Settings, falling back to the installer's shared setup, so a family member
- * only enters their API key. `model` is the All Commands model: the one chosen in AI Buddy (Connection → Choose Models),
- * else the shared one (Custom), else the provider's default.
+ * takes the API Host from Settings. `model` is the All Commands model: the one chosen in AI Buddy
+ * (Connection → Choose Models), else the provider's default (none for Custom).
  */
 export function getConfig(): Prefs {
   const prefs = getPreferenceValues<RawPrefs>();
@@ -46,12 +32,7 @@ export function getConfig(): Prefs {
     fastMode: prefs.fastMode ?? true,
   };
   if (provider.id !== "custom") return { ...base, baseUrl: provider.baseUrl, model: chosen || provider.defaultModel };
-  const shared = sharedConfig();
-  return {
-    ...base,
-    baseUrl: prefs.baseUrl?.trim() || shared.baseUrl?.trim() || "",
-    model: chosen || shared.model?.trim() || "",
-  };
+  return { ...base, baseUrl: prefs.baseUrl?.trim() ?? "", model: chosen ?? "" };
 }
 
 /** The model for one command: its own choice, else the All Commands one. */

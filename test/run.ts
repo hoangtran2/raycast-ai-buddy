@@ -337,18 +337,15 @@ async function main() {
   (globalThis as any).__prefs.apiKey = "k";
   check("setupProblem() clear with a key", setupProblem() === undefined);
 
-  // ---------- shared config (installer) vs Settings
+  // ---------- Custom takes only what Settings say (an old installer config file is ignored)
   writeFileSync(
     join(environment.assetsPath, "buddy.config.json"),
-    JSON.stringify({ baseUrl: "https://shared/v1", apiKey: "shared-key", model: "shared-model" }),
+    JSON.stringify({ baseUrl: "https://shared/v1", model: "shared-model" }),
   );
   (globalThis as any).__prefs = { provider: "custom", baseUrl: "", apiKey: "", fastMode: true };
   setModel("custom", "default", undefined);
   let cfg = getConfig();
-  check(
-    "empty Settings → shared URL + model, key never shared",
-    cfg.baseUrl === "https://shared/v1" && cfg.apiKey === "" && cfg.model === "shared-model",
-  );
+  check("custom: empty Settings → no host, no model", cfg.baseUrl === "" && cfg.model === "", JSON.stringify(cfg));
   (globalThis as any).__prefs = {
     provider: "custom",
     baseUrl: "https://mine/v1",
@@ -358,7 +355,7 @@ async function main() {
   setModel("custom", "default", "my-model");
   cfg = getConfig();
   check(
-    "Settings / chosen model override shared, per field",
+    "custom: API Host from Settings, model chosen in AI Buddy",
     cfg.baseUrl === "https://mine/v1" && cfg.model === "my-model",
   );
   (globalThis as any).__prefs = { provider: "gemini", apiKey: "  k \n", fastMode: true };
@@ -375,13 +372,12 @@ async function main() {
   check("model override kept", cfg.model === "claude-sonnet-5-5" && cfg.provider.protocol === "anthropic");
   (globalThis as any).__prefs = { provider: "openai", apiKey: "k", fastMode: true };
   check(
-    "shared config ignored for presets",
+    "openai preset: URL + default model",
     getConfig().baseUrl === "https://api.openai.com/v1" && getConfig().model === "gpt-5-mini",
   );
   (globalThis as any).__prefs = { apiKey: "k", fastMode: true };
   check("missing provider → gemini", getConfig().provider.id === "gemini");
   check("provider table complete", Object.keys(PROVIDERS).join() === "gemini,openai,claude,groq,openrouter,custom");
-  writeFileSync(join(environment.assetsPath, "buddy.config.json"), "{}");
   (globalThis as any).__prefs = { provider: "custom", fastMode: true };
   setModel("custom", "default", undefined);
   try {
