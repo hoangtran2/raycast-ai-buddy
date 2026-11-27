@@ -18,7 +18,6 @@ import { clearPronunciationCache } from "./pronounce";
 import { PromptForm } from "./prompts-view";
 import { PROMPTS, PromptId } from "./prompts";
 import { KeyStatusSection, ModelPicker } from "./models-view";
-import { quickReplaceOn } from "./quick-replace";
 import { ui } from "./i18n";
 
 /** The prompts behind each buddy (Translate also writes the dictionary card and the Vocabulary panel). */
@@ -38,7 +37,6 @@ export function BuddyHome() {
   const { baseUrl, model, provider } = getConfig();
   const t = ui();
   const [text, setText] = useState("");
-  const quickReplace = quickReplaceOn();
   const typed = text.trim();
   const host = baseUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 
@@ -78,14 +76,6 @@ export function BuddyHome() {
                     </List.Item.Detail.Metadata.TagList>
                     <List.Item.Detail.Metadata.Label title="Input" text={t.inputHint} />
                     <List.Item.Detail.Metadata.Label title="Model" text={modelFor(f.mode)} />
-                    {f.mode === "rewrite" && (
-                      <List.Item.Detail.Metadata.TagList title="Quick Replace">
-                        <List.Item.Detail.Metadata.TagList.Item
-                          text={quickReplace ? "On" : "Off"}
-                          color={quickReplace ? Color.Green : Color.SecondaryText}
-                        />
-                      </List.Item.Detail.Metadata.TagList>
-                    )}
                   </List.Item.Detail.Metadata>
                 }
               />

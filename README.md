@@ -28,7 +28,7 @@ In **AI Buddy**, on a buddy:
 
 - **⌘M** chooses its model.
 - **⌘E** edits its prompt (tone, style, extra rules). The output format the extension needs is added automatically.
-- **⌘⇧R** on Buddy Polish English opens Settings to turn **Quick Replace** on or off (off by default): the hotkey then replaces the selected draft right away, without the result view and lessons. Undo with ⌘Z.
+- **⌘⇧R** on Buddy Polish English opens Settings, where **Quick Replace** sits under the Buddy Polish English command (off by default): the hotkey then replaces the selected draft right away, without the result view and lessons. Undo with ⌘Z.
 
 ## Privacy
 

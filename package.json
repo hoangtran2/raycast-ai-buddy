@@ -71,7 +71,18 @@
           "required": false
         }
       ],
-      "icon": "buddy-polish.png"
+      "icon": "buddy-polish.png",
+      "preferences": [
+        {
+          "name": "quickReplace",
+          "title": "After Polishing",
+          "label": "Replace the draft right away (no lessons)",
+          "description": "Quick Replace: the hotkey pastes the polished draft over the selection, without the result view and lessons. Undo with ⌘Z in the app.",
+          "type": "checkbox",
+          "default": false,
+          "required": false
+        }
+      ]
     },
     {
       "name": "home",
@@ -196,15 +207,6 @@
       "description": "Answers come faster. Turn off if your model gives poor results.",
       "type": "checkbox",
       "default": true,
-      "required": false
-    },
-    {
-      "name": "quickReplace",
-      "title": "Polish English",
-      "label": "Quick Replace: replace the draft right away (no lessons)",
-      "description": "The Buddy Polish English hotkey pastes the polished draft over the selection, without the result view and lessons. Undo with ⌘Z in the app.",
-      "type": "checkbox",
-      "default": false,
       "required": false
     }
   ],

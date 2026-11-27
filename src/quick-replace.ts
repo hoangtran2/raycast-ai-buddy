@@ -3,7 +3,10 @@ import { clipInput, dataBlock, modelFor, streamChat } from "./llm";
 import { cleanOutput, splitLessons } from "./llm-view";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
 
-/** Settings → Polish English → Quick Replace: the hotkey replaces the selected draft right away. */
+/**
+ * Settings → Buddy Polish English (command setting) → Quick Replace: the hotkey replaces the selected
+ * draft right away. Only that command can read it.
+ */
 export const quickReplaceOn = () => getPreferenceValues<{ quickReplace?: boolean }>().quickReplace === true;
 
 /** Reads the answer until the lessons start (not shown here, so not waited for); returns the polished draft. */
