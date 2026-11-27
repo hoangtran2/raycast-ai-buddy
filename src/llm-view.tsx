@@ -301,27 +301,34 @@ function EditableForm(request: LLMRequest) {
       navigationTitle={llm.navigationTitle}
       actions={
         <ActionPanel>
-          {hasIdea && <Action title="Apply Idea" icon={Icon.Wand} onAction={revise} />}
-          {answer && primary}
-          {answer && secondary}
-          {!llm.isLoading && (
-            <ContinueWith
-              targets={continueTargets({
-                ...request,
-                input: request.text,
-                output: answer,
-                toEnglish: false,
-                isLookup: false,
-              })}
+          {/* Use the answer · go further · redo. */}
+          <ActionPanel.Section>
+            {hasIdea && <Action title="Apply Idea" icon={Icon.Wand} onAction={revise} />}
+            {llm.error && settingsAction}
+            {answer && primary}
+            {answer && secondary}
+          </ActionPanel.Section>
+          <ActionPanel.Section>
+            {!llm.isLoading && (
+              <ContinueWith
+                targets={continueTargets({
+                  ...request,
+                  input: request.text,
+                  output: answer,
+                  toEnglish: false,
+                  isLookup: false,
+                })}
+              />
+            )}
+          </ActionPanel.Section>
+          <ActionPanel.Section>
+            <Action
+              title="Start over"
+              icon={Icon.ArrowClockwise}
+              shortcut={Keyboard.Shortcut.Common.Refresh}
+              onAction={startOver}
             />
-          )}
-          {llm.error && settingsAction}
-          <Action
-            title="Start over"
-            icon={Icon.ArrowClockwise}
-            shortcut={Keyboard.Shortcut.Common.Refresh}
-            onAction={startOver}
-          />
+          </ActionPanel.Section>
         </ActionPanel>
       }
     >
@@ -506,59 +513,67 @@ function ResultDetail(request: LLMRequest) {
       metadata={metadata || undefined}
       actions={
         <ActionPanel>
-          {/* One rule everywhere: Enter copies, ⌘L listens. */}
-          {llm.error && settingsAction}
-          {copyText && <Action.CopyToClipboard content={copyText} />}
-          {english && (
+          {/* Use the result · listen · go further · redo. Enter copies, ⌘L listens. */}
+          <ActionPanel.Section>
+            {llm.error && settingsAction}
+            {copyText && <Action.CopyToClipboard content={copyText} />}
+            {copyText && <Action.Paste content={copyText} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
+          </ActionPanel.Section>
+          <ActionPanel.Section>
+            {english && (
+              <Action
+                title="Listen"
+                icon={Icon.SpeakerHigh}
+                shortcut={{ modifiers: ["cmd"], key: "l" }}
+                onAction={() => play(() => speak(english))}
+              />
+            )}
+            {english && (
+              <Action
+                title="Listen Slowly"
+                icon={Icon.SpeakerLow}
+                shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
+                onAction={() => play(() => speak(english, true))}
+              />
+            )}
+            {lookup?.examples.map((e, i) => (
+              <Action
+                key={`ex-${i}`}
+                title={`Listen Example ${i + 1}`}
+                icon={Icon.SpeakerOn}
+                shortcut={{ modifiers: ["cmd"], key: String(i + 1) as "1" | "2" | "3" }}
+                onAction={() => play(() => speak(e.en.replace(/\*\*/g, "")))}
+              />
+            ))}
+          </ActionPanel.Section>
+          <ActionPanel.Section>
+            {!llm.isLoading && !llm.error && (
+              <ContinueWith
+                targets={continueTargets({
+                  mode: "translate",
+                  input: request.text,
+                  output: llm.result,
+                  toEnglish,
+                  isLookup,
+                })}
+              />
+            )}
+            {first && (
+              <Action.OpenInBrowser
+                title="Open in Cambridge"
+                url={cambridgeUrl(first.word)}
+                shortcut={Keyboard.Shortcut.Common.Open}
+              />
+            )}
+          </ActionPanel.Section>
+          <ActionPanel.Section>
             <Action
-              title="Listen"
-              icon={Icon.SpeakerHigh}
-              shortcut={{ modifiers: ["cmd"], key: "l" }}
-              onAction={() => play(() => speak(english))}
+              title="Regenerate"
+              icon={Icon.ArrowClockwise}
+              shortcut={Keyboard.Shortcut.Common.Refresh}
+              onAction={() => llm.regenerate()}
             />
-          )}
-          {copyText && <Action.Paste content={copyText} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
-          {!llm.isLoading && !llm.error && (
-            <ContinueWith
-              targets={continueTargets({
-                mode: "translate",
-                input: request.text,
-                output: llm.result,
-                toEnglish,
-                isLookup,
-              })}
-            />
-          )}
-          {lookup?.examples.map((e, i) => (
-            <Action
-              key={`ex-${i}`}
-              title={`Listen Example ${i + 1}`}
-              icon={Icon.SpeakerOn}
-              shortcut={{ modifiers: ["cmd"], key: String(i + 1) as "1" | "2" | "3" }}
-              onAction={() => play(() => speak(e.en.replace(/\*\*/g, "")))}
-            />
-          ))}
-          {english && (
-            <Action
-              title="Listen Slowly"
-              icon={Icon.SpeakerLow}
-              shortcut={{ modifiers: ["cmd", "shift"], key: "l" }}
-              onAction={() => play(() => speak(english, true))}
-            />
-          )}
-          {first && (
-            <Action.OpenInBrowser
-              title="Open in Cambridge"
-              url={cambridgeUrl(first.word)}
-              shortcut={Keyboard.Shortcut.Common.Open}
-            />
-          )}
-          <Action
-            title="Regenerate"
-            icon={Icon.ArrowClockwise}
-            shortcut={Keyboard.Shortcut.Common.Refresh}
-            onAction={() => llm.regenerate()}
-          />
+          </ActionPanel.Section>
         </ActionPanel>
       }
     />
