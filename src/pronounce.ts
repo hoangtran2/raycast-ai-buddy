@@ -9,7 +9,7 @@ export type Pron = {
   word: string;
   ipa: string;
   pos?: string; // part-of-speech abbreviation: n, v, adj… (Wiktionary may give several: "n, v")
-  meaning?: string; // short Vietnamese meaning as used in the text (AI)
+  meaning?: string; // short meaning in your language, as used in the text (AI)
   source: "Wiktionary" | "AI";
 };
 

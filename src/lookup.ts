@@ -12,7 +12,7 @@ export type Lookup = {
   meaningDone: boolean; // the MEANING line is complete (safe to use its first item)
   context: string;
   phrases: string[];
-  examples: { en: string; ipa: string; vi: string }[];
+  examples: { en: string; ipa: string; native: string }[];
 };
 
 /**
@@ -62,13 +62,13 @@ export function parseLookup(raw: string): Lookup {
           .filter(Boolean);
         break;
       case "EX": {
-        // "en || ipa || vi". Two parts: "en || /ipa…" still streaming, or an older "en || vi" with no IPA.
+        // "en || ipa || native". Two parts: "en || /ipa…" still streaming, or an older "en || native" with no IPA.
         const parts = v.split("||").map((p) => p.trim());
         const second = parts[1] ?? "";
-        const [en, ipa, vi] =
+        const [en, ipa, native] =
           parts.length >= 3 ? parts : second.startsWith("/") ? [parts[0], second, ""] : [parts[0], "", second];
         if (en && result.examples.length < 3)
-          result.examples.push({ en, ipa: formatIpa(ipa, en, parts.length >= 3), vi }); // ⌘1-⌘3
+          result.examples.push({ en, ipa: formatIpa(ipa, en, parts.length >= 3), native }); // ⌘1-⌘3
         break;
       }
     }

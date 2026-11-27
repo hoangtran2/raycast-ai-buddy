@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Run with: npm test (bundles src with a fake @raycast/api, a mock LLM server and the real `say`).
 import http from "node:http";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { environment } from "@raycast/api";
 import {
@@ -21,7 +21,7 @@ import { chosenModel, setModel } from "../src/model-store";
 import { checkKey, keyStatus } from "../src/key-status";
 import { PROVIDERS } from "../src/providers";
 import { LANGUAGES, isNative, languageOf, translationTarget } from "../src/language";
-import { continueTargets, isVietnamese, stripImages } from "../src/llm-view";
+import { continueTargets, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
 import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
@@ -628,7 +628,7 @@ async function main() {
     ["em deploy len staging roi nhe", true],
     ["Please deploy to staging", false],
   ];
-  for (const [t, want] of cases) check(`isVietnamese("${t}") = ${want}`, isVietnamese(t) === want);
+  for (const [t, want] of cases) check(`isNative(vi, "${t}") = ${want}`, isNative(t, languageOf("vi")) === want);
   const L = (id: string) => languageOf(id);
   const native: [string, string, boolean][] = [
     ["vi", "Anh ơi review PR giúp em", true],
@@ -650,8 +650,17 @@ async function main() {
     ["es", "security", false],
   ];
   for (const [id, t, want] of native) check(`isNative(${id}, "${t}") = ${want}`, isNative(t, L(id)) === want);
-  check("languageOf: missing → Vietnamese", languageOf(undefined).id === "vi" && languageOf("ja").name === "Japanese");
+  check("languageOf: missing → first A→Z, not Vietnamese", languageOf(undefined).id === "zh" && languageOf("ja").name === "Japanese");
   check("languages: 12, ids unique", LANGUAGES.length === 12 && new Set(LANGUAGES.map((x) => x.id)).size === 12);
+  const names = LANGUAGES.map((x) => x.name);
+  check("languages: listed A→Z, no favorite first", names.join() === [...names].sort((a, b) => a.localeCompare(b)).join());
+  check("languages: nothing chosen → the first one", languageOf(undefined).id === LANGUAGES[0].id);
+  const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+  const pref = pkg.preferences.find((x: { name: string }) => x.name === "yourLanguage");
+  check(
+    "languages: Settings list matches, no default language",
+    pref.data.map((d: { value: string }) => d.value).join() === LANGUAGES.map((x) => x.id).join() && pref.default === undefined,
+  );
   check(
     "translationTarget: native → English, else your language",
     translationTarget("请帮我看一下", L("zh")) === "English" &&
@@ -670,7 +679,7 @@ EX: four || bốn`;
   const l = parseLookup(raw);
   check("lookup: meaning", l.meaning === "bảo mật; an ninh" && l.meaningDone);
   check("lookup: phrases", l.phrases.length === 2);
-  check("lookup: max 3 examples", l.examples.length === 3 && l.examples[0].vi === "An toàn trước");
+  check("lookup: max 3 examples", l.examples.length === 3 && l.examples[0].native === "An toàn trước");
   const ex = parseLookup(
     "EX: I **report** it || **aɪ rɪˈpɔːrt ɪt** || Tôi báo cáo nó\nEX: two || /tuː/ || hai",
   ).examples;
@@ -678,7 +687,7 @@ EX: four || bốn`;
     "lookup: example IPA parsed + normalized",
     ex[0].en === "I **report** it" &&
       ex[0].ipa === "/aɪ rɪˈpɔːrt ɪt/" &&
-      ex[0].vi === "Tôi báo cáo nó" &&
+      ex[0].native === "Tôi báo cáo nó" &&
       ex[1].ipa === "/tuː/",
     JSON.stringify(ex),
   );
@@ -695,7 +704,7 @@ EX: four || bốn`;
   const mid = parseLookup("EX: I **report** it || /aɪ rɪˈpɔː").examples[0];
   check(
     "lookup: IPA mid-stream stays out of the Vietnamese line",
-    mid.ipa === "/aɪ rɪˈpɔː/" && mid.vi === "",
+    mid.ipa === "/aɪ rɪˈpɔː/" && mid.native === "",
     JSON.stringify(mid),
   );
   check("lookup: meaning not done mid-stream", !parseLookup("MEANING: bảo").meaningDone);

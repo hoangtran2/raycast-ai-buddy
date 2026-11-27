@@ -145,46 +145,13 @@
     {
       "name": "yourLanguage",
       "title": "Native Language",
-      "description": "Buddy Translate translates between English and your native language. Word meanings and grammar lessons use it too.",
+      "description": "Pick yours: Buddy Translate translates between English and it. Word meanings and grammar lessons use it too.",
       "type": "dropdown",
-      "required": false,
-      "default": "vi",
+      "required": true,
       "data": [
-        {
-          "title": "Vietnamese",
-          "value": "vi"
-        },
         {
           "title": "Chinese (Simplified)",
           "value": "zh"
-        },
-        {
-          "title": "Japanese",
-          "value": "ja"
-        },
-        {
-          "title": "Korean",
-          "value": "ko"
-        },
-        {
-          "title": "Thai",
-          "value": "th"
-        },
-        {
-          "title": "Indonesian",
-          "value": "id"
-        },
-        {
-          "title": "Hindi",
-          "value": "hi"
-        },
-        {
-          "title": "Russian",
-          "value": "ru"
-        },
-        {
-          "title": "Spanish",
-          "value": "es"
         },
         {
           "title": "French",
@@ -195,8 +162,40 @@
           "value": "de"
         },
         {
+          "title": "Hindi",
+          "value": "hi"
+        },
+        {
+          "title": "Indonesian",
+          "value": "id"
+        },
+        {
+          "title": "Japanese",
+          "value": "ja"
+        },
+        {
+          "title": "Korean",
+          "value": "ko"
+        },
+        {
           "title": "Portuguese",
           "value": "pt"
+        },
+        {
+          "title": "Russian",
+          "value": "ru"
+        },
+        {
+          "title": "Spanish",
+          "value": "es"
+        },
+        {
+          "title": "Thai",
+          "value": "th"
+        },
+        {
+          "title": "Vietnamese",
+          "value": "vi"
         }
       ]
     },

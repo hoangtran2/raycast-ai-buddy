@@ -16,7 +16,7 @@ export type Language = {
 
 const words = (list: string) => new Set(list.split(" "));
 
-export const LANGUAGES: Language[] = [
+const ALL: Language[] = [
   {
     id: "vi",
     name: "Vietnamese",
@@ -77,7 +77,10 @@ export const LANGUAGES: Language[] = [
   },
 ];
 
-/** The language for a Settings value; unknown or missing falls back to Vietnamese (the default). */
+/** A→Z by English name, the same order as in Settings: no language is favored. */
+export const LANGUAGES: Language[] = [...ALL].sort((a, b) => a.name.localeCompare(b.name));
+
+/** The language for a Settings value; unknown or missing falls back to the first one (what Settings shows first). */
 export const languageOf = (id: string | undefined): Language => LANGUAGES.find((l) => l.id === id) ?? LANGUAGES[0];
 
 /** Settings → Native Language. */

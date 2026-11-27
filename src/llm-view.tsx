@@ -14,16 +14,13 @@ import { useEffect, useMemo, useState } from "react";
 import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, modelFor, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
 import { ui } from "./i18n";
-import { isNative, languageOf, translationTarget, yourLanguage } from "./language";
+import { isNative, translationTarget, yourLanguage } from "./language";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
 
 export type Mode = "translate" | "reply" | "rewrite";
 /** Passed from the no-view launcher; startedAt is the hotkey press time (epoch ms). */
 export type LLMRequest = { mode: Mode; text: string; startedAt: number };
-
-/** Vietnamese with or without diacritics, possibly mixed with English work terms. */
-export const isVietnamese = (text: string): boolean => isNative(text, languageOf("vi"));
 
 /** The one placeholder used everywhere something is still on its way. */
 const LOADING = "⏳ Loading…";
@@ -393,7 +390,7 @@ function usageMarkdown({
 }: {
   context: string;
   phrases: string[];
-  examples: { en: string; ipa: string; vi: string }[];
+  examples: { en: string; ipa: string; native: string }[];
 }) {
   if (!context && !phrases.length && !examples.length) return "";
   const t = ui();
@@ -403,10 +400,10 @@ function usageMarkdown({
   if (examples.length) {
     const keys = examples.map((_, i) => `⌘${i + 1}`).join(" · ");
     parts.push(`#### ${t.examples}\n\n_🔊 ${t.listenHint(keys)}_`);
-    // One paragraph per example: English, its IPA, then Vietnamese. "  \n" is a hard line break so lines can't merge.
+    // One paragraph per example: English, its IPA, then the native-language line. "  \n" is a hard line break so lines can't merge.
     parts.push(
       ...examples.map((e, i) =>
-        [`**${i + 1}.** ${e.en}`, e.ipa && `🗣 ${e.ipa}`, e.vi && `↳ _${e.vi}_`].filter(Boolean).join("  \n"),
+        [`**${i + 1}.** ${e.en}`, e.ipa && `🗣 ${e.ipa}`, e.native && `↳ _${e.native}_`].filter(Boolean).join("  \n"),
       ),
     );
   }
@@ -449,7 +446,7 @@ function ResultDetail(request: LLMRequest) {
   // Word / short phrase: one dictionary card, sections appear as they arrive, a single Loading line at the end.
   //   ## security
   //   (n) /sɪˈkjɚrəti/
-  //   bảo mật; an ninh; sự an toàn
+  //   <meaning in your language>
   //   --- Usage · Common phrases · Examples
   const ipaLines = pron.items.map((p) => `${p.pos ? `**(${p.pos})** ` : ""}\`${p.ipa}\``).join("  \n");
   const stillLoading = llm.isLoading || pron.isLoading;
