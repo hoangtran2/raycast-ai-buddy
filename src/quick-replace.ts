@@ -41,11 +41,11 @@ export async function quickReplace(selected: string): Promise<boolean> {
     await toast.hide();
     // Nothing to fix: leave the chat box (and its undo history) as it is.
     if (unchanged(text, polished)) {
-      await showHUD("👍 Already good");
+      await showHUD("Already good");
       return true;
     }
     await Clipboard.paste(polished);
-    await showHUD("✨ Polished");
+    await showHUD("Polished");
     return true;
   } catch {
     await toast.hide();
