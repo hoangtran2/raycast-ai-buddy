@@ -100,7 +100,7 @@ applies when provider = Custom and Base URL is empty. `pack.sh` sets the provide
 
 ### Store release
 
-- `author` = Hoang's Raycast username; description no longer says "OpenAI-compatible only".
+- `author` = `hoangtran2` (Hoang's Raycast username); description no longer says "OpenAI-compatible only".
 - `metadata/` with 3-6 screenshots (2000×1250) of Translate, Draft Reply, Polish, Home.
 - README (setup: pick provider, get key), CHANGELOG `## [Initial Version] - {PR_MERGE_DATE}`.
 - `npm run build`, `npm run lint`, `npm test` all pass.
@@ -114,7 +114,7 @@ parsing (deltas, error event, split chunks), missing-key error, OpenAI-compatibl
 
 ## Open questions (for Hoang)
 
-1. Raycast username for `author`.
-2. Public repo history: rewrite it to drop the proxy endpoint (commits bbf1f9f/4374477) and the
+1. ~~Raycast username for `author`~~: `hoangtran2`.
+2. Public repo history (decided at release time, before anything is pushed): rewrite it to drop the proxy endpoint (commits bbf1f9f/4374477) and the
    Replace Immediately commit pair (696e3bd/593a3fd) while keeping the original dates, or publish
    a fresh single-commit history.
