@@ -101,11 +101,9 @@ Suggested hotkeys: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E
   edited: "Edited",
   instructions: "Instructions",
   instructionsState: (edited: boolean): string => (edited ? "(edited)" : "(default)"),
-  fixedPart: "Fixed part",
-  fixedPartNote: "Added by the code at the end of the prompt: the input / output format the app needs to show results.",
   formNoteTitle: "Note",
   formNote:
-    "The input/output format is added by the code, no need to write it. Save empty = use the default. ⌘↵ to save.",
+    "Describe the role, tone, rules and examples. The answer format is handled for you. Save empty = use the default. ⌘↵ to save.",
 
   ideaPlaceholder: {
     reply: "Input idea (e.g. not yet, will send at 9am), then ↵",

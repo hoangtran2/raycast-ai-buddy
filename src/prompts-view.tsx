@@ -13,16 +13,7 @@ import {
 } from "@raycast/api";
 import { useState } from "react";
 import { ui } from "./i18n";
-import {
-  contractText,
-  defaultInstructions,
-  loadCustomPrompts,
-  PROMPT_IDS,
-  PromptId,
-  PROMPTS,
-  saveInstructions,
-} from "./prompts";
-import { yourLanguage } from "./language";
+import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, PromptId, PROMPTS, saveInstructions } from "./prompts";
 
 const fence = (text: string) => "```\n" + text + "\n```";
 
@@ -48,10 +39,7 @@ export function PromptList() {
             detail={
               <List.Item.Detail
                 markdown={`### ✍️ ${t.instructions} ${t.instructionsState(edited)}
-${fence(instructions)}
-### 🔒 ${t.fixedPart}
-_${t.fixedPartNote}_
-${fence(contractText(id, id === "translate" || id === "lookup" ? `<English | ${yourLanguage().name}>` : ""))}`}
+${fence(instructions)}`}
               />
             }
             actions={
@@ -122,7 +110,7 @@ function PromptForm({ id, onSaved }: { id: PromptId; onSaved: () => void }) {
         onChange={setText}
         enableMarkdown={false}
       />
-      <Form.Description title={`🔒 ${t.formNoteTitle}`} text={t.formNote} />
+      <Form.Description title={t.formNoteTitle} text={t.formNote} />
     </Form>
   );
 }
