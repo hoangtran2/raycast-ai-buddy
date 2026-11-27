@@ -1,7 +1,7 @@
 import type { Mode } from "./llm-view";
 import { yourLanguage } from "./language";
 
-/** The app's own labels and guides (English); `lang` = Settings → Native Language. */
+/** Labels and buddy guides (US English only); `lang` is the Native Language name used inside them. */
 const strings = (lang: string) => ({
   featuresSection: "Buddies",
   runWith: (text: string): string => `Run with: "${text}"`,
@@ -112,5 +112,5 @@ Suggested hotkeys: **⌃⌘T** Translate · **⌃⌘R** Draft Reply · **⌃⌘E
   insecureShort: "⚠️ http, not encrypted",
 });
 
-/** UI strings, read on each render so a Settings change applies on reopen. */
-export const ui = () => strings(yourLanguage().name);
+/** Read on each render, so a Native Language change shows on reopen. */
+export const texts = () => strings(yourLanguage().name);

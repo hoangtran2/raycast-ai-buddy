@@ -10,10 +10,11 @@ import {
   Toast,
   useNavigation,
 } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import { useEffect, useMemo, useState } from "react";
 import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, modelFor, streamChat } from "./llm";
 import { getCachedLookup, isLookupText, parseLookup, setCachedLookup } from "./lookup";
-import { ui } from "./i18n";
+import { texts } from "./texts";
 import { isNative, translationTarget, yourLanguage } from "./language";
 import { LESSONS_MARKER, systemPrompt } from "./prompts";
 import { cambridgeUrl, loadPronunciations, Pron, speak } from "./pronounce";
@@ -116,7 +117,7 @@ function ContinueWith({ targets }: { targets: { mode: Mode; text: string }[] }) 
   const { push } = useNavigation();
   if (!targets.length) return null;
   return (
-    <ActionPanel.Submenu title="Continue with…" icon={Icon.ArrowRight} shortcut={{ modifiers: ["cmd"], key: "b" }}>
+    <ActionPanel.Submenu title="Continue with" icon={Icon.ArrowRight} shortcut={{ modifiers: ["cmd"], key: "b" }}>
       {targets.map((c) => (
         <Action
           key={c.mode}
@@ -231,8 +232,9 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     isRevision: run.previous !== "",
     regenerate,
     pending: `${LOADING} ${seconds(Math.max(0, now - run.at))}`,
-    // Shown bottom-left in every view: Loading while running, then the response time only.
-    navigationTitle: totalMs === undefined ? LOADING : fromCache ? "⚡ cached" : `⏱ ${seconds(totalMs)}`,
+    // Response time once done, shown inside each view (these views can be a command's root, where
+    // Raycast's guidelines keep the navigation title for the command name).
+    timing: totalMs === undefined ? undefined : fromCache ? "⚡ cached" : `⏱ ${seconds(totalMs)}`,
   };
 }
 
@@ -242,7 +244,7 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
  * still-selected draft (Rewrite).
  */
 function EditableForm(request: LLMRequest) {
-  const t = ui();
+  const t = texts();
   const isRewrite = request.mode === "rewrite";
   const llm = useLLM(request);
   const [answer, setAnswer] = useState(""); // editable copy of the streamed answer
@@ -291,7 +293,6 @@ function EditableForm(request: LLMRequest) {
   return (
     <Form
       isLoading={llm.isLoading}
-      navigationTitle={llm.navigationTitle}
       actions={
         <ActionPanel>
           {/* Use the answer · go further · redo. */}
@@ -331,7 +332,7 @@ function EditableForm(request: LLMRequest) {
       ) : (
         <Form.TextArea
           id="answer"
-          title={llm.title}
+          title={llm.timing ? `${llm.title} · ${llm.timing}` : llm.title}
           value={answer}
           onChange={setAnswer}
           placeholder={llm.isLoading ? llm.pending : "(empty response)"}
@@ -393,7 +394,7 @@ function usageMarkdown({
   examples: { en: string; ipa: string; native: string }[];
 }) {
   if (!context && !phrases.length && !examples.length) return "";
-  const t = ui();
+  const t = texts();
   const parts = ["---"];
   if (context) parts.push(`#### ${t.usage}`, context);
   if (phrases.length) parts.push(`**${t.phrases}:** ${phrases.map((c) => `\`${c}\``).join("  ")}`);
@@ -414,13 +415,13 @@ async function play(action: () => Promise<void>) {
   try {
     await action();
   } catch (e) {
-    await showToast({ style: Toast.Style.Failure, title: "Cannot play audio", message: String(e) });
+    await showFailureToast(e, { title: "Cannot play audio" });
   }
 }
 
 /** Translate: a read-only markdown view, plus pronunciation of the English side. */
 function ResultDetail(request: LLMRequest) {
-  const t = ui();
+  const t = texts();
   const llm = useLLM(request);
   const lang = yourLanguage();
   const toEnglish = isNative(request.text, lang);
@@ -456,7 +457,7 @@ function ResultDetail(request: LLMRequest) {
         toEnglish ? lookup.meaning : ipaLines, // VI→EN: IPA belongs to the English meaning, shown after it
         toEnglish ? ipaLines : lookup.meaning,
         usageMarkdown(lookup),
-        stillLoading ? `_${LOADING}_` : !lookup.meaning ? "_(empty response)_" : "",
+        stillLoading ? `_${LOADING}_` : !lookup.meaning ? "_(empty response)_" : `_${llm.timing ?? ""}_`,
       ]
         .filter(Boolean)
         .join("\n\n")
@@ -480,6 +481,7 @@ function ResultDetail(request: LLMRequest) {
         title={t.direction}
         text={toEnglish ? `${lang.name} → English` : `English → ${lang.name}`}
       />
+      <Detail.Metadata.Label title="Time" text={llm.timing ?? LOADING} />
       <Detail.Metadata.Separator />
       {pron.items.length > 0 ? (
         <>
@@ -501,7 +503,6 @@ function ResultDetail(request: LLMRequest) {
   return (
     <Detail
       isLoading={llm.isLoading || pron.isLoading}
-      navigationTitle={llm.navigationTitle}
       markdown={markdown}
       metadata={metadata || undefined}
       actions={
@@ -576,7 +577,7 @@ export function LLMView(request: LLMRequest) {
   const { text, clipped } = clipInput(request.text);
   // Warnings, once per request: an oversized input was cut, or the endpoint is unencrypted.
   useEffect(() => {
-    const t = ui();
+    const t = texts();
     const warnings = [
       clipped && t.clipped(MAX_INPUT_CHARS.toLocaleString("en-US")),
       isInsecureEndpoint(getConfig().baseUrl) && t.insecure,

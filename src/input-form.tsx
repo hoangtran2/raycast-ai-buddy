@@ -52,7 +52,6 @@ export function InputForm({ mode }: { mode: Mode }) {
 
   return (
     <Form
-      navigationTitle={label.title}
       actions={
         <ActionPanel>
           <Action.SubmitForm
@@ -80,7 +79,9 @@ export function InputForm({ mode }: { mode: Mode }) {
         }}
         autoFocus
       />
-      <Form.Description text={`${fromClipboard ? "From the clipboard. " : ""}⌘↵ to ${label.action.toLowerCase()}`} />
+      <Form.Description
+        text={`${label.title} · ${fromClipboard ? "From the clipboard. " : ""}⌘↵ to ${label.action.toLowerCase()}`}
+      />
     </Form>
   );
 }

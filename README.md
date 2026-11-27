@@ -44,13 +44,3 @@ In **AI Buddy**, on a buddy:
 ## Privacy
 
 Text is sent only to the provider you choose, with your own key. Word pronunciations come from Wiktionary via [dictionaryapi.dev](https://dictionaryapi.dev) (only the word is sent), otherwise from your provider. Settings, chosen models and edited prompts stay on your Mac.
-
-## Develop
-
-```bash
-npm install
-npm run dev        # hot-reload into Raycast
-npm run lint
-npm test           # logic tests with a mock LLM server
-npm run build
-```

@@ -10,6 +10,7 @@ import {
   Toast,
   useNavigation,
 } from "@raycast/api";
+import { showFailureToast } from "@raycast/utils";
 import { useEffect, useState } from "react";
 import { getConfig, isRecommendedModel, listModels, modelFor } from "./llm";
 import { chosenModel, ModelSlot, setModel } from "./model-store";
@@ -184,11 +185,7 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
         const message = e instanceof Error ? e.message : String(e);
         setError(message);
         setModels([]);
-        await showToast({
-          style: Toast.Style.Failure,
-          title: "Could not load models",
-          message: message.split("\n")[0],
-        });
+        await showFailureToast(message.split("\n")[0], { title: "Could not load models" });
       });
     return () => controller.abort();
   }, []);
@@ -215,6 +212,7 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
     <List
       isLoading={models === undefined}
       navigationTitle={`Model · ${title}`}
+      filtering
       searchBarPlaceholder="Search models, or type a model name"
       onSearchTextChange={setTyped}
       searchBarAccessory={

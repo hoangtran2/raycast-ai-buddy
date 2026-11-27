@@ -7,7 +7,7 @@ import { LESSONS_MARKER, systemPrompt } from "./prompts";
  * Settings → Buddy Polish English (command setting) → Quick Replace: the hotkey replaces the selected
  * draft right away. Only that command can read it.
  */
-export const quickReplaceOn = () => getPreferenceValues<{ quickReplace?: boolean }>().quickReplace === true;
+export const quickReplaceOn = () => getPreferenceValues<Partial<Preferences.Rewrite>>().quickReplace === true;
 
 /** Reads the answer until the lessons start (not shown here, so not waited for); returns the polished draft. */
 export async function readPolished(chunks: AsyncIterable<string>, draft: string): Promise<string> {

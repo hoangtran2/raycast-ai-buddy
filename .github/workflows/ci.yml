@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    # macOS: the tests use the system voice (`say`) and the Raycast CLI expects a Mac.
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - name: Store copy is clean and builds
+        run: |
+          bash scripts/store-copy.sh "$RUNNER_TEMP/store"
+          cd "$RUNNER_TEMP/store" && npm ci && npm run build && npm run lint

@@ -1,12 +1,12 @@
 import { Action, ActionPanel, Form, Icon, showToast, Toast, useNavigation } from "@raycast/api";
 import { useState } from "react";
-import { ui } from "./i18n";
+import { texts } from "./texts";
 import { defaultInstructions, loadCustomPrompts, PromptId, PROMPTS, saveInstructions } from "./prompts";
 
 /** Edit one buddy's prompt instructions (Home → ⌘K → Edit Prompt); the answer format stays in code. */
 export function PromptForm({ id, onSaved }: { id: PromptId; onSaved?: () => void }) {
   const { pop } = useNavigation();
-  const t = ui();
+  const t = texts();
   const def = PROMPTS[id];
   const [text, setText] = useState(loadCustomPrompts()[id] ?? defaultInstructions(id));
 

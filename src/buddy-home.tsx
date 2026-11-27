@@ -1,7 +1,9 @@
 import {
   Action,
   ActionPanel,
+  Alert,
   Color,
+  confirmAlert,
   environment,
   Icon,
   Keyboard,
@@ -18,7 +20,7 @@ import { clearPronunciationCache } from "./pronounce";
 import { PromptForm } from "./prompts-view";
 import { PROMPTS, PromptId } from "./prompts";
 import { KeyStatusSection, ModelPicker } from "./models-view";
-import { ui } from "./i18n";
+import { texts } from "./texts";
 
 /** The prompts behind each buddy (Translate also writes the dictionary card and the Vocabulary panel). */
 const PROMPTS_OF: Record<Mode, PromptId[]> = {
@@ -35,7 +37,7 @@ const FEATURES: { mode: Mode; title: string; icon: string; hotkey: string }[] = 
 
 export function BuddyHome() {
   const { baseUrl, model, provider } = getConfig();
-  const t = ui();
+  const t = texts();
   const [text, setText] = useState("");
   // Bumped after a model choice so the Model lines show it on return.
   const [, setVersion] = useState(0);
@@ -157,6 +159,12 @@ export function BuddyHome() {
                 icon={Icon.Trash}
                 style={Action.Style.Destructive}
                 onAction={async () => {
+                  const ok = await confirmAlert({
+                    title: "Clear the dictionary cache?",
+                    message: "Looked-up words will be fetched again next time.",
+                    primaryAction: { title: "Clear", style: Alert.ActionStyle.Destructive },
+                  });
+                  if (!ok) return;
                   clearPronunciationCache();
                   clearLookupCache();
                   await showToast({ style: Toast.Style.Success, title: "Dictionary cache cleared" });

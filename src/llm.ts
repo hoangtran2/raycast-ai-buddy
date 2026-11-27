@@ -10,20 +10,14 @@ export type Prefs = {
   fastMode: boolean;
 };
 
-type RawPrefs = Partial<{
-  provider: string;
-  baseUrl: string;
-  apiKey: string;
-  fastMode: boolean;
-}>;
-
 /**
  * Settings → the endpoint to call. A preset provider brings its own host and default model; Custom
  * takes the API Host from Settings. `model` is the All Commands model: the one chosen in AI Buddy
  * (Connection → Choose Models), else the provider's default (none for Custom).
  */
 export function getConfig(): Prefs {
-  const prefs = getPreferenceValues<RawPrefs>();
+  // Partial: a value may be missing (new install, or a setting added after the user saved theirs).
+  const prefs = getPreferenceValues<Partial<Preferences>>();
   const provider = providerOf(prefs.provider);
   const chosen = chosenModel(provider.id, "default");
   const base = {

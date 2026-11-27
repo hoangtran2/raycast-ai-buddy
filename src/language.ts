@@ -84,7 +84,7 @@ export const LANGUAGES: Language[] = [...ALL].sort((a, b) => a.name.localeCompar
 export const languageOf = (id: string | undefined): Language => LANGUAGES.find((l) => l.id === id) ?? LANGUAGES[0];
 
 /** Settings → Native Language. */
-export const yourLanguage = (): Language => languageOf(getPreferenceValues<{ yourLanguage?: string }>().yourLanguage);
+export const yourLanguage = (): Language => languageOf(getPreferenceValues<Partial<Preferences>>().yourLanguage);
 
 /** Is the text in the user's language (rather than English)? Mixed text with English work terms counts as theirs. */
 export function isNative(text: string, lang: Language): boolean {
