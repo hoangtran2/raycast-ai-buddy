@@ -29,6 +29,6 @@ const api = {
 // UI components / enums are only touched at import time: a harmless stub for each of them.
 const stub = new Proxy(function () {}, { get: () => stub });
 const UI = "Action ActionPanel Alert Clipboard Color Detail Form Icon Keyboard LaunchType List Toast";
-const FNS = "confirmAlert getSelectedText launchCommand openExtensionPreferences showToast useNavigation";
+const FNS = "closeMainWindow confirmAlert getSelectedText showHUD launchCommand openExtensionPreferences showToast useNavigation";
 for (const name of `${UI} ${FNS}`.split(" ")) api[name] = stub;
 module.exports = api;

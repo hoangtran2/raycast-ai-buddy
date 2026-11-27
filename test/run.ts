@@ -25,6 +25,7 @@ import { continueTargets, isVietnamese, stripImages } from "../src/llm-view";
 import { parseLookup, isLookupText } from "../src/lookup";
 import { defaultInstructions, loadCustomPrompts, PROMPT_IDS, saveInstructions, systemPrompt } from "../src/prompts";
 import { speak } from "../src/pronounce";
+import { readPolished } from "../src/quick-replace";
 
 let pass = 0,
   fail = 0;
@@ -574,6 +575,24 @@ async function main() {
   check(
     "continue: nothing to continue with an empty answer",
     continueTargets({ mode: "reply", input: "msg", output: "  ", toEnglish: false, isLookup: false }).length === 0,
+  );
+  // ---------- Quick Replace: keep only the polished draft, stop at the lessons
+  async function* chunks(parts: string[], seen: string[]) {
+    for (const p of parts) {
+      seen.push(p);
+      yield p;
+    }
+  }
+  const seen: string[] = [];
+  const polished = await readPolished(
+    chunks(["<text>I will send", " it tomorrow.</text>\n---LES", "SONS---\n- `will sent` → `will send`", "MORE"], seen),
+    "i will sent it tomorrow",
+  );
+  check("quick replace: polished text without tags or lessons", polished === "I will send it tomorrow.", polished);
+  check("quick replace: stops reading once the lessons start", seen.length === 3, String(seen.length));
+  check(
+    "quick replace: an answer without lessons is kept whole",
+    (await readPolished(chunks(["Fine as is."], []), "fine as is")) === "Fine as is.",
   );
   const md = stripImages("ok ![x](https://evil/?q=secret) ![y][ref] <img src=https://evil> done");
   check("stripImages: no remote images left", !/evil|!\[/.test(md.replace("<img", "")) && !/<img/i.test(md), md);

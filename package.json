@@ -71,7 +71,18 @@
           "required": false
         }
       ],
-      "icon": "buddy-polish.png"
+      "icon": "buddy-polish.png",
+      "preferences": [
+        {
+          "name": "quickReplace",
+          "title": "After Polishing",
+          "label": "Quick Replace",
+          "description": "Replace the selected draft right away, without showing the result and lessons. Undo with ⌘Z in the app.",
+          "type": "checkbox",
+          "default": false,
+          "required": false
+        }
+      ]
     },
     {
       "name": "home",

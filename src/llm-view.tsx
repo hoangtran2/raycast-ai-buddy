@@ -29,7 +29,7 @@ export const isVietnamese = (text: string): boolean => isNative(text, languageOf
 const LOADING = "⏳ Loading…";
 
 /** Rewrite answers are "<rewritten>\n---LESSONS---\n<bullets>"; split them (also mid-stream). */
-function splitLessons(output: string): { main: string; lessons: string } {
+export function splitLessons(output: string): { main: string; lessons: string } {
   const at = output.indexOf(LESSONS_MARKER);
   if (at === -1) {
     // Hide a half-streamed marker such as "\n---LES" until it completes.
@@ -55,7 +55,7 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 // Small models sometimes wrap the answer in <text> tags, or echo the input block back.
 // Drop a block only when it is the echoed input; otherwise keep its content.
-const cleanOutput = (output: string, input: string) =>
+export const cleanOutput = (output: string, input: string) =>
   output
     .replace(/<text>([\s\S]*?)<\/text>/g, (_, inner: string) => (normalize(inner) === normalize(input) ? "" : inner))
     .replace(/<\/?text>/g, "")
