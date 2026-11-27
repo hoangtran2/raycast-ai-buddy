@@ -24,7 +24,13 @@ export type Mode = "translate" | "reply" | "rewrite";
 export type LLMRequest = { mode: Mode; text: string; startedAt: number };
 
 /** The one placeholder used everywhere something is still on its way. */
-const LOADING = "⏳ Loading…";
+/** One short, friendly word while the answer is on its way (Raycast's top bar shows the progress). */
+const WORKING: Record<Mode | "lookup", string> = {
+  translate: "Translating…",
+  lookup: "Looking up…",
+  reply: "Drafting a reply…",
+  rewrite: "Polishing…",
+};
 
 /** Rewrite answers are "<rewritten>\n---LESSONS---\n<bullets>"; split them (also mid-stream). */
 export function splitLessons(output: string): { main: string; lessons: string } {
@@ -49,7 +55,6 @@ function buildPrompt(mode: Mode, text: string): { title: string; system: string 
     : { title: "💬 Reply", system: systemPrompt("reply") };
 }
 
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 // Small models sometimes wrap the answer in <text> tags, or echo the input block back.
 // Drop a block only when it is the echoed input; otherwise keep its content.
@@ -171,18 +176,15 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
 
   // Dictionary lookups are cached whole: a word looked up before shows instantly (⌘R still regenerates).
   const cacheable = mode === "translate" && isLookupText(text);
-  const [fromCache, setFromCache] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     setOutput("");
     setError(undefined);
     setTotalMs(undefined);
-    setFromCache(false);
     const cached = cacheable && run.id === 0 ? getCachedLookup(text, system) : undefined;
     if (cached) {
       setOutput(cached);
-      setFromCache(true);
       setTotalMs(0);
       return;
     }
@@ -210,14 +212,7 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     return () => controller.abort();
   }, [run]);
 
-  // Tick a live elapsed counter while waiting.
-  const [now, setNow] = useState(Date.now());
   const isLoading = totalMs === undefined;
-  useEffect(() => {
-    if (!isLoading) return;
-    const timer = setInterval(() => setNow(Date.now()), 200);
-    return () => clearInterval(timer);
-  }, [isLoading]);
 
   const cleaned = cleanOutput(output, text);
   const { main: result, lessons } = mode === "rewrite" ? splitLessons(cleaned) : { main: cleaned, lessons: "" };
@@ -231,10 +226,6 @@ function useLLM({ mode, text, startedAt }: LLMRequest) {
     isLoading,
     isRevision: run.previous !== "",
     regenerate,
-    pending: `${LOADING} ${seconds(Math.max(0, now - run.at))}`,
-    // Response time once done, shown inside each view (these views can be a command's root, where
-    // Raycast's guidelines keep the navigation title for the command name).
-    timing: totalMs === undefined ? undefined : fromCache ? "⚡ cached" : `⏱ ${seconds(totalMs)}`,
   };
 }
 
@@ -332,10 +323,10 @@ function EditableForm(request: LLMRequest) {
       ) : (
         <Form.TextArea
           id="answer"
-          title={llm.timing ? `${llm.title} · ${llm.timing}` : llm.title}
+          title={llm.title}
           value={answer}
           onChange={setAnswer}
-          placeholder={llm.isLoading ? llm.pending : "(empty response)"}
+          placeholder={llm.isLoading ? WORKING[request.mode] : "(empty response)"}
         />
       )}
       <Form.TextField
@@ -450,19 +441,18 @@ function ResultDetail(request: LLMRequest) {
   //   <meaning in your language>
   //   --- Usage · Common phrases · Examples
   const ipaLines = pron.items.map((p) => `${p.pos ? `**(${p.pos})** ` : ""}\`${p.ipa}\``).join("  \n");
-  const stillLoading = llm.isLoading || pron.isLoading;
   const card = lookup
     ? [
         `## ${request.text}`,
         toEnglish ? lookup.meaning : ipaLines, // VI→EN: IPA belongs to the English meaning, shown after it
         toEnglish ? ipaLines : lookup.meaning,
         usageMarkdown(lookup),
-        stillLoading ? `_${LOADING}_` : !lookup.meaning ? "_(empty response)_" : `_${llm.timing ?? ""}_`,
+        lookup.meaning ? "" : llm.isLoading ? `_${WORKING.lookup}_` : "_(empty response)_",
       ]
         .filter(Boolean)
         .join("\n\n")
     : "";
-  const result = safeResult || (llm.isLoading ? `_${llm.pending}_` : "_(empty response)_");
+  const result = safeResult || (llm.isLoading ? `_${WORKING.translate}_` : "_(empty response)_");
 
   // Sentence: the original quoted on top (as in Draft Reply / Polish English), the translation streams below.
   const quoted = request.text
@@ -481,10 +471,10 @@ function ResultDetail(request: LLMRequest) {
         title={t.direction}
         text={toEnglish ? `${lang.name} → English` : `English → ${lang.name}`}
       />
-      <Detail.Metadata.Label title="Time" text={llm.timing ?? LOADING} />
-      <Detail.Metadata.Separator />
-      {pron.items.length > 0 ? (
+      {/* Vocabulary appears when it arrives; nothing to show means no row at all. */}
+      {pron.items.length > 0 && (
         <>
+          <Detail.Metadata.Separator />
           <Detail.Metadata.Label title={t.vocabulary} />
           {pron.items.map((p, i) => (
             <Detail.Metadata.Label
@@ -494,8 +484,6 @@ function ResultDetail(request: LLMRequest) {
             />
           ))}
         </>
-      ) : (
-        <Detail.Metadata.Label title={t.vocabulary} text={pron.isLoading ? LOADING : "—"} />
       )}
     </Detail.Metadata>
   );
