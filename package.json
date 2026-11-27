@@ -63,14 +63,14 @@
       "title": "Buddy Custom Commands",
       "description": "Create your own AI commands with your own prompts and run them on the selected text",
       "mode": "view",
-      "icon": "buddy.png"
+      "icon": "buddy-custom-commands.png"
     },
     {
       "name": "models",
       "title": "Buddy Models",
       "description": "Check your API key and choose the AI model for all commands or for each one",
       "mode": "view",
-      "icon": "buddy.png"
+      "icon": "buddy-models.png"
     },
     {
       "name": "result",

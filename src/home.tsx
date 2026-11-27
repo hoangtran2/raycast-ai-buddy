@@ -92,7 +92,7 @@ export function BuddyHome() {
         <List.Item
           title="Models"
           subtitle={t.modelsSubtitle}
-          icon={{ source: Icon.Stars, tintColor: Color.SecondaryText }}
+          icon="buddy-models.png"
           detail={<List.Item.Detail markdown={t.modelsGuide} />}
           actions={
             <ActionPanel>
@@ -104,7 +104,7 @@ export function BuddyHome() {
         <List.Item
           title="Custom Commands"
           subtitle={t.commandsSubtitle}
-          icon={{ source: Icon.Stars, tintColor: Color.SecondaryText }}
+          icon="buddy-custom-commands.png"
           detail={<List.Item.Detail markdown={t.commandsGuide} />}
           actions={
             <ActionPanel>

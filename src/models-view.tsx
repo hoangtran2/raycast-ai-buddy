@@ -145,7 +145,7 @@ export function ModelsList() {
       <List.Section title="All Commands">{row("default", "All Commands", "buddy.png")}</List.Section>
       <List.Section title="Built-in">{BUILT_IN.map((b) => row(b.slot, b.title, b.icon))}</List.Section>
       <List.Section title="Custom Commands">
-        {loadCommands().map((c) => row(`custom:${c.id}`, `${c.icon} ${c.name}`, "buddy.png"))}
+        {loadCommands().map((c) => row(`custom:${c.id}`, `${c.icon} ${c.name}`, "buddy-custom-commands.png"))}
       </List.Section>
     </List>
   );
