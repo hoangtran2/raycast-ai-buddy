@@ -1,4 +1,3 @@
-import type { Mode } from "./llm-view";
 import { yourLanguage } from "./language";
 
 /** Labels and buddy guides (US English only); `lang` is the Native Language name used inside them. */
@@ -8,10 +7,6 @@ const strings = (lang: string) => ({
   hotkeyHint: "Suggested hotkey",
   inputHint: "Selected text, or type in the search bar",
   settingsSection: "Settings",
-  featureSubtitle: { translate: `English ⇄ ${lang}`, reply: "Draft a reply", rewrite: "Fix English + learn" } as Record<
-    Mode,
-    string
-  >,
   guide: {
     translate: `## 🌐 Buddy Translate
 Fast translation with language detection: ${lang} → English, anything else → ${lang}. Tech terms (PR, deploy, ticket…) are kept as they are.
@@ -71,7 +66,6 @@ Turn it on in Settings: expand **AI Buddy**, select **Buddy Polish English**, ti
 ### Model and prompt
 In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
   },
-  settingsSubtitle: "Native language, speed, hotkeys",
   settingsGuide: `## ⚙️ Settings
 **The AI** (provider, API key, model): the **Connection** row at the top → **AI Setup**. It checks the key while you type.
 

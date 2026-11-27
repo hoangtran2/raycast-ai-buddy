@@ -71,7 +71,6 @@ export function BuddyHome() {
           <List.Item
             key={f.mode}
             title={f.title}
-            subtitle={t.featureSubtitle[f.mode]}
             icon={f.icon}
             detail={
               <List.Item.Detail
@@ -136,7 +135,6 @@ export function BuddyHome() {
       <List.Section title={t.settingsSection}>
         <List.Item
           title="Settings"
-          subtitle={t.settingsSubtitle}
           icon={{ source: Icon.Gear, tintColor: Color.SecondaryText }}
           detail={
             <List.Item.Detail

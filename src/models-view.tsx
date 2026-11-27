@@ -62,9 +62,9 @@ export function KeyStatusSection({ onChanged }: { onChanged?: () => void }) {
     <List.Section title="Connection">
       <List.Item
         title={provider.name}
-        subtitle={subtitle}
         icon={provider.icon}
-        accessories={[{ icon: state }]}
+        // The list is narrow next to the detail panel: status as an icon (tooltip), details on the right.
+        accessories={[{ icon: state, tooltip: subtitle }]}
         detail={detail}
         actions={
           <ActionPanel>
