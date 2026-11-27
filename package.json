@@ -86,27 +86,61 @@
       ]
     },
     {
-      "name": "baseUrl",
-      "title": "Base URL",
-      "description": "OpenAI-compatible endpoint: OpenAI, OpenRouter, Ollama (http://localhost:11434/v1), LiteLLM…",
-      "type": "textfield",
+      "name": "provider",
+      "title": "Provider",
+      "description": "Where AI Buddy sends text. Gemini has a free API key: Buddy Home links to it.",
+      "type": "dropdown",
       "required": false,
-      "placeholder": "Leave empty to use the shared setup"
+      "default": "gemini",
+      "data": [
+        {
+          "title": "Google Gemini",
+          "value": "gemini"
+        },
+        {
+          "title": "OpenAI",
+          "value": "openai"
+        },
+        {
+          "title": "Claude (Anthropic)",
+          "value": "claude"
+        },
+        {
+          "title": "Groq",
+          "value": "groq"
+        },
+        {
+          "title": "OpenRouter",
+          "value": "openrouter"
+        },
+        {
+          "title": "Custom (OpenAI-compatible)",
+          "value": "custom"
+        }
+      ]
     },
     {
       "name": "apiKey",
       "title": "API Key",
       "type": "password",
-      "required": true,
-      "description": "Your API key for the endpoint"
+      "required": false,
+      "description": "Key for the chosen provider. Buddy Home links to where to get one (Gemini is free)."
     },
     {
       "name": "model",
       "title": "Model",
       "type": "textfield",
       "required": false,
-      "description": "Model name at the endpoint. A small, fast model is enough.",
-      "placeholder": "Leave empty to use the shared setup (e.g. gpt-5-mini)"
+      "description": "Model name at the provider. A small, fast model is enough.",
+      "placeholder": "Empty = the provider's default model"
+    },
+    {
+      "name": "baseUrl",
+      "title": "Base URL (Custom only)",
+      "description": "Used only when Provider is Custom: any OpenAI-compatible endpoint, e.g. Ollama (http://localhost:11434/v1), LiteLLM.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "https://…/v1"
     },
     {
       "name": "fastMode",

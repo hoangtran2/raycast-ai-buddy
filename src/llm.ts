@@ -1,14 +1,25 @@
 import { environment, getPreferenceValues } from "@raycast/api";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Provider, providerOf } from "./providers";
 
 export type Prefs = {
+  provider: Provider;
   baseUrl: string;
   apiKey: string;
   model: string;
   fastMode: boolean;
   mwKey?: string;
 };
+
+type RawPrefs = Partial<{
+  provider: string;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+  fastMode: boolean;
+  mwKey: string;
+}>;
 
 type Shared = Partial<Pick<Prefs, "baseUrl" | "model">>; // keys are never shared: each user enters their own
 
@@ -22,19 +33,27 @@ function sharedConfig(): Shared {
 }
 
 /**
- * Settings: what the user typed in Raycast Settings wins; Base URL and Model fall back to the
- * shared setup from the installer, so a new user only enters their API key.
+ * Settings → the endpoint to call. A preset provider brings its own Base URL and default model
+ * (Model in Settings overrides it). Custom takes Base URL and Model from Settings, falling back to
+ * the installer's shared setup, so a family member only enters their API key.
  */
 export function getConfig(): Prefs {
-  const prefs = getPreferenceValues<Partial<Prefs>>();
-  const shared = sharedConfig();
-  const pick = (k: keyof Shared) => prefs[k]?.trim() || shared[k]?.trim() || "";
-  return {
-    baseUrl: pick("baseUrl"),
+  const prefs = getPreferenceValues<RawPrefs>();
+  const provider = providerOf(prefs.provider);
+  const typed = (k: "baseUrl" | "model") => prefs[k]?.trim() || "";
+  const base = {
+    provider,
     apiKey: prefs.apiKey?.trim() ?? "",
-    model: pick("model"),
     mwKey: prefs.mwKey?.trim() || undefined,
     fastMode: prefs.fastMode ?? true,
+  };
+  if (provider.id !== "custom")
+    return { ...base, baseUrl: provider.baseUrl, model: typed("model") || provider.defaultModel };
+  const shared = sharedConfig();
+  return {
+    ...base,
+    baseUrl: typed("baseUrl") || shared.baseUrl?.trim() || "",
+    model: typed("model") || shared.model?.trim() || "",
   };
 }
 
@@ -79,7 +98,7 @@ function request(model: string, system: string, user: string, signal: AbortSigna
   const { baseUrl, apiKey } = getConfig();
   return fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}), "Content-Type": "application/json" },
     body: JSON.stringify({
       model,
       stream: true,
