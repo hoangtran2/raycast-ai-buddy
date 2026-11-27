@@ -1,17 +1,28 @@
 # AI Buddy
 
-Your English buddy for everyday work chat, in your own language. Translate a message, draft a reply, or polish what you wrote, and learn as you go: every translation of a word comes with a dictionary card (IPA, meaning, examples) you can listen to, and every polished draft comes with short grammar lessons explained in your native language.
+Read, reply and write English at work, and learn as you go, in your own language.
+
+Select a message in any app, press a hotkey, and AI Buddy walks the whole chat loop with you: **understand** it, **reply** to it, **polish** your English, **send**. Every step teaches you something along the way.
+
+## What makes it different
+
+- **Learn while you work.** Look up a word and get a dictionary card: IPA, meaning, usage and examples you can listen to. Translate a sentence and the hard words come with IPA and meaning on the side. Polish a draft and get short grammar lessons, explained in your native language.
+- **Replies in your words.** Type your idea in your own language (*"ok, but QA must finish first"*) and Buddy Draft Reply writes it in the language of the message, then revises with each new idea.
+- **Fix it right in the chat box.** Turn on **Quick Replace** and Buddy Polish English swaps your selected draft for the polished one in place. ⌘Z undoes it.
+- **One flow, no reselecting.** **Continue with…** (⌘B) hands a result to the next buddy: translate a message, then draft the reply; translate your sentence into English, then polish it.
+
+All from any app with a selection and a hotkey. Bring your own AI: Google Gemini, OpenAI, Claude, Groq, OpenRouter or a local model, with a different model per buddy and prompts you can edit.
+
+## Commands
 
 | Command | What it does |
 |---|---|
-| **Buddy Translate** | English ⇄ your language for the selected or typed text. Single words and short phrases get a dictionary card; sentences get a vocabulary panel with IPA. Read aloud with the macOS voice. |
-| **Buddy Draft Reply** | Drafts a reply to the selected chat messages. Add your own idea and it rewrites the draft around it. |
-| **Buddy Polish English** | Corrects grammar and makes your English draft sound natural, then lists the lessons behind each fix. |
+| **Buddy Translate** | English ⇄ your language. Words and short phrases get a dictionary card; sentences get a vocabulary panel with IPA. Read aloud with the macOS voice. |
+| **Buddy Draft Reply** | Drafts a reply to the selected messages, in their language. Add an idea and it rewrites the draft around it. |
+| **Buddy Polish English** | Makes your English draft correct and natural, with the lessons behind each fix. Or Quick Replace it in place. |
 | **AI Buddy** | Run any buddy on typed text, check your API key, choose models and edit prompts. |
 
-Select text in any app and run a command (assign hotkeys in Raycast Settings → Extensions → AI Buddy). With nothing selected, a form opens with the clipboard text ready.
-
-On a result, **Continue with…** (⌘B) hands it to the next buddy: translate a message, then draft the reply; translate your sentence into English, then polish it; or translate a reply or polished draft to check what it says.
+Assign hotkeys in Raycast Settings → Extensions → AI Buddy (suggested: ⌃⌘T Translate, ⌃⌘R Draft Reply, ⌃⌘E Polish English). With nothing selected, a form opens with the clipboard text ready.
 
 ## Setup
 
@@ -28,7 +39,7 @@ In **AI Buddy**, on a buddy:
 
 - **⌘M** chooses its model.
 - **⌘E** edits its prompt (tone, style, extra rules). The output format the extension needs is added automatically.
-- **⌘⇧R** on Buddy Polish English opens Settings, where **Quick Replace** sits under the Buddy Polish English command (off by default): the hotkey then replaces the selected draft right away, without the result view and lessons. Undo with ⌘Z.
+- **Quick Replace** (off by default) is under the Buddy Polish English command in Settings; ⌘⇧R on that buddy opens Settings.
 
 ## Privacy
 

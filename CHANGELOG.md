@@ -2,10 +2,10 @@
 
 ## [Initial Version] - {PR_MERGE_DATE}
 
-- Buddy Translate: English ⇄ your language (12 languages), dictionary card for words (IPA, usage, examples), vocabulary panel for sentences, read aloud
-- Buddy Draft Reply: reply drafts that you can revise with your own idea
-- Buddy Polish English: natural English plus grammar lessons in your language, or Quick Replace to swap the selected draft right away
+- Buddy Translate: English ⇄ your language (12 languages); dictionary card for words (IPA, usage, examples, read aloud); vocabulary panel with IPA for sentences
+- Buddy Draft Reply: replies in the message's language, revised with ideas you type in your own language
+- Buddy Polish English: correct, natural English with grammar lessons in your language; Quick Replace swaps the selected draft in place
+- Continue with… (⌘B): translate → reply, translate → polish, reply or polish → translate, without reselecting
 - AI Buddy: run any buddy on typed text, API key check, model per buddy (⌘M), editable prompts (⌘E)
 - Providers: Google Gemini, OpenAI, Claude, Groq, OpenRouter, or any OpenAI-compatible server (own proxy, local LLM)
-- Continue with… (⌘B): hand a result to the next buddy (translate → reply, translate → polish, reply/polish → translate)
 - With nothing selected, the input form starts with the clipboard text
