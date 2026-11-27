@@ -31,6 +31,7 @@
     {
       "name": "translate",
       "title": "Buddy Translate",
+      "subtitle": "English ⇄ Your Language",
       "description": "Translate selected text between English and your language",
       "mode": "no-view",
       "arguments": [
@@ -46,6 +47,7 @@
     {
       "name": "reply",
       "title": "Buddy Draft Reply",
+      "subtitle": "Reply in Your Words",
       "description": "Draft a reply for the selected chat messages; tweak it with your own idea",
       "mode": "no-view",
       "arguments": [
@@ -81,6 +83,7 @@
     {
       "name": "rewrite",
       "title": "Buddy Polish English",
+      "subtitle": "Fix Grammar & Learn",
       "description": "Polish the selected English draft: correct grammar, natural wording, plus lessons to learn",
       "mode": "no-view",
       "arguments": [
@@ -107,6 +110,7 @@
     {
       "name": "home",
       "title": "AI Buddy",
+      "subtitle": "Setup, Models & Prompts",
       "description": "Run any buddy on typed text, check your API key, choose models and edit prompts",
       "mode": "view",
       "icon": "buddy-home.png"
