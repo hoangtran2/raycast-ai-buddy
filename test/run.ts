@@ -241,11 +241,7 @@ async function main() {
     await collect();
     check("gemini bad key throws", false);
   } catch (e: any) {
-    check(
-      "gemini 400 'API key not valid' → key hint",
-      e.message.startsWith("The API key is wrong"),
-      e.message,
-    );
+    check("gemini 400 'API key not valid' → key hint", e.message.startsWith("The API key is wrong"), e.message);
   }
   (globalThis as any).__prefs = { provider: "openrouter", apiKey: "k", model: "gpt-5-mini", fastMode: false };
   scenario = "or-400-model";
@@ -253,11 +249,7 @@ async function main() {
     await collect();
     check("openrouter bad model throws", false);
   } catch (e: any) {
-    check(
-      "400 invalid model → Model field hint",
-      e.message.startsWith("Model not found at OpenRouter"),
-      e.message,
-    );
+    check("400 invalid model → Model field hint", e.message.startsWith("Model not found at OpenRouter"), e.message);
   }
   Object.assign(PROVIDERS.gemini, { baseUrl: realUrls.gemini });
   Object.assign(PROVIDERS.openrouter, { baseUrl: realUrls.openrouter });
@@ -468,9 +460,9 @@ EX: four || bốn`;
   check("ja: lessons explained in Japanese", systemPrompt("rewrite").includes("explained in Japanese"));
   check("ja: vocab meanings in Japanese", systemPrompt("vocab").includes("short Japanese meaning"));
   check("ja: lookup context in Japanese", systemPrompt("lookup", "Japanese").includes("CONTEXT: in Japanese"));
-  check("ja: reply has no Vietnamese pronoun rules", !defaultInstructions("reply").includes("Dạ okay"));
+  check("ja: reply has no Vietnamese pronoun rules", !defaultInstructions("reply").includes("anh"));
   (globalThis as any).__prefs = { yourLanguage: "vi" };
-  check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes("Dạ okay"));
+  check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes('"anh"/"chị"'));
   check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
   (globalThis as any).__prefs = {};
 
