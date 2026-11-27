@@ -4,7 +4,7 @@ Read, reply and write English at work, and learn as you go, in your own language
 
 Select a message in any app, press a hotkey, and AI Buddy walks the whole chat loop with you: **understand** it, **reply** to it, **polish** your English, **send**. Every step teaches you something along the way.
 
-![Translate a message, draft the reply from your idea, polish your English](media/demo.gif)
+![Quick Replace fixes a draft in place; Translate, then Continue with → Draft Reply from your own idea](media/demo.gif)
 
 ## What makes it different
 
@@ -56,6 +56,14 @@ In **AI Buddy**, on a buddy:
 - **⌘E** edits its prompt (tone, style, extra rules). The output format the extension needs is added automatically.
 - **Reply Language** is under the Buddy Draft Reply command in Settings: *Match their language* (default) or *Always English*.
 - **Quick Replace** (off by default) is under the Buddy Polish English command in Settings; ⌘⇧R on that buddy opens Settings.
+
+### AI Setup, models and prompts
+
+![AI Setup: pick the provider, the key is checked as you type](media/ai-setup.png)
+
+![Choose a model for each buddy](media/model-picker.png)
+
+![Edit a buddy's prompt](media/edit-prompt.png)
 
 ## Privacy
 
