@@ -128,6 +128,13 @@ const server = http.createServer((req, res) => {
           return res.end(JSON.stringify({ error: { message: "Unsupported parameter: reasoning_effort" } }));
         }
         return sse([chunk("fallback ok"), "data: [DONE]\n\n"]);
+      case "gemini-none":
+        // Gemini 3 can't turn thinking off: a bare 400 that doesn't name the parameter.
+        if (json.reasoning_effort === "none") {
+          res.writeHead(400);
+          return res.end(JSON.stringify([{ error: { code: 400, message: "Request contains an invalid argument.", status: "INVALID_ARGUMENT" } }]));
+        }
+        return sse([chunk(`effort=${json.reasoning_effort ?? "unset"}`), "data: [DONE]\n\n"]);
       case "big-error":
         res.writeHead(500);
         return res.end("<html>" + "x".repeat(5000) + "</html>");
@@ -137,9 +144,9 @@ const server = http.createServer((req, res) => {
   });
 });
 
-async function collect(signal = new AbortController().signal) {
+async function collect(signal = new AbortController().signal, model = "m") {
   let out = "";
-  for await (const c of streamChat("m", "sys", "user", signal)) out += c;
+  for await (const c of streamChat(model, "sys", "user", signal)) out += c;
   return out;
 }
 
@@ -170,8 +177,17 @@ async function main() {
 
   scenario = "reject-reasoning";
   lastBodies = [];
-  check("retry without reasoning_effort on 400", (await collect()) === "fallback ok");
-  check("…exactly 2 requests", lastBodies.length === 2, String(lastBodies.length));
+  check("reasoning rejected: none → low → without it", (await collect(undefined, "r1")) === "fallback ok");
+  check("…3 requests: none, low, unset", lastBodies.map((b) => b.reasoning_effort ?? "unset").join() === "none,low,unset", lastBodies.map((b) => b.reasoning_effort ?? "unset").join());
+  lastBodies = [];
+  await collect(undefined, "r1");
+  check("…remembered: next request sends no reasoning_effort, once", lastBodies.length === 1 && !("reasoning_effort" in lastBodies[0]));
+  scenario = "gemini-none";
+  lastBodies = [];
+  check("bare 400 on none (Gemini 3) → retried with low", (await collect(undefined, "g3")) === "effort=low", JSON.stringify(lastBodies));
+  lastBodies = [];
+  await collect(undefined, "g3");
+  check("…remembered: low straight away", lastBodies.length === 1 && lastBodies[0].reasoning_effort === "low");
 
   scenario = "big-error";
   try {

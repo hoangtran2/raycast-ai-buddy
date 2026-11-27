@@ -181,7 +181,7 @@ function httpHint(status: number, provider: Provider): string | undefined {
   }
 }
 
-function request(model: string, system: string, user: string, signal: AbortSignal, fast: boolean) {
+function request(model: string, system: string, user: string, signal: AbortSignal, effort: string | undefined) {
   const { baseUrl, apiKey, provider } = getConfig();
   const root = baseUrl.replace(/\/+$/, "");
   if (provider.protocol === "anthropic")
@@ -205,7 +205,7 @@ function request(model: string, system: string, user: string, signal: AbortSigna
       model,
       stream: true,
       // Skip "thinking": much faster for short chat text. Optional, as not every provider accepts it.
-      ...(fast ? { reasoning_effort: "none" } : {}),
+      ...(effort ? { reasoning_effort: effort } : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
@@ -216,6 +216,10 @@ function request(model: string, system: string, user: string, signal: AbortSigna
 }
 
 const ANTHROPIC_VERSION = "2023-06-01";
+
+const EFFORT_LEVELS: (string | undefined)[] = ["none", "low", undefined];
+/** host|model → the reasoning_effort levels still to try, starting with the one that worked. */
+const effortMemo = new Map<string, (string | undefined)[]>();
 
 /** Text of one SSE `data:` payload, or "end" at the end of the stream. Throws on an error event. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -267,12 +271,22 @@ async function* stream(
   baseUrl: string,
   bump: () => void,
 ): AsyncGenerator<string> {
-  let res = await request(model, system, user, timed, fastMode);
-  // Some providers / models reject reasoning_effort: retry once without it instead of failing.
-  let body = res.ok ? "" : await res.text();
-  if (!res.ok && fastMode && res.status === 400 && /reasoning/i.test(body)) {
-    res = await request(model, system, user, timed, false);
+  // Speed mode asks for the least thinking the model accepts. Models differ (Gemini 3 can't turn it
+  // off and answers a bare 400), so step down none → low → no parameter, and remember what worked.
+  const memoKey = `${baseUrl}|${model}`;
+  const levels =
+    fastMode && getConfig().provider.protocol === "openai" ? (effortMemo.get(memoKey) ?? EFFORT_LEVELS) : [undefined];
+  let res!: Response;
+  let body = "";
+  for (let i = 0; i < levels.length; i++) {
+    res = await request(model, system, user, timed, levels[i]);
     body = res.ok ? "" : await res.text();
+    if (res.ok) {
+      effortMemo.set(memoKey, levels.slice(i));
+      break;
+    }
+    const effortMayBeTheCause = res.status === 400 && levels[i] !== undefined && !/api[ _-]?key/i.test(body);
+    if (!effortMayBeTheCause) break;
   }
   if (!res.ok || !res.body) throw httpError(res, body, `${model} @ ${baseUrl}`);
 
