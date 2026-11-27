@@ -76,8 +76,8 @@
         {
           "name": "quickReplace",
           "title": "After Polishing",
-          "label": "Quick Replace",
-          "description": "Replace the selected draft right away, without showing the result and lessons. Undo with ⌘Z in the app.",
+          "label": "Replace the draft right away (no lessons)",
+          "description": "Quick Replace: the hotkey pastes the polished draft over the selection, without the result view and lessons. Undo with ⌘Z in the app.",
           "type": "checkbox",
           "default": false,
           "required": false
