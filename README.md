@@ -32,6 +32,16 @@ Assign hotkeys in Raycast Settings → Extensions → AI Buddy (suggested: ⌃�
    - **Model**: picked from the provider's list, a fast, low-cost one by default.
 2. In Raycast Settings → Extensions → AI Buddy, choose your **Native Language** (12 languages). Translate goes between English and it; meanings and lessons are written in it.
 
+### Get an API key
+
+| Provider | Where |
+|---|---|
+| Google Gemini | [Google AI Studio → Get API key](https://aistudio.google.com/app/apikey) |
+| OpenAI | [OpenAI Platform → API keys](https://platform.openai.com/api-keys) |
+| Claude | [Anthropic Console → API keys](https://console.anthropic.com/settings/keys) |
+| Groq | [GroqCloud → API keys](https://console.groq.com/keys) |
+| OpenRouter | [OpenRouter → Keys](https://openrouter.ai/keys) |
+
 To change the AI later, press ↵ on the **Connection** row at the top of AI Buddy. Each provider keeps its own key, so switching back needs no retyping.
 
 **Speed** (on by default) asks the model to skip its thinking step, which makes answers faster. Turn it off if your model gives poor results.
