@@ -76,8 +76,8 @@
         {
           "name": "quickReplace",
           "title": "Quick Replace",
-          "label": "Replace the draft instantly",
-          "description": "Skips the result and lessons. Undo with ⌘Z.",
+          "label": "Replace the draft in the chat box instantly",
+          "description": "The polished text goes straight into your chat box, skipping the result and lessons. Undo with ⌘Z.",
           "type": "checkbox",
           "default": false,
           "required": false
