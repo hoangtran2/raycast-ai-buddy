@@ -2,9 +2,9 @@
   "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "ai-buddy",
   "title": "AI Buddy",
-  "description": "AI helpers for daily work: translate, reply and rewrite text with any OpenAI-compatible LLM",
+  "description": "Translate Vietnamese ⇄ English, draft replies and polish English with Gemini, OpenAI, Claude, Groq, OpenRouter or any OpenAI-compatible model",
   "icon": "buddy.png",
-  "author": "hoang_tran",
+  "author": "hoangtran2",
   "platforms": [
     "macOS"
   ],
