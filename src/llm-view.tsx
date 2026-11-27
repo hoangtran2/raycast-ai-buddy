@@ -8,6 +8,7 @@ import {
   openExtensionPreferences,
   showToast,
   Toast,
+  useNavigation,
 } from "@raycast/api";
 import { useEffect, useMemo, useState } from "react";
 import { clipInput, dataBlock, getConfig, isInsecureEndpoint, MAX_INPUT_CHARS, modelFor, streamChat } from "./llm";
@@ -79,6 +80,57 @@ const settingsAction = (
     onAction={openExtensionPreferences}
   />
 );
+
+const BUDDIES: Record<Mode, { title: string; icon: string }> = {
+  translate: { title: "Buddy Translate", icon: "buddy-translate.png" },
+  reply: { title: "Buddy Draft Reply", icon: "buddy-draft-reply.png" },
+  rewrite: { title: "Buddy Polish English", icon: "buddy-polish.png" },
+};
+
+/**
+ * What can follow a finished answer, and on which text:
+ * - after Translate (sentences): draft a reply to the message itself; polish the English result
+ *   when it was translated into English (write in your language, translate, then polish)
+ * - after Draft Reply / Polish English: translate the answer, to check what it says in your language
+ */
+export function continueTargets({
+  mode,
+  input,
+  output,
+  toEnglish,
+  isLookup,
+}: {
+  mode: Mode;
+  input: string;
+  output: string;
+  toEnglish: boolean;
+  isLookup: boolean;
+}): { mode: Mode; text: string }[] {
+  const answer = output.trim();
+  if (mode !== "translate") return answer ? [{ mode: "translate", text: answer }] : [];
+  if (isLookup) return []; // a dictionary card: a word is no message to reply to or draft to polish
+  const list: { mode: Mode; text: string }[] = [{ mode: "reply", text: input }];
+  if (toEnglish && answer) list.push({ mode: "rewrite", text: answer });
+  return list;
+}
+
+/** ⌘B: run another buddy on this text (see continueTargets). */
+function ContinueWith({ targets }: { targets: { mode: Mode; text: string }[] }) {
+  const { push } = useNavigation();
+  if (!targets.length) return null;
+  return (
+    <ActionPanel.Submenu title="Continue with…" icon={Icon.ArrowRight} shortcut={{ modifiers: ["cmd"], key: "b" }}>
+      {targets.map((c) => (
+        <Action
+          key={c.mode}
+          title={BUDDIES[c.mode].title}
+          icon={BUDDIES[c.mode].icon}
+          onAction={() => push(<LLMView mode={c.mode} text={c.text} startedAt={Date.now()} />)}
+        />
+      ))}
+    </ActionPanel.Submenu>
+  );
+}
 
 type Lesson = { wrong?: string; right?: string; why: string };
 
@@ -252,6 +304,17 @@ function EditableForm(request: LLMRequest) {
           {hasIdea && <Action title="Apply Idea" icon={Icon.Wand} onAction={revise} />}
           {answer && primary}
           {answer && secondary}
+          {!llm.isLoading && (
+            <ContinueWith
+              targets={continueTargets({
+                ...request,
+                input: request.text,
+                output: answer,
+                toEnglish: false,
+                isLookup: false,
+              })}
+            />
+          )}
           {llm.error && settingsAction}
           <Action
             title="Start over"
@@ -455,6 +518,17 @@ function ResultDetail(request: LLMRequest) {
             />
           )}
           {copyText && <Action.Paste content={copyText} shortcut={{ modifiers: ["cmd", "shift"], key: "v" }} />}
+          {!llm.isLoading && !llm.error && (
+            <ContinueWith
+              targets={continueTargets({
+                mode: "translate",
+                input: request.text,
+                output: llm.result,
+                toEnglish,
+                isLookup,
+              })}
+            />
+          )}
           {lookup?.examples.map((e, i) => (
             <Action
               key={`ex-${i}`}
