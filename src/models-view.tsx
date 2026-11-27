@@ -28,9 +28,11 @@ const BUILT_IN: { slot: ModelSlot; title: string; icon: string }[] = [
 export function KeyStatusSection({
   withModels = false,
   withDetail = false,
+  onModelsChanged,
 }: {
   withModels?: boolean;
   withDetail?: boolean;
+  onModelsChanged?: () => void;
 }) {
   const { provider } = getConfig();
   const [status, setStatus] = useState<KeyStatus | undefined>(keyStatus);
@@ -64,7 +66,7 @@ export function KeyStatusSection({
     <List.Item.Detail
       markdown={
         status?.ok
-          ? `## ✓ API key works\n\n**${provider.name}** · ${status.count} models available.\n\nPick a model for all commands or for each one in **Models**.`
+          ? `## ✓ API key works\n\n**${provider.name}** · ${status.count} models available.\n\nPress **↵** to choose a model for all commands, or **⌘M** on a buddy for that one.`
           : `## ${checking ? "Checking the API key…" : "✗ API key problem"}\n\n${status?.error ?? ""}\n\nOpen **Settings** (⌘⇧,) to fix the Provider or the API Key, then **Check Again** (⌘R).`
       }
     />
@@ -80,14 +82,22 @@ export function KeyStatusSection({
         actions={
           <ActionPanel>
             {status?.ok && withModels && (
-              <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
+              <Action.Push
+                title="Choose Models"
+                icon={Icon.Stars}
+                target={<ModelsList onChanged={onModelsChanged} />}
+              />
             )}
             {!status?.ok && !checking && (
               <Action title="Open Settings" icon={Icon.Gear} onAction={openExtensionPreferences} />
             )}
             {/* Still offered when the check fails: a server without a model list takes a typed model name. */}
             {!status?.ok && withModels && (
-              <Action.Push title="Choose Models" icon={Icon.Stars} target={<ModelsList />} />
+              <Action.Push
+                title="Choose Models"
+                icon={Icon.Stars}
+                target={<ModelsList onChanged={onModelsChanged} />}
+              />
             )}
             <Action
               title="Check Again"
@@ -111,9 +121,12 @@ export function KeyStatusSection({
 }
 
 /** AI Buddy → Connection → Choose Models: the model of each command, for the current provider. */
-export function ModelsList() {
+export function ModelsList({ onChanged }: { onChanged?: () => void }) {
   const [, setVersion] = useState(0);
-  const refresh = () => setVersion((v) => v + 1);
+  const refresh = () => {
+    setVersion((v) => v + 1);
+    onChanged?.();
+  };
   const { provider } = getConfig();
 
   const row = (slot: ModelSlot, title: string, icon: string) => {
@@ -189,7 +202,9 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
 
   const fallback =
     slot === "default"
-      ? `Provider default (${provider.defaultModel || allCommands || "none"})`
+      ? provider.defaultModel
+        ? `Provider default (${provider.defaultModel})`
+        : "No default: choose a model below or type its name"
       : `Same as All Commands (${allCommands})`;
   const name = typed.trim();
   // Recommended by default; typing searches every model.

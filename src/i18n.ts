@@ -31,7 +31,7 @@ Or type / paste text in the search bar above and press **↵**.
 - **↵** Copy translation · **⌘L** Listen to the English side
 - Word: **⌘1 ⌘2 ⌘3** listen to each example
 - **⌘O** Open Cambridge · **⌘R** Translate again
-- Sentence: **⌘B** Continue With… Draft Reply to the message, or Polish English on an English translation
+- Sentence: **⌘B** Continue with… Draft Reply to the message, or Polish English on an English translation
 
 ### Model and prompt
 In AI Buddy, on this buddy: **⌘M** Choose Model · **⌘E** Edit Prompt`,
@@ -45,7 +45,7 @@ Suggests a reply to a message, in the language of that message.
 
 ### In the result
 - **↵** Copy the reply (or apply the idea while typing one)
-- **⌘B** Continue With… Translate, to check the reply in ${lang}
+- **⌘B** Continue with… Translate, to check the reply in ${lang}
 - **⌘R** Start over
 
 ### Model and prompt
@@ -65,7 +65,7 @@ Turn it on in Settings: expand **AI Buddy**, select **Buddy Polish English**, ti
 ### In the result
 - **↵** Replace draft (or apply the idea while typing one)
 - **⌘⇧C** Copy
-- **⌘B** Continue With… Translate, to check the new version in ${lang}
+- **⌘B** Continue with… Translate, to check the new version in ${lang}
 - **⌘R** Start over
 
 ### Model and prompt
@@ -77,9 +77,10 @@ Press **↵** to open AI Buddy's settings in Raycast:
 
 - **Provider** - Google Gemini, OpenAI, Claude, Groq, OpenRouter, or Custom
 - **API Host** - Provider Custom only: your own proxy or a local LLM (Ollama, LM Studio…)
-- **API Key** - the chosen provider's key, stored by Raycast (Keychain). The **Connection** row at the top of AI Buddy checks it
+- **API Key** - the chosen provider's key, stored securely by Raycast. The **Connection** row at the top of AI Buddy checks it
 - **Native Language** - ${lang} now: Translate goes English ⇄ it; meanings and lessons use it
 - **Speed** - skip model thinking for faster answers
+- **Quick Replace** - under Buddy Polish English: the hotkey replaces the draft in the chat box right away
 - **Hotkey** - assign a hotkey to each command in the right column
 - **Voice** - the macOS system voice (Accessibility → Read & Speak)
 

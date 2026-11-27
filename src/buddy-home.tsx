@@ -37,6 +37,9 @@ export function BuddyHome() {
   const { baseUrl, model, provider } = getConfig();
   const t = ui();
   const [text, setText] = useState("");
+  // Bumped after a model choice so the Model lines show it on return.
+  const [, setVersion] = useState(0);
+  const refresh = () => setVersion((v) => v + 1);
   const typed = text.trim();
   const host = baseUrl.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 
@@ -56,7 +59,7 @@ export function BuddyHome() {
       onSearchTextChange={setText}
       searchBarPlaceholder="Type or paste text, then pick a buddy and press ↵"
     >
-      {!typed && <KeyStatusSection withModels withDetail />}
+      {!typed && <KeyStatusSection withModels withDetail onModelsChanged={refresh} />}
       <List.Section
         title={typed ? t.runWith(`${typed.slice(0, 40)}${typed.length > 40 ? "…" : ""}`) : t.featuresSection}
       >
@@ -93,7 +96,7 @@ export function BuddyHome() {
                   title="Choose Model"
                   icon={Icon.Stars}
                   shortcut={{ modifiers: ["cmd"], key: "m" }}
-                  target={<ModelPicker slot={f.mode} title={f.title} />}
+                  target={<ModelPicker slot={f.mode} title={f.title} onChanged={refresh} />}
                 />
                 {PROMPTS_OF[f.mode].length === 1 ? (
                   <Action.Push
@@ -135,7 +138,7 @@ export function BuddyHome() {
                 <List.Item.Detail.Metadata>
                   <List.Item.Detail.Metadata.Label title="Provider" text={provider.name} />
                   <List.Item.Detail.Metadata.Label title="Model (All Commands)" text={model} />
-                  {provider.id === "custom" && <List.Item.Detail.Metadata.Label title="Endpoint" text={host} />}
+                  {provider.id === "custom" && <List.Item.Detail.Metadata.Label title="API Host" text={host} />}
                   {isInsecureEndpoint(baseUrl) && (
                     <List.Item.Detail.Metadata.TagList title="">
                       <List.Item.Detail.Metadata.TagList.Item text={t.insecureShort} color={Color.Red} />

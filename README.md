@@ -11,7 +11,7 @@ Your English buddy for everyday work chat, in your own language. Translate a mes
 
 Select text in any app and run a command (assign hotkeys in Raycast Settings → Extensions → AI Buddy). With nothing selected, a form opens with the clipboard text ready.
 
-On a result, **Continue With…** (⌘B) hands it to the next buddy: translate a message, then draft the reply; translate your sentence into English, then polish it; or translate a reply or polished draft to check what it says.
+On a result, **Continue with…** (⌘B) hands it to the next buddy: translate a message, then draft the reply; translate your sentence into English, then polish it; or translate a reply or polished draft to check what it says.
 
 ## Setup
 

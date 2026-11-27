@@ -7,5 +7,5 @@
 - Buddy Polish English: natural English plus grammar lessons in your language, or Quick Replace to swap the selected draft right away
 - AI Buddy: run any buddy on typed text, API key check, model per buddy (⌘M), editable prompts (⌘E)
 - Providers: Google Gemini, OpenAI, Claude, Groq, OpenRouter, or any OpenAI-compatible server (own proxy, local LLM)
-- Continue With… (⌘B): hand a result to the next buddy (translate → reply, translate → polish, reply/polish → translate)
+- Continue with… (⌘B): hand a result to the next buddy (translate → reply, translate → polish, reply/polish → translate)
 - With nothing selected, the input form starts with the clipboard text

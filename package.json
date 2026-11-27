@@ -87,7 +87,7 @@
     {
       "name": "home",
       "title": "AI Buddy",
-      "description": "Quick run for every buddy, guides, API key check, models and settings",
+      "description": "Run any buddy on typed text, check your API key, choose models and edit prompts",
       "mode": "view",
       "icon": "buddy-home.png"
     }
