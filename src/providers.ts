@@ -1,9 +1,12 @@
 import { Icon, Image } from "@raycast/api";
 
-export type ProviderId = "gemini" | "openai" | "claude" | "groq" | "openrouter" | "custom";
+export type ProviderId = "raycast" | "gemini" | "openai" | "claude" | "groq" | "openrouter" | "custom";
 
-/** "openai" = OpenAI-compatible /chat/completions; "anthropic" = Claude Messages API. */
-export type Protocol = "openai" | "anthropic";
+/**
+ * "openai" = OpenAI-compatible /chat/completions; "anthropic" = Claude Messages API;
+ * "raycast" = Raycast AI (AI.ask, with Raycast Pro: no key, no host).
+ */
+export type Protocol = "openai" | "anthropic" | "raycast";
 
 export type Provider = {
   id: ProviderId;
@@ -19,6 +22,15 @@ export type Provider = {
 
 /** In the order of the Provider dropdown in AI Setup. Custom takes its API Host there. */
 export const PROVIDERS: Record<ProviderId, Provider> = {
+  raycast: {
+    id: "raycast",
+    icon: Icon.RaycastLogoNeg,
+    keyHint: "No key needed: uses the AI in your Raycast Pro plan.",
+    name: "Raycast AI",
+    baseUrl: "",
+    defaultModel: "google-gemini-3.5-flash-lite",
+    protocol: "raycast",
+  },
   gemini: {
     id: "gemini",
     icon: "provider-gemini.png",
@@ -75,7 +87,7 @@ export const PROVIDERS: Record<ProviderId, Provider> = {
   },
 };
 
-/** The provider for a saved value; unknown or missing falls back to Gemini (the default). */
+/** The provider for a saved value; unknown or missing falls back to Gemini. */
 export function providerOf(id: string | undefined): Provider {
   return id && id in PROVIDERS ? PROVIDERS[id as ProviderId] : PROVIDERS.gemini;
 }

@@ -5,6 +5,7 @@ import { configFor, isInsecureEndpoint, isRecommendedModel, listModels } from ".
 import { chosenModel, setModel } from "./model-store";
 import { rememberStatus } from "./key-status";
 import { PROVIDERS, ProviderId } from "./providers";
+import { hasRaycastAI } from "./raycast-ai";
 
 type Check =
   | { state: "waiting"; hint: string }
@@ -18,17 +19,19 @@ const CHECK_DELAY_MS = 700; // after the last keystroke
  * AI Buddy → AI Setup: provider, API Host (Custom only) and API key, checked while you type by
  * loading the provider's models, then the model for all commands. Saving makes it the connection
  * every command uses. `onSaved` runs after saving (AI Buddy refreshes, or a first run continues).
+ * A first setup starts on Raycast AI when the plan includes it (nothing to paste), else on Gemini.
  */
 export function AISetup({ onSaved, isRoot = false }: { onSaved?: () => void; isRoot?: boolean }) {
   const { pop } = useNavigation();
   const saved = connection();
-  const [providerId, setProviderId] = useState<ProviderId>(saved?.provider ?? "gemini");
+  const [providerId, setProviderId] = useState<ProviderId>(saved?.provider ?? (hasRaycastAI() ? "raycast" : "gemini"));
   const [keys, setKeys] = useState<Connection["keys"]>(saved?.keys ?? {});
   const [host, setHost] = useState(saved?.host ?? "");
   const [check, setCheck] = useState<Check>({ state: "checking" });
   const [attempt, setAttempt] = useState(0); // ⌘R checks again
   const provider = PROVIDERS[providerId];
   const isCustom = providerId === "custom";
+  const needsKey = providerId !== "custom" && providerId !== "raycast";
   const key = keys[providerId] ?? "";
   const draft: Connection = { provider: providerId, host, keys };
   const [model, setModelName] = useState(chosenModel(providerId, "default") ?? provider.defaultModel);
@@ -38,7 +41,7 @@ export function AISetup({ onSaved, isRoot = false }: { onSaved?: () => void; isR
 
   useEffect(() => {
     if (isCustom && !host.trim()) return setCheck({ state: "waiting", hint: "Enter your server's address." });
-    if (!isCustom && !key.trim()) return setCheck({ state: "waiting", hint: provider.keyHint });
+    if (needsKey && !key.trim()) return setCheck({ state: "waiting", hint: provider.keyHint });
     setCheck({ state: "checking" });
     const controller = new AbortController();
     const timer = setTimeout(() => {
@@ -109,13 +112,19 @@ export function AISetup({ onSaved, isRoot = false }: { onSaved?: () => void; isR
         </ActionPanel>
       }
     >
-      <Form.Description text="Choose the AI that powers every buddy. Your key stays on this Mac." />
+      <Form.Description text="Choose the AI that powers every buddy. Your keys stay on this Mac." />
       <Form.Dropdown id="provider" title="Provider" value={providerId} onChange={(v) => setProviderId(v as ProviderId)}>
         {Object.values(PROVIDERS).map((p) => (
           <Form.Dropdown.Item
             key={p.id}
             value={p.id}
-            title={p.id === "custom" ? "Custom (own server, Ollama, LM Studio)" : p.name}
+            title={
+              p.id === "custom"
+                ? "Custom (own server, Ollama, LM Studio)"
+                : p.id === "raycast"
+                  ? "Raycast AI (Raycast Pro, no key)"
+                  : p.name
+            }
             icon={p.icon}
           />
         ))}
@@ -130,13 +139,15 @@ export function AISetup({ onSaved, isRoot = false }: { onSaved?: () => void; isR
           onChange={setHost}
         />
       )}
-      <Form.PasswordField
-        id="key"
-        title={isCustom ? "API Key (Optional)" : "API Key"}
-        placeholder={isCustom ? "Leave empty if your server needs none" : `${provider.name} API key`}
-        value={key}
-        onChange={(v) => setKeys((all) => ({ ...all, [providerId]: v }))}
-      />
+      {providerId !== "raycast" && (
+        <Form.PasswordField
+          id="key"
+          title={isCustom ? "API Key (Optional)" : "API Key"}
+          placeholder={isCustom ? "Leave empty if your server needs none" : `${provider.name} API key`}
+          value={key}
+          onChange={(v) => setKeys((all) => ({ ...all, [providerId]: v }))}
+        />
+      )}
       <Form.Description title="Status" text={status} />
       {isCustom && isInsecureEndpoint(host) && (
         <Form.Description title="" text="⚠️ http:// to another computer: the key and your text are not encrypted." />

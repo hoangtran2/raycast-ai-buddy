@@ -2,6 +2,7 @@ import { getPreferenceValues } from "@raycast/api";
 import { Connection, connection } from "./connection";
 import { chosenModel, ModelSlot } from "./model-store";
 import { Protocol, Provider, providerOf } from "./providers";
+import { askRaycast, hasRaycastAI, raycastModels } from "./raycast-ai";
 
 export type Prefs = {
   provider: Provider;
@@ -83,6 +84,10 @@ export class SetupError extends Error {
 /** What stops AI Buddy from calling the model with the current Settings, if anything. */
 export function setupProblem(model = getConfig().model, cfg = getConfig()): SetupError | undefined {
   const { provider, apiKey, baseUrl } = cfg;
+  if (provider.id === "raycast")
+    return hasRaycastAI()
+      ? undefined
+      : new SetupError("missing-key", "Raycast AI needs Raycast Pro: choose another provider in AI Buddy → AI Setup.");
   if (provider.id === "custom") {
     if (!baseUrl) return new SetupError("missing-model", "Fill in API Host in AI Buddy → AI Setup.");
     if (!model)
@@ -126,6 +131,7 @@ export async function listModels(signal: AbortSignal, cfg = getConfig()): Promis
   const problem = setupProblem(cfg.model, cfg);
   if (problem?.kind === "missing-key") throw problem;
   const { provider, apiKey, baseUrl } = cfg;
+  if (provider.id === "raycast") return raycastModels();
   if (!baseUrl) throw new SetupError("missing-model", "Fill in API Host first (Provider: Custom).");
   const root = baseUrl.replace(/\/+$/, "");
   const headers: Record<string, string> =
@@ -231,9 +237,10 @@ export async function* streamChat(
   user: string,
   signal: AbortSignal,
 ): AsyncGenerator<string> {
-  const { baseUrl, fastMode } = getConfig();
+  const { baseUrl, fastMode, provider } = getConfig();
   const problem = setupProblem(model);
   if (problem) throw problem;
+  if (provider.id === "raycast") return yield* askRaycast(model, system, user, signal);
   const idle = new AbortController();
   let timer: NodeJS.Timeout | undefined;
   const bump = () => {

@@ -8,5 +8,5 @@
 - Continue with… (⌘B): translate → reply, translate → polish, reply or polish → translate, without reselecting
 - AI Setup: pick the provider (with logos), paste the key and see right away whether it works, then pick the model
 - AI Buddy: run any buddy on typed text, connection status, model per buddy (⌘M), editable prompts (⌘E)
-- Providers: Google Gemini, OpenAI, Claude, Groq, OpenRouter, or any OpenAI-compatible server (own proxy, local LLM)
+- Providers: Raycast AI (with Raycast Pro, no key), Google Gemini, OpenAI, Claude, Groq, OpenRouter, or any OpenAI-compatible server (own proxy, local LLM)
 - With nothing selected, the input form starts with the clipboard text

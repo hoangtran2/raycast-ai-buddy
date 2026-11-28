@@ -389,7 +389,7 @@ async function main() {
   );
   setup({ apiKey: "k", fastMode: true });
   check("missing provider → gemini", getConfig().provider.id === "gemini");
-  check("provider table complete", Object.keys(PROVIDERS).join() === "gemini,openai,claude,groq,openrouter,custom");
+  check("provider table complete", Object.keys(PROVIDERS).join() === "raycast,gemini,openai,claude,groq,openrouter,custom");
   setup({ provider: "custom", fastMode: true });
   setModel("custom", "default", undefined);
   try {
@@ -783,6 +783,39 @@ EX: four || bốn`;
   check("vi: reply keeps the pronoun rules", defaultInstructions("reply").includes('"anh"/"chị"'));
   check("vi: lessons explained in Vietnamese", systemPrompt("rewrite").includes("explained in Vietnamese"));
   (globalThis as any).__prefs = {};
+
+  // ---------- Raycast AI: no key, Raycast's models, streamed through AI.ask
+  setup({ provider: "raycast" });
+  check("raycast: set up without a key", setupProblem() === undefined);
+  check("raycast: default model", getConfig().model === "google-gemini-3.5-flash-lite");
+  const rModels = await listModels(new AbortController().signal);
+  check(
+    "raycast: models listed once each, from AI.Model",
+    JSON.stringify(rModels) === JSON.stringify(["google-gemini-3.5-flash-lite", "openai-gpt-5.4-mini"]),
+    JSON.stringify(rModels),
+  );
+  let rOut = "";
+  for await (const c of streamChat("openai-gpt-5.4-mini", "SYS", "<text>\nhi\n</text>", new AbortController().signal))
+    rOut += c;
+  const asked = (globalThis as any).__raycastAsk;
+  check("raycast: streams the answer", rOut === "Hello", rOut);
+  check("raycast: instructions first, then the text", asked.prompt === "SYS\n\n<text>\nhi\n</text>", asked.prompt);
+  check("raycast: chosen model passed to AI.ask", asked.options.model === "openai-gpt-5.4-mini");
+  (globalThis as any).__raycastAI = { pro: true, chunks: ["par"], error: "Rate limited" };
+  let rErr = "";
+  rOut = "";
+  try {
+    for await (const c of streamChat("openai-gpt-5.4-mini", "SYS", "x", new AbortController().signal)) rOut += c;
+  } catch (e) {
+    rErr = (e as Error).message;
+  }
+  check("raycast: an AI.ask error reaches the view", rErr === "Rate limited" && rOut === "par", `${rErr}|${rOut}`);
+  (globalThis as any).__raycastAI = { pro: false };
+  check("raycast: without Pro it says so", /Raycast Pro/.test(setupProblem()?.message ?? ""));
+  let noPro = "";
+  await listModels(new AbortController().signal).catch((e) => (noPro = e.message));
+  check("raycast: without Pro the check fails", /Raycast Pro/.test(noPro), noPro);
+  (globalThis as any).__raycastAI = { pro: true, chunks: ["Hel", "lo"] };
 
   // ---------- speak: text must never become a `say` option
   const out = join(environment.supportPath, "pwned.aiff");

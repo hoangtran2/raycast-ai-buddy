@@ -145,7 +145,7 @@ export function ModelPicker({ slot, title, onChanged }: { slot: ModelSlot; title
     listModels(controller.signal)
       .then(async (list) => {
         setModels(list);
-        await showToast({ style: Toast.Style.Success, title: `API key works · ${list.length} models` });
+        await showToast({ style: Toast.Style.Success, title: `Connected · ${list.length} models` });
       })
       .catch(async (e) => {
         if (controller.signal.aborted) return;

@@ -13,7 +13,7 @@ Select a message in any app, press a hotkey, and AI Buddy walks the whole chat l
 - **Fix it right in the chat box.** Turn on **Quick Replace** and Buddy Polish English swaps your selected draft for the polished one in place. ⌘Z undoes it. Leave it off when you want to see the lessons.
 - **One flow, no reselecting.** **Continue with…** (⌘B) hands a result to the next buddy: translate a message, then draft the reply; translate your sentence into English, then polish it.
 
-All from any app with a selection and a hotkey. Bring your own AI: Google Gemini, OpenAI, Claude, Groq, OpenRouter or a local model, with a different model per buddy and prompts you can edit.
+All from any app with a selection and a hotkey. Use Raycast AI with Raycast Pro (no key needed) or bring your own: Google Gemini, OpenAI, Claude, Groq, OpenRouter or a local model, with a different model per buddy and prompts you can edit.
 
 ## Learn as you go
 
@@ -39,12 +39,14 @@ Assign hotkeys in Raycast Settings → Extensions → AI Buddy (suggested: ⌃�
 ## Setup
 
 1. Open **AI Buddy** (any buddy opens it the first time). **AI Setup** asks for:
-   - **Provider**: Google Gemini, OpenAI, Claude, Groq, OpenRouter, or **Custom** for any OpenAI-compatible server (your own proxy, Ollama, LM Studio). Custom also asks for its **API Host**, for example `http://localhost:11434/v1`.
-   - **API Key**: checked while you type; the status line says right away whether it works. A local server may need no key.
+   - **Provider**: **Raycast AI** if you have Raycast Pro (no key to paste, chosen for you when available), or Google Gemini, OpenAI, Claude, Groq, OpenRouter, or **Custom** for any OpenAI-compatible server (your own proxy, Ollama, LM Studio). Custom also asks for its **API Host**, for example `http://localhost:11434/v1`.
+   - **API Key** (not for Raycast AI): checked while you type; the status line says right away whether it works. A local server may need no key.
    - **Model**: picked from the provider's list, a fast, low-cost one by default.
 2. In Raycast Settings → Extensions → AI Buddy, choose your **Native Language** (12 languages). Translate goes between English and it; meanings and lessons are written in it.
 
 ### Get an API key
+
+Not needed for Raycast AI. For the other providers:
 
 | Provider | Where |
 |---|---|
@@ -77,4 +79,4 @@ In **AI Buddy**, on a buddy:
 
 ## Privacy
 
-Text is sent only to the provider you choose, with your own key. Word pronunciations come from Wiktionary via [dictionaryapi.dev](https://dictionaryapi.dev) (only the word is sent), otherwise from your provider. Your API keys, settings, chosen models and edited prompts stay on your Mac (keys in Raycast's encrypted local storage).
+Text is sent only to the provider you choose: Raycast AI, or another provider with your own key. Word pronunciations come from Wiktionary via [dictionaryapi.dev](https://dictionaryapi.dev) (only the word is sent), otherwise from your provider. Your API keys, settings, chosen models and edited prompts stay on your Mac (keys in Raycast's encrypted local storage).
