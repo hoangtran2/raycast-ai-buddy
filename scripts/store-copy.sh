@@ -29,6 +29,10 @@ done
 # `npm run publish` copies every file in the folder (it does not read .gitignore) and checks git state,
 # so the copy is its own small repo with one commit, by the same author as this one.
 NAME=$(git config user.name || echo "AI Buddy"); EMAIL=$(git config user.email || echo "ci@localhost")
-(cd "$DEST" && git init -q && git add -A && git -c user.name="$NAME" -c user.email="$EMAIL" commit -qm "AI Buddy for the Raycast Store")
+(cd "$DEST" && git init -q && git config user.name "$NAME" && git config user.email "$EMAIL" &&
+  git add -A && git commit -qm "AI Buddy for the Raycast Store")
 echo "✓ Store copy in $DEST"
-echo "  Next: add metadata/ screenshots, then: npm ci && npm run build && rm -rf dist && npm run publish"
+# publish commits in its own checkout with the global git identity: pass this repo's identity on.
+echo "  Next: cd $DEST && npm ci && npm run build && rm -rf dist && \\"
+echo '    GIT_AUTHOR_NAME="$(git config user.name)" GIT_AUTHOR_EMAIL="$(git config user.email)" \'
+echo '    GIT_COMMITTER_NAME="$(git config user.name)" GIT_COMMITTER_EMAIL="$(git config user.email)" npm run publish'
