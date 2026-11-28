@@ -16,6 +16,7 @@ git archive HEAD | tar -x -C "$DEST" \
 node -e '
 const fs = require("fs"), p = process.argv[1], j = JSON.parse(fs.readFileSync(p, "utf8"));
 delete j.scripts.test;
+delete j.scripts.release;
 delete j.devDependencies.esbuild;
 fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\n");' "$DEST/package.json"
 (cd "$DEST" && npm install --package-lock-only --ignore-scripts --no-audit --no-fund --silent)
@@ -32,7 +33,4 @@ NAME=$(git config user.name || echo "AI Buddy"); EMAIL=$(git config user.email |
 (cd "$DEST" && git init -q && git config user.name "$NAME" && git config user.email "$EMAIL" &&
   git add -A && git commit -qm "AI Buddy for the Raycast Store")
 echo "✓ Store copy in $DEST"
-# publish commits in its own checkout with the global git identity: pass this repo's identity on.
-echo "  Next: cd $DEST && npm ci && npm run build && rm -rf dist && \\"
-echo '    GIT_AUTHOR_NAME="$(git config user.name)" GIT_AUTHOR_EMAIL="$(git config user.email)" \'
-echo '    GIT_COMMITTER_NAME="$(git config user.name)" GIT_COMMITTER_EMAIL="$(git config user.email)" npm run publish'
+echo "  To check it and publish in one step, run from this repo: npm run release"

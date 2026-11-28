@@ -37,10 +37,10 @@ Raycast picks automatically. The logos remain trademarks of their owners and onl
 1. Update `CHANGELOG.md`: one new entry on top, `## [Short Description] - {PR_MERGE_DATE}`.
 2. Screenshots (new views only): Raycast → Window Capture (⌘⇧⌥M), "Save to Metadata". 2000×1250 PNG,
    same background in every shot, no API keys.
-3. `bash scripts/store-copy.sh ../ai-buddy-store`, copy `metadata/` in, then
-   `cd ../ai-buddy-store && npm ci && npm run build && rm -rf dist`, then `npm run publish` with the
-   `GIT_AUTHOR_*` / `GIT_COMMITTER_*` variables the script prints. `publish` opens or updates the pull
-   request in raycast/extensions and commits with the global git identity unless they are set.
+3. Commit, then `npm run release`. It rebuilds the Store copy in `../ai-buddy-store` from HEAD
+   (`scripts/store-copy.sh`), runs lint and build there, asks, then runs `npm run publish` with this
+   repo's git identity (`publish` would otherwise commit with the global one). `publish` opens or
+   updates the pull request in raycast/extensions.
 4. After the merge, tag the commit here and publish a GitHub release with the changelog entry:
    `git tag -a v1.0.0 -m "Initial Store release" && git push origin v1.0.0`.
 5. Bring back what changed in the monorepo (the merge date in `CHANGELOG.md`, optimized images,

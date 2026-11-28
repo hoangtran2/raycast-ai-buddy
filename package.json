@@ -203,6 +203,7 @@
     "lint": "ray lint",
     "fix-lint": "ray lint --fix",
     "test": "esbuild test/run.ts --bundle --platform=node --format=cjs --alias:@raycast/api=./test/raycast-mock.cjs --alias:@raycast/utils=./test/raycast-utils-mock.cjs --jsx=automatic --external:react --log-level=warning --outfile=node_modules/.cache/buddy-test.cjs && node node_modules/.cache/buddy-test.cjs",
-    "publish": "npx @raycast/api@latest publish"
+    "publish": "npx @raycast/api@latest publish",
+    "release": "bash scripts/release.sh"
   }
 }
