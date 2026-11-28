@@ -145,6 +145,8 @@ const server = http.createServer((req, res) => {
       case "no-trailing-newline":
         // Last event without a newline, ending with a finish_reason and no [DONE].
         return sse([chunk("A"), `data: ${JSON.stringify({ choices: [{ delta: { content: "B" }, finish_reason: "stop" }] })}`]);
+      case "done-no-newline":
+        return sse([chunk("Done"), "data: [DONE]"]);
       case "cut-off":
         return sse([chunk("Half an ans")]);
       case "claude-cut-off":
@@ -205,6 +207,8 @@ async function main() {
 
   scenario = "no-trailing-newline";
   check("SSE: last event without newline parsed, finish_reason ends it", (await collect()) === "AB");
+  scenario = "done-no-newline";
+  check("SSE: [DONE] as the last line without a newline ends it", (await collect().catch((e: Error) => e.message)) === "Done");
   scenario = "cut-off";
   const cut = await collect().catch((e: Error) => e.message);
   check("SSE: a stream cut before its end is an error", /cut off/.test(cut), cut);
