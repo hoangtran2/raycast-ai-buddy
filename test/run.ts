@@ -315,8 +315,8 @@ async function main() {
     check("404 throws", false);
   } catch (e: any) {
     check(
-      "404: hint points to choosing another model in AI Buddy",
-      e.message.startsWith("Model not found at Claude: choose another in AI Buddy") && !/Model field/.test(e.message),
+      "404: hint points to choosing another model in Buddy Home",
+      e.message.startsWith("Model not found at Claude: choose another in Buddy Home") && !/Model field/.test(e.message),
       e.message,
     );
   }
@@ -382,7 +382,7 @@ async function main() {
   setModel("custom", "default", "my-model");
   cfg = getConfig();
   check(
-    "custom: API Host from Settings, model chosen in AI Buddy",
+    "custom: API Host from Settings, model chosen in Buddy Home",
     cfg.baseUrl === "https://mine/v1" && cfg.model === "my-model",
   );
   setup({ provider: "gemini", apiKey: "  k \n", fastMode: true });
@@ -538,7 +538,7 @@ async function main() {
       "openai/gpt-oss-20b,google/gemini-3.5-flash-lite,qwen/qwen3-32b",
   );
 
-  // ---------- key status (AI Buddy checks the key once per key)
+  // ---------- key status (Buddy Home checks the key once per key)
   setup({ provider: "openai", apiKey: "k1", fastMode: true });
   check("key status: unknown before a check", keyStatus() === undefined);
   scenario = "models-openai";
@@ -557,7 +557,7 @@ async function main() {
   const bad = await checkKey(new AbortController().signal);
   check(
     "key status: wrong key → not ok, first line of the hint",
-    !bad.ok && bad.error === "The API key is wrong or expired: check it in AI Buddy → AI Setup.",
+    !bad.ok && bad.error === "The API key is wrong or expired: check it in Buddy Home → AI Setup.",
     JSON.stringify(bad),
   );
   setup({ provider: "openai", apiKey: "", fastMode: true });

@@ -1,7 +1,7 @@
 # Developing AI Buddy
 
 This repository is the source of truth. The Raycast Store copy lives in
-[raycast/extensions](https://github.com/raycast/extensions/tree/main/extensions/ai-buddy) and is
+[raycast/extensions](https://github.com/raycast/extensions/tree/main/extensions/ai-buddy-english-at-work) and is
 produced from here by `scripts/store-copy.sh`.
 
 ## Setup
